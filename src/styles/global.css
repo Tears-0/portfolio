@@ -200,6 +200,18 @@
     display: block;
   }
 
+  /* The art pass's one shared WebGL canvas, wherever a scene's slot holds it (stage3d.ts). */
+  .stage3d {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Two or more scenes away: not rendered at all, so its animations and painting stop. */
+  html[data-mode='descent'] .layer.is-dormant {
+    content-visibility: hidden;
+  }
+
   html[data-mode='descent'] .layer-head {
     position: absolute;
     top: 1.5rem;
@@ -407,83 +419,6 @@
     cursor: not-allowed;
   }
 
-  /* The timeline gauge (placeholder skin until M6) */
-  .gauge {
-    --progress: 0;
-
-    position: fixed;
-    inset: 0 0 0 auto;
-    z-index: 20;
-    display: grid;
-    grid-template-rows: auto 1fr auto auto;
-    gap: 0.75rem;
-    width: var(--gauge-width);
-    padding: 1.5rem 0.9rem;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    text-align: right;
-  }
-
-  .gauge-year {
-    font-size: 0.85rem;
-    font-weight: 700;
-  }
-
-  .gauge-track {
-    position: relative;
-    margin-block: 1rem;
-  }
-
-  .gauge-rail {
-    position: absolute;
-    inset: 0 0.4rem 0 auto;
-    width: 1px;
-    background: var(--muted);
-  }
-
-  .gauge-dot {
-    position: absolute;
-    top: calc(var(--progress) * 100%);
-    left: -4px;
-    width: 9px;
-    height: 9px;
-    margin-top: -4.5px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0.75rem var(--accent);
-  }
-
-  .gauge-stops li {
-    position: absolute;
-    top: calc(var(--at) * 100%);
-    right: 1.25rem;
-    translate: 0 -50%;
-  }
-
-  .gauge-stops a {
-    padding: 0.2rem 0.35rem;
-    color: var(--muted);
-    text-decoration: none;
-  }
-
-  .gauge-stops a[aria-current] {
-    color: var(--text);
-    font-weight: 700;
-  }
-
-  .gauge-resume {
-    justify-self: end;
-    padding: 0.3rem 0.55rem;
-    border: 1px solid var(--muted);
-    color: var(--text);
-    text-decoration: none;
-  }
-
-  .gauge-skin {
-    color: var(--note);
-    font-size: 0.65rem;
-  }
-
   .resume-stub main {
     display: grid;
     gap: 1rem;
@@ -597,6 +532,14 @@
     background: rgb(0 0 0 / 75%);
     color: #ffd8c8;
     white-space: pre;
+  }
+
+  .markers-frames {
+    max-width: 34rem;
+    white-space: pre;
+    padding: 0.3rem 0.65rem;
+    background: rgb(0 0 0 / 75%);
+    color: #ffd8c8;
   }
 
   .markers-help {

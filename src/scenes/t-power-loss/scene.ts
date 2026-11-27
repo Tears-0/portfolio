@@ -1,6 +1,7 @@
 import { addBeatFades, sceneTimeline } from '../beats';
 import { PIPES, mix, pipeAt, toD } from '../act-1888/pipes';
 import { POWER_LOSS_TRAIN, trainRotations } from '../act-1888/train';
+import { createGrid, type GridController } from '../act-1999/grid';
 import type { SceneContext, SceneModule } from '../types';
 
 /** Positions within the transition, in vh (storyboard B-1 to B-3). */
@@ -38,8 +39,13 @@ export const pipeProgress = (local: number): number =>
  * the cut. Scrubbed both ways; the pipes and gears are redrawn from the scroll position.
  */
 function powerLoss(): SceneModule {
+  let grid: GridController | null = null;
+
   return {
-    mount() {},
+    mount({ layer }: SceneContext) {
+      const canvas = layer.querySelector<HTMLCanvasElement>('[data-grid-canvas]');
+      grid = canvas && createGrid(canvas);
+    },
 
     timeline(ctx: SceneContext) {
       const { layer, scene } = ctx;
@@ -48,13 +54,7 @@ function powerLoss(): SceneModule {
       const tl = sceneTimeline(ctx);
       addBeatFades(tl, ctx);
 
-      // B-1: the picture drains of colour and dims further.
-      tl.fromTo(
-        q('[data-tb-picture]'),
-        { filter: 'saturate(1)' },
-        { filter: 'saturate(0.1)', duration: FLICKER_TO },
-        0,
-      );
+      // B-1: the picture dims further (its colour drains in the grid's own drawing, below).
       tl.fromTo(q('[data-tb-dim]'), { opacity: 0.22 }, { opacity: 0.45, duration: FLICKER_TO }, 0);
 
       // B-2: a CRT switched off: squash to a line, the line to a dot, the dot fades.
@@ -83,8 +83,14 @@ function powerLoss(): SceneModule {
       tl.fromTo(q('[data-tb-pipes]'), { opacity: 0 }, { opacity: 1, duration: 4 }, PIPES_FROM - 2);
       tl.fromTo(
         q('[data-steam="tb"]'),
-        { opacity: 0, scale: 0.6 },
-        { opacity: 1, scale: 1, duration: length - STEAM_FROM, ease: 'power1.out' },
+        { opacity: 0 },
+        { opacity: 1, duration: length - STEAM_FROM, ease: 'power1.out' },
+        STEAM_FROM,
+      );
+      tl.fromTo(
+        q('[data-steam="tb"] [data-steam-bank]'),
+        { scale: 0.6 },
+        { scale: 1, duration: length - STEAM_FROM, ease: 'power1.out' },
         STEAM_FROM,
       );
 
@@ -106,6 +112,10 @@ function powerLoss(): SceneModule {
       tl.eventCallback('onUpdate', () => {
         const local = tl.time();
         layer.classList.toggle('is-flickering', local > 0 && local < FLICKER_TO);
+        const pictureShows = local < DOT_FROM;
+        if (pictureShows)
+          grid?.render({ offset: 0, colour: 1 - Math.min(1, local / FLICKER_TO) * 0.9 });
+        grid?.play(pictureShows && local > 0);
         if (local < PIPES_FROM - 2 || local === drawn) return;
         drawn = local;
 
@@ -142,6 +152,10 @@ function powerLoss(): SceneModule {
           ?.setAttribute('transform', `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
       });
       return tl;
+    },
+
+    sleep() {
+      grid?.release();
     },
 
     unmount({ layer }: SceneContext) {

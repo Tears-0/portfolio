@@ -34,6 +34,19 @@
     overflow: visible;
   }
 
+  /* The shared 3D canvas, while this transition holds it: the flat wheels step aside (the
+     rings stay, since they are drawn in the same SVG). */
+  .tc-stage3d {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .has-3d [data-tc-gears] {
+    visibility: hidden;
+  }
+
   .tc-ring {
     fill: none;
     stroke: #d9b45a;

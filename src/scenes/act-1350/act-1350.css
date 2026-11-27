@@ -549,6 +549,11 @@
     font-size: 0.75rem;
   }
 
+  .a4-colophon {
+    margin: 0.4rem 0 0;
+    font-size: 0.85rem;
+  }
+
   /* Cinzel has capitals only; an email address reads better in the text face. */
   .a4-ring-link .email {
     font-family: var(--a4-text);

@@ -1,7 +1,9 @@
 import { gsap } from 'gsap';
+import { loadStage3D, type Stage3D } from '../../engine/stage3d';
 import { addBeatFades, sceneTimeline } from '../beats';
 import { formatYear } from '../registry';
 import type { SceneContext, SceneModule } from '../types';
+import type { Hands3D } from './hands3d';
 
 /** Positions within Act I, in vh (scroll map and storyboard frames I-1 to I-4). */
 const SPREAD_END = 20; // I-1: the light has spread into the canvas
@@ -12,6 +14,7 @@ const MAGNET_FROM = 66; // cards lean toward the cursor from here…
 const MAGNET_TO = 140; // …until the glass starts to decay
 const DECAY_FROM = 120; // I-4: pixel artefacts and scanlines creep in
 const LEAN = 8; // px: the most a card leans toward the cursor
+const HANDS_GONE = 14; // the hands have faded out by here, so the 3D ones stop drawing
 
 /** Which way each card drifts as the glass decays (in card order). */
 const DRIFT: readonly (readonly [number, number])[] = [
@@ -29,6 +32,66 @@ const DRIFT: readonly (readonly [number, number])[] = [
 function actOne(): SceneModule {
   let local = 0;
   const cleanups: (() => void)[] = [];
+  // The hi-fi hands (hands3d.ts): the shared 3D stage, the prologue's slot in it, the hands.
+  let stage: Stage3D | null = null;
+  let hands: Hands3D | null = null;
+  let near = false;
+  let loading = false;
+
+  /** Loads three.js and the arms model (once), then draws them every frame they show. */
+  async function loadHands(layer: HTMLElement) {
+    const slot = layer.querySelector<HTMLElement>('[data-3d-slot]');
+    const art = layer.querySelector<HTMLElement>('[data-tm-art]');
+    const light = layer.querySelector<HTMLElement>('[data-tm-light]');
+    const machine = layer.querySelector<HTMLElement>('[data-time-machine]');
+    if (loading || hands || !slot || !art || !light || !machine) return;
+    loading = true;
+    stage = await loadStage3D();
+    if (!stage) return; // no 3D here: the drawn hands stay
+    const { createHands3D } = await import('./hands3d');
+    const made = await createHands3D(stage, slot, art, light).catch(() => null);
+    if (!made) return;
+    hands = made;
+
+    // The 3D lamp takes the time machine's charge colour and level, whenever they change.
+    const syncCharge = () =>
+      made.charge(
+        getComputedStyle(machine).getPropertyValue('--charge').trim() || '#9fe7f5',
+        Number(machine.dataset.level ?? 0),
+      );
+    const watcher = new MutationObserver(syncCharge);
+    watcher.observe(machine, { attributes: true, attributeFilter: ['style', 'data-level'] });
+    syncCharge();
+
+    // How far the hold has gone, in eras: the charge segments' fills (0–1 each), summed.
+    const segments = [...machine.querySelectorAll<SVGElement>('[data-tm-segment]')];
+    const progress = () =>
+      segments.reduce((sum, seg) => sum + (Number(seg.style.getPropertyValue('--fill')) || 0), 0);
+
+    const held = stage;
+    const frame = () => {
+      if (!near || local >= HANDS_GONE) return;
+      if (!held.holds(slot)) {
+        // Take the canvas; when another scene takes it, the drawn hands show again.
+        held.claim(slot, () => layer.classList.remove('has-3d'));
+        made.layout();
+        layer.classList.add('has-3d');
+      }
+      made.tick(performance.now() / 1000, progress());
+      made.render();
+    };
+    gsap.ticker.add(frame);
+    frame(); // show them at once, without waiting for the next tick
+    const undoResize = held.onResize(() => {
+      if (held.holds(slot)) made.layout();
+    });
+    cleanups.push(() => {
+      gsap.ticker.remove(frame);
+      watcher.disconnect();
+      undoResize();
+      held.release(slot);
+    });
+  }
 
   return {
     mount({ layer }: SceneContext) {
@@ -101,7 +164,12 @@ function actOne(): SceneModule {
         { opacity: 1, scale: 1, duration: SPREAD_END },
         0,
       );
-      tl.fromTo(q('.tm-hands'), { opacity: 1 }, { opacity: 0, duration: 14 }, 0);
+      tl.fromTo(
+        layer.querySelectorAll('.tm-hands, .tm-hands3d'),
+        { opacity: 1 },
+        { opacity: 0, duration: HANDS_GONE },
+        0,
+      );
       tl.fromTo(q('[data-a1-cursor]'), { opacity: 0 }, { opacity: 1, duration: 6 }, 14);
       tl.fromTo(q('[data-a1-hud]'), { opacity: 0 }, { opacity: 1, duration: 3 }, 2);
       tl.fromTo(
@@ -138,6 +206,21 @@ function actOne(): SceneModule {
         if (local >= REVEAL_AT) greeting?.classList.add('is-revealed');
       });
       return tl;
+    },
+
+    // Act I is where every visit starts, so its 3D loads once the page is idle rather than
+    // competing with the first paint: the drawn hands show until then.
+    wake({ layer }: SceneContext) {
+      near = true;
+      const start = () => void loadHands(layer);
+      if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 });
+      else setTimeout(start, 600);
+    },
+
+    sleep({ layer }: SceneContext) {
+      near = false;
+      const slot = layer.querySelector<HTMLElement>('[data-3d-slot]');
+      if (slot) stage?.release(slot);
     },
 
     unmount({ layer }: SceneContext) {

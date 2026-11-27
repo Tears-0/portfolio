@@ -312,6 +312,11 @@ export function beatAt(vh: number): Beat | undefined {
   )[0];
 }
 
+/** How many scenes lie between scene `id` and the scene at `vh` (0 when it is that scene). */
+export function sceneSteps(id: SceneId, vh: number): number {
+  return Math.abs(SCENES.findIndex((s) => s.id === id) - SCENES.indexOf(sceneAt(vh)));
+}
+
 /** The first act of each era: where the time machine and the gauge's year links land. */
 export function eraStart(era: EraId): SceneDef {
   return SCENES.find((s) => s.kind === 'act' && s.era === era)!;

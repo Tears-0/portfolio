@@ -44,7 +44,14 @@ const isReady = (slug: string) => {
 
 describe('the built site', () => {
   it('has every page the spec lists so far', () => {
-    for (const page of ['index.html', 'resume.html', 'resume.json', '404.html', 'descent.html']) {
+    for (const page of [
+      'index.html',
+      'resume.html',
+      'resume.json',
+      '404.html',
+      'descent.html',
+      'colophon.html',
+    ]) {
       expect(existsSync(join(DIST, page)), page).toBe(true);
     }
   });

@@ -81,6 +81,34 @@ export function gearPath(spec: GearSpec, steps = 5): string {
   return `${parts.join(' ')} Z`;
 }
 
+/**
+ * The same outline as a closed polygon (no curve commands), for the 3D pass to give depth to:
+ * each tooth's two involute flanks, with a point on the tip circle and on the root circle
+ * between them so the short arcs stay round. Tooth 0 is centred on the +x axis.
+ */
+export function gearOutline(spec: GearSpec, steps = 4): [number, number][] {
+  const { teeth, pressureAngle = 20 } = spec;
+  const { base, tip, root } = gearGeometry(spec);
+  const halfAtBase = Math.PI / (2 * teeth) + inv(pressureAngle * RAD);
+  const start = Math.max(root, base);
+  const radii = Array.from({ length: steps + 1 }, (_, i) => start + ((tip - start) * i) / steps);
+  const pitchStep = (2 * Math.PI) / teeth;
+  const at = (r: number, a: number): [number, number] => [r * Math.cos(a), r * Math.sin(a)];
+
+  const points: [number, number][] = [];
+  for (let k = 0; k < teeth; k++) {
+    const c = k * pitchStep;
+    points.push(at(root, c - halfAtBase));
+    for (const r of radii) points.push(at(r, c - halfAtBase + involuteAngle(base, r)));
+    points.push(at(tip, c));
+    for (const r of [...radii].reverse())
+      points.push(at(r, c + halfAtBase - involuteAngle(base, r)));
+    points.push(at(root, c + halfAtBase));
+    points.push(at(root, c + pitchStep / 2));
+  }
+  return points;
+}
+
 /** Centre distance for two meshing gears of the same module. */
 export const centreDistance = (module: number, teethA: number, teethB: number) =>
   (module * (teethA + teethB)) / 2;

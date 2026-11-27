@@ -7,6 +7,7 @@ import {
   beatAt,
   formatYear,
   sceneAt,
+  sceneSteps,
   yearAt,
 } from '../../src/scenes/registry';
 
@@ -93,5 +94,15 @@ describe('gauge year readout', () => {
 
   it('never runs forward in time', () => {
     for (let vh = 1; vh <= TOTAL_VH; vh++) expect(yearAt(vh)).toBeLessThanOrEqual(yearAt(vh - 1));
+  });
+});
+
+describe('scene distance (preloading and dormancy)', () => {
+  it('counts the scenes between a scene and the visitor', () => {
+    expect(sceneSteps('act-1999', 300)).toBe(0);
+    expect(sceneSteps('shatter', 300)).toBe(1);
+    expect(sceneSteps('power-loss', 300)).toBe(1);
+    expect(sceneSteps('act-2099', 300)).toBe(2);
+    expect(sceneSteps('act-1350', 300)).toBe(4);
   });
 });

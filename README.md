@@ -5,11 +5,11 @@ retro-futures, with the resume waiting at the bottom. The full design is in
 [the spec](Four%20Eras%20Portfolio%20—%20Website%20Specification.md); the motion is drawn in the
 [storyboard](https://www.figma.com/design/xIS9BkotXQYD09nHclLayh).
 
-**Status: M5 built, awaiting review.** The static page and the resume are ready to go live;
-every act and transition of the descent is built, from the time-machine prologue to the 1350
-contact portal and its Worker. Next: M6, continuity and performance. The art is lo-fi on
-purpose (vector, CSS, 2D canvas): a later hi-fi pass replaces it with real textures and 3D
-renders where possible (the spec's "Hi-fi art pass" lists every entity).
+**Status: hi-fi art pass under way.** Every act and transition of the descent is built (M0–M6)
+in lo-fi art. The art pass is now replacing pieces with live 3D (three.js): so far the
+prologue's arms and spark, and the 1888 flywheel. The lo-fi art stays as the fallback wherever 3D cannot
+run. Still open: the frame budget (the descent drops frames; optimisation is parked) and
+deploying (parked until the art is done).
 
 ## Pages
 
@@ -21,6 +21,7 @@ renders where possible (the spec's "Hi-fi art pass" lists every entity).
 | `/projects/<slug>`           | A case study per featured project; linked and indexed once its body is written |
 | `/Chong-Chi-Yang-Resume.pdf` | Printed from `/resume` by `npm run pdf`                                        |
 | `/resume.json`               | The same resume in the [JSON Resume](https://jsonresume.org/schema) schema     |
+| `/colophon`                  | How it was built, and every asset with its licence                             |
 | `/404`                       | "Lost in time"                                                                 |
 
 ## Run it
@@ -55,6 +56,8 @@ covers the private resume with your phone number (`npm run pdf:private`).
 | A window's ✕ or Skip    | On to the next rest point                                                                            |
 | `?at=100`               | Open the descent at any map vh, for reviewing a moment                                               |
 | <code>`</code>          | Show or hide the scroll markers (remembered)                                                         |
+| P (markers showing)     | Record frame times: press, scroll the descent, press again for the worst frame and any over 33 ms    |
+| ▲ ▼ (1999 gauge)        | The pixel scrollbar's arrows step to the previous or next rest point                                 |
 | `?mode=stacked`         | Force the stacked version (what reduced motion and phones get)                                       |
 
 ## Where things live
@@ -74,11 +77,18 @@ covers the private resume with your phone number (`npm run pdf:private`).
 - `src/content/`: the content records. `content.config.ts` holds their schemas and the spec's
   text limits; the build fails on a missing or over-long field.
 - `src/lib/`: shared readers for the records, the resume builder and the draft rules.
-- `src/pages/`: the static page, the descent, the case studies, the resume and its JSON, the 404.
+- `src/pages/`: the static page, the descent, the case studies, the colophon, the resume and its JSON, the 404.
 - `worker/`: the one Worker, for the contact portal (`/api/contact`): Turnstile, validation, a
   rate limit and Email Routing. `contact.ts` holds the rules (unit-tested); DEPLOY.md, step 5,
   sets it up.
 - `src/content/architecture.yaml`: the 1888 architecture plate (a system's stages, in order).
+- `src/engine/stage3d.ts`: the art pass's one shared 3D canvas. A scene claims it into its own
+  slot while it is on screen; three.js loads only when a 3D scene is one scene away.
+- `src/assets/models/`: 3D models from outside (the prologue's arms, cut from VRoid's CC0 base
+  figure by `scripts/extract-arms.ts`). Every outside asset also gets a line in `colophon.yaml`,
+  and, where its licence asks for one, its licence notice in `public/licences/`.
+- `src/content/colophon.yaml`: the colophon's text and the asset and licence register. Add a
+  line here for every new font, library, sound or image; a test fails if a font is missing.
 - `src/data/benchmark.csv`: the quantization results (one row per format, each with its source).
   The 1999 window's chart, the case study and the console's `stats quantization` read it; until
   it has rows they say the results are pending.

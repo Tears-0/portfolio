@@ -1,5 +1,6 @@
 import { addBeatFades, sceneTimeline } from '../beats';
 import { formatYear } from '../registry';
+import { createGrid, type GridController } from '../act-1999/grid';
 import type { SceneContext, SceneModule } from '../types';
 import { CRACK_TO, crackDrawn, crackReach, shardMap, shardPose, type ShardMap } from './shards';
 import type { Pt } from './voronoi';
@@ -69,6 +70,7 @@ function shatter(): SceneModule {
   let size = { w: 0, h: 0, dpr: 1 };
   let local = -1;
   let stale = true;
+  let grid: GridController | null = null;
   const onResize = () => {
     stale = true;
     if (local >= 0) draw(local);
@@ -77,7 +79,7 @@ function shatter(): SceneModule {
   /** Measures the screen and the HUD ring, then paints the glass and maps its shards. */
   function prepare() {
     if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = 1; // a breaking pane needs no retina detail, and 1x keeps the fill small
     const w = window.innerWidth;
     const h = window.innerHeight;
     size = { w, h, dpr };
@@ -170,6 +172,8 @@ function shatter(): SceneModule {
 
   return {
     mount({ layer }: SceneContext) {
+      const gridCanvas = layer.querySelector<HTMLCanvasElement>('[data-grid-canvas]');
+      grid = gridCanvas && createGrid(gridCanvas);
       canvas = layer.querySelector<HTMLCanvasElement>('[data-ts-glass]');
       ctx = canvas?.getContext('2d') ?? null;
       stale = true;
@@ -219,8 +223,24 @@ function shatter(): SceneModule {
         if (t === local) return;
         local = t;
         if (t < length) draw(t);
+        const gridShows = t >= GRID_FROM && t < length;
+        if (gridShows) grid?.render({ offset: 0, colour: 1 });
+        grid?.play(gridShows);
       });
       return tl;
+    },
+
+    // Two scenes away: give back the two full-screen canvases (tens of MB at high DPI). The
+    // next render repaints them, since `stale` makes draw() prepare again.
+    sleep() {
+      grid?.release();
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      glass = null;
+      stale = true;
+      local = -1;
     },
 
     unmount() {

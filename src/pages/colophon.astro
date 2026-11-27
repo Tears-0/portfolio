@@ -1,0 +1,181 @@
+---
+// The colophon (spec route /colophon): how the site was built, and every third-party asset
+// with its licence. Generated from the register in src/content/colophon.yaml; font names,
+// licences and copyright lines come from the installed packages themselves (lib/fonts.ts).
+import { getEntry } from 'astro:content';
+import Site from '../layouts/Site.astro';
+import { getEras, getProfile } from '../lib/content';
+import { fontCredit } from '../lib/fonts';
+import { hasPlaceholder, publishText } from '../lib/placeholder';
+
+const entry = await getEntry('colophon', 'main');
+if (!entry) throw new Error('Missing colophon record (src/content/colophon.yaml)');
+const { built, aiNote, credits } = entry.data;
+const [profile, eras] = await Promise.all([getProfile(), getEras()]);
+const note = publishText(aiNote);
+
+const fonts = credits.flatMap((c) =>
+  c.kind === 'font' ? [{ ...fontCredit(c.package), use: c.use }] : [],
+);
+const others = credits.flatMap((c) => (c.kind === 'font' ? [] : [c]));
+const quotes = eras.flatMap((era) => (era.quote ? [{ era: era.year, ...era.quote }] : []));
+---
+
+<Site
+  title={`Colophon · ${profile.displayName}`}
+  description={`How ${profile.displayName}'s Four Eras site was built, with credits and licences.`}
+>
+  <main class="colophon">
+    <p class="kicker">
+      <a href="/">{profile.displayName}</a> · Four Eras
+    </p>
+    <h1>Colophon</h1>
+
+    <section aria-labelledby="built-title">
+      <h2 id="built-title">How it was built</h2>
+      {built.map((p) => (
+        <p>{p}</p>
+      ))}
+      {note && <p class:list={{ draft: hasPlaceholder(note) }}>{note}</p>}
+    </section>
+
+    <section aria-labelledby="fonts-title">
+      <h2 id="fonts-title">Type</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Typeface</th>
+              <th scope="col">Used for</th>
+              <th scope="col">Licence and copyright</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fonts.map((f) => (
+              <tr>
+                <th scope="row">{f.family}</th>
+                <td>{f.use}</td>
+                <td>
+                  <a href={f.licenceUrl}>{f.licence}</a>
+                  <span class="notice">{f.attribution}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="code-title">
+      <h2 id="code-title">Code, models and services</h2>
+      <ul class="credits">
+        {others.map((c) => (
+          <li>
+            <strong>{c.name}</strong>: {c.use}. <a href={c.url}>{c.licence}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {quotes.length > 0 && (
+      <section aria-labelledby="quotes-title">
+        <h2 id="quotes-title">Quotations</h2>
+        <p>The time machine's loading screen quotes, one for each era it travels to:</p>
+        <ul class="credits">
+          {quotes.map((q) => (
+            <li>
+              <strong>{q.era}</strong>: “{q.text}” {q.by}, <cite>{q.source}</cite>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <p class="back">
+      <a href="/">Back to the site</a> · <a href="/resume">Resume</a>
+    </p>
+  </main>
+</Site>
+
+<style>
+  .colophon {
+    display: grid;
+    gap: 2.2rem;
+    max-width: 52rem;
+    padding: clamp(2.5rem, 7vw, 5rem) clamp(1.25rem, 5vw, 3rem);
+    margin-inline: auto;
+  }
+
+  .kicker {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  h1 {
+    margin-top: -1.6rem;
+    font-size: clamp(2.2rem, 1.6rem + 3vw, 3.4rem);
+  }
+
+  section {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  section p {
+    max-width: 44rem;
+    color: var(--text);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    font-size: 0.92rem;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.55rem 0.7rem 0.55rem 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--glass-line);
+  }
+
+  thead th {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .notice {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .credits {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .back {
+    font-size: 0.95rem;
+  }
+</style>

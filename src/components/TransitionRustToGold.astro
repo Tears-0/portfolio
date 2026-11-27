@@ -23,13 +23,14 @@ const stars = starField(44, 1600, 900, 800).map((s) => ({ ...s, x: s.x + 800, y:
 ---
 
 <SceneLayer scene={scene}>
-  <canvas class="tc-wall" width="400" height="225" data-tc-wall></canvas>
+  <canvas class="tc-wall" width="320" height="180" data-tc-wall></canvas>
   <svg class="tc-stars" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" data-tc-stars>
     {stars.map((s) => (
       <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r} opacity={s.o.toFixed(2)} />
     ))}
   </svg>
-  <svg class="a3-flywheel tc-flywheel" viewBox={trainViewBox(FLYWHEEL_TRAIN, 9)}>
+  <div class="tc-stage3d" data-3d-slot></div>
+  <svg class="a3-flywheel tc-flywheel" viewBox={trainViewBox(FLYWHEEL_TRAIN, 9)} data-tc-flywheel>
     <g data-tc-gears>
       {FLYWHEEL_TRAIN.map((g) => (
         <Gear id={g.id} teeth={g.teeth} module={9} x={g.x} y={g.y} spokes={g.teeth > 30 ? 6 : 0} />

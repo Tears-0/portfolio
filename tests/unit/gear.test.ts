@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   centreDistance,
   gearGeometry,
+  gearOutline,
   gearPath,
   meshedRotation,
 } from '../../src/scenes/act-1888/gear';
@@ -76,5 +77,39 @@ describe('the involute gear generator', () => {
       const offset = (((gapCentre - back) % pitch) + pitch) % pitch;
       expect(Math.min(offset, pitch - offset)).toBeCloseTo(0);
     }
+  });
+});
+
+describe('the gear outline for the 3D pass', () => {
+  const spec = { teeth: 14, module: 9 };
+  const outline = gearOutline(spec);
+
+  it('is one closed ring of points between the root and tip circles', () => {
+    const { tip, root } = gearGeometry(spec);
+    expect(outline.length % spec.teeth).toBe(0);
+    for (const [x, y] of outline) {
+      const r = Math.hypot(x, y);
+      expect(r).toBeGreaterThanOrEqual(root - 1e-6);
+      expect(r).toBeLessThanOrEqual(tip + 1e-6);
+    }
+  });
+
+  it('runs once round the gear without doubling back', () => {
+    let total = 0;
+    outline.forEach(([x, y], i) => {
+      const [nx, ny] = outline[(i + 1) % outline.length]!;
+      // The turn from this point to the next, as seen from the centre.
+      const step = Math.atan2(x * ny - y * nx, x * nx + y * ny);
+      expect(step).toBeGreaterThanOrEqual(-1e-9);
+      total += step;
+    });
+    expect(total).toBeCloseTo(Math.PI * 2);
+  });
+
+  it('follows the same flanks the flat gear draws', () => {
+    const flat = vertices(gearPath(spec, 4));
+    const near = ([x, y]: readonly [number, number]) =>
+      outline.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 0.02);
+    expect(flat.every(near)).toBe(true);
   });
 });

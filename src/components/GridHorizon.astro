@@ -1,25 +1,26 @@
 ---
-// The 1999 data frontier: a wireframe grid receding to a vanishing point, with neon highways
-// and packets streaking along them (storyboard A-3, II-1). Shared by Transition A, which
-// fades it in, and Act II, which flies it toward the viewer.
+// The 1999 data frontier: a grid floor receding to the horizon, with neon highways and
+// packets streaking along them (storyboard A-3, II-1). Drawn on a canvas by grid.ts. Shared by
+// Transition A, which fades it in, Act II, which flies it toward the viewer, and Transition B,
+// which drains its colour. In the stacked version it is drawn once, still.
 import '../scenes/act-1999/grid.css';
 ---
 
 <div class="grid-horizon" aria-hidden="true" data-grid>
   <div class="grid-glow"></div>
-  <div class="grid-plane">
-    <div class="grid-lines" data-grid-lines></div>
-    <span class="grid-highway hw-1">
-      <span class="grid-packet"></span>
-    </span>
-    <span class="grid-highway hw-2">
-      <span class="grid-packet"></span>
-    </span>
-    <span class="grid-highway hw-3">
-      <span class="grid-packet"></span>
-    </span>
-    <span class="grid-highway hw-4">
-      <span class="grid-packet"></span>
-    </span>
-  </div>
+  <canvas class="grid-canvas" data-grid-canvas></canvas>
 </div>
+
+<script>
+  // The descent's scenes drive their own grids; the stacked page just draws each one once.
+  if (document.documentElement.dataset.mode !== 'descent') {
+    void import('../scenes/act-1999/grid').then(({ createGrid }) => {
+      const grids = [...document.querySelectorAll<HTMLCanvasElement>('[data-grid-canvas]')].map(
+        (canvas) => createGrid(canvas),
+      );
+      const draw = () => grids.forEach((g) => g.render({}));
+      draw();
+      window.addEventListener('resize', draw, { passive: true });
+    });
+  }
+</script>

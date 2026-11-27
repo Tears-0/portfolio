@@ -2,12 +2,13 @@ import { addBeatFades, sceneTimeline } from '../beats';
 import type { Beat } from '../registry';
 import { activeStep } from '../steps';
 import type { SceneContext, SceneModule } from '../types';
+import { createGrid, type GridController } from './grid';
 
 /** Positions within Act II, in vh from its start (scroll map and storyboard II-1 to II-5). */
 const RACK_FROM = 8; // II-1: the rack slides in over the grid horizon…
 const RACK_TO = 30; // …in six chunky steps
 const GRID_TRAVEL = 720; // px the grid flies toward the viewer over the whole act…
-const GRID_CELL = 72; // …shown as an offset within one cell, since the lines repeat (grid.css)
+const GRID_CELL = 72; // …shown as an offset within one cell, since the rows repeat (grid.ts)
 const CART_LEAD = 8; // vh before its window opens that a cartridge slides forward
 const WINDOW_OPEN = 6; // vh a window takes to open (or close), in four steps
 const FLICKER_FROM = 220; // II-5 (470 vh): the picture starts to flicker, as if losing power
@@ -32,10 +33,13 @@ export const activeCartridge = (vh: number, beats: readonly Beat[]): number =>
  * flicker as if losing power. Every state comes from the scroll position, both directions.
  */
 function actTwo(): SceneModule {
+  let grid: GridController | null = null;
+
   return {
     mount({ layer }: SceneContext) {
-      // The 1999 type swaps in now, while the visitor is still in Act I or the shatter.
-      layer.classList.add('is-live');
+      // (The engine marks the layer is-live one scene ahead, which swaps in the 1999 type.)
+      const canvas = layer.querySelector<HTMLCanvasElement>('[data-grid-canvas]');
+      grid = canvas && createGrid(canvas);
     },
 
     timeline(ctx: SceneContext) {
@@ -46,7 +50,6 @@ function actTwo(): SceneModule {
       addBeatFades(tl, ctx);
 
       // II-1: the rack arrives over the grid horizon.
-      const lines = q('[data-grid-lines]');
       tl.fromTo(
         q('[data-a2-rack]'),
         { x: -280, autoAlpha: 0 },
@@ -91,12 +94,17 @@ function actTwo(): SceneModule {
       tl.eventCallback('onUpdate', () => {
         const local = tl.time();
         // The data frontier streams toward the viewer, a cell at a time (the lines repeat).
-        lines?.style.setProperty('--grid-y', `${gridOffset(local / length)}px`);
+        grid?.render({ offset: gridOffset(local / length) });
+        grid?.play(local > 0 && local < length);
         const active = String(activeCartridge(scene.from + local, scene.beats));
         if (layer.dataset.active !== active) layer.dataset.active = active;
         layer.classList.toggle('is-flickering', local >= FLICKER_FROM && local < length);
       });
       return tl;
+    },
+
+    sleep() {
+      grid?.release();
     },
 
     unmount({ layer }: SceneContext) {

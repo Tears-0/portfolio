@@ -1,4 +1,5 @@
 import { PIPES, PIPE_BOX } from '../act-1888/pipes';
+import { createFlywheel3D, type Flywheel3D } from '../act-1888/flywheel3d';
 import { FLYWHEEL_TRAIN, trainRotations } from '../act-1888/train';
 import { addBeatFades, sceneTimeline } from '../beats';
 import type { SceneContext, SceneModule } from '../types';
@@ -9,9 +10,9 @@ const GEARS_OUT = [70, 86] as const; // the flywheel's teeth fade…
 const RINGS_IN = [74, 96] as const; // …as its rim unrolls into astrolabe rings
 const STARS_IN = [88, 100] as const; // the first stars ignite over the burnt-away wall
 
-/** The wall's canvas: 400 × 225, the 1600 × 900 pipe box at a quarter scale. */
-const W = 400;
-const H = 225;
+/** The wall's canvas: 320 × 180, the 1600 × 900 pipe box at a fifth of its size (M6 trace). */
+const W = 320;
+const H = 180;
 const K = W / PIPE_BOX.width;
 const PLATE = { w: 320 * K, h: 240 * K }; // Act III's plate seams (act-1888.css)
 
@@ -50,6 +51,9 @@ function rustToGold(): SceneModule {
   let seam: Uint8Array | null = null;
   let out: ImageData | null = null;
   let lastKey = '';
+  // The same hi-fi flywheel Act III ends on: rusted, then fading as the rings form.
+  let wheels: Flywheel3D | null = null;
+  let redraw = () => {};
 
   function prepare() {
     if (!canvas || base) return;
@@ -67,7 +71,7 @@ function rustToGold(): SceneModule {
         const py = y % PLATE.h;
         const dx = Math.min(px, PLATE.w - px);
         const dy = Math.min(py, PLATE.h - py);
-        rivet[y * W + x] = Math.max(0, 1 - Math.hypot(dx, dy) / 28);
+        rivet[y * W + x] = Math.max(0, 1 - Math.hypot(dx, dy) / 22);
         seam[y * W + x] = dx < 1 || dy < 1 ? 1 : 0;
       }
     }
@@ -99,6 +103,7 @@ function rustToGold(): SceneModule {
   return {
     mount({ layer }: SceneContext) {
       canvas = layer.querySelector<HTMLCanvasElement>('[data-tc-wall]');
+      wheels = createFlywheel3D(layer, '[data-tc-flywheel]', () => redraw());
     },
 
     timeline(ctxScene: SceneContext) {
@@ -132,20 +137,37 @@ function rustToGold(): SceneModule {
         STARS_IN[0],
       );
 
-      // The flywheel keeps turning as its teeth fade, slower and slower.
+      // The flywheel keeps turning as its teeth fade, slower and slower. It starts where Act
+      // III left it (288° into its run), rusted; in 3D when the shared canvas is available.
       const gears = q('[data-tc-gears]');
-      tl.eventCallback('onUpdate', () => {
+      const length = ctxScene.scene.to - ctxScene.scene.from;
+      redraw = () => {
         const t = tl.time();
         draw(stageWeights(t));
-        const turn = 140 + t * 1.6 * (1 - t / 220);
-        for (const [id, deg] of trainRotations(FLYWHEEL_TRAIN, turn)) {
+        const degrees = 288 + t * 1.6 * (1 - t / 220);
+        const fade =
+          1 - Math.min(1, Math.max(0, (t - GEARS_OUT[0]) / (GEARS_OUT[1] - GEARS_OUT[0])));
+        const onScreen = t > 0 && t < length;
+        if (onScreen && wheels?.draw({ degrees, rust: 1, fade })) return;
+        for (const [id, deg] of trainRotations(FLYWHEEL_TRAIN, degrees)) {
           gears?.querySelector(`[data-gear="${id}"]`)?.setAttribute('transform', `rotate(${deg})`);
         }
-      });
+      };
+      tl.eventCallback('onUpdate', redraw);
       return tl;
     },
 
+    wake() {
+      wheels?.wake();
+    },
+
+    sleep() {
+      wheels?.sleep();
+    },
+
     unmount() {
+      wheels?.dispose();
+      wheels = null;
       canvas = null;
       ctx = null;
       base = null;

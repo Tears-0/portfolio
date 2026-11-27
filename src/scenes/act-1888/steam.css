@@ -3,12 +3,19 @@
 @layer reset, tokens, base, layout, components, prototype, scenes;
 
 @layer scenes {
-  /* Not clipped: the bank grows and shrinks as a whole, and a clipped box would show its
-     hard edges; the stage already clips at the screen's edge. */
+  /* The frame stays still and clips at the screen's edge; the bank inside grows, shrinks and
+     drifts. (Scaling a clipped frame showed its hard edges; an unclipped one made a layer many
+     times the size of the screen.) */
   .steam {
     position: absolute;
     inset: 0;
+    overflow: hidden;
     pointer-events: none;
+  }
+
+  .steam-bank {
+    position: absolute;
+    inset: 0;
   }
 
   .puff {

@@ -779,13 +779,14 @@ Rust-to-gold transition, constellations, the philosophy parchment, the transmuta
 
 - **Keep the lo-fi version as the fallback.** It stays for reduced motion, devices without WebGL and slow connections, so nothing is lost where a render is not possible.
 - **Same budgets.** 60 fps on the reference laptop, at most 400 KB before Act I is interactive and 600 KB per later scene, heavy assets loaded one scene ahead, one shared WebGL context.
+- **What 3D costs so far (26 Nov 2026, gzipped):** three.js with its model loader 161 KB, the prologue's arms model 48 KB (104 KB on disk; it replaced the two WebXR hand models, 135 KB). Because the prologue is the first thing on screen, these about 210 KB load at the start of every desktop visit, after the page is idle and after the lo-fi hands are already showing and usable, so they do not delay the first view; they do add to it. If that needs cutting: compress the model (meshopt would roughly halve it) or replace the general loader with a small one for just this file.
 - **Choose per entity:** a pre-rendered image sequence or video where the motion is fixed (scrubbed frames), real-time WebGL (three.js or OGL) where it must react to the cursor or the scroll.
 - **The WebGL decision is reopened** for this pass (see Decisions).
 - **Each milestone adds its entities to the register below** as it builds them.
 
 | Entity | Where | Lo-fi now | Hi-fi target |
 | --- | --- | --- | --- |
-| Palms holding the light | Prologue (P1–P2) | SVG outline, radial-gradient light clipped to the palms | 3D-rendered hands with real skin texture, lit only by the light |
+| Palms holding the light | Prologue (P1–P2) | SVG outline, radial-gradient light clipped to the palms | 3D-rendered hands with real skin texture, lit only by the light. **3D hands done 16 Nov 2026**: the WebXR generic hand models (MIT, 190 KB the pair), posed in code as cupped palms and lit by one lamp in the charge colour. **Restyled the same day at the owner's request: anime cel shading instead of realistic skin** (three flat bands with a near-black shadow, an ink outline, a crisp rim of the light's colour on the lit edges, and a fade into the page's background so the wrists are never seen). This replaces the "real skin texture" target. **Reworked 26 Nov 2026 at the owner's request** (darker; the cut-off at the wrists showed): the model is now VRoid's CC0 base figure cut down to both arms (`scripts/extract-arms.ts`, 48 KB gzipped), posed in code with the palms cupped side by side and seen from above, so the arms run back into the dark instead of ending. The shading follows MMD: two flat tones from a hard ramp, a dark edge line of constant screen width, no rim, and the same fade into the page. **The light is a star-like point in the middle of the palms, with its own realistic shader** (reworked 27 Nov 2026 at the owner's request; the arms keep the toon one): a white-hot core, a glare falling off as 1/r², a soft glow and diffraction spikes, computed in high dynamic range, compressed so the core burns white while the glow keeps the era's colour, and added to the page as light adds. It twinkles: it dims and brightens on the 8 s breath with a faint quicker scintillation, and its lamp follows, so the palms dim and brighten with it. It is the hold's only feedback in hi-fi, by the owner's choice: it brightens on hover or focus, grows through the hold, throws embers while charging, and flares at each era, in each era's colour. The drawn light, hint ring, ripple and three-segment charge ring are hidden while the 3D shows and remain as the lo-fi fallback (and for reduced motion). The particle surge stays. |
 | The light and its halo | Prologue, I-1 | Layered radial gradients | Real bloom and volumetric glow |
 | Particle surge | Prologue (P2) | 2D canvas streaks | Textured, depth-sorted particles in the shared WebGL context |
 | Constellation loading screen | P3–P4 | SVG stars and line paths | Textured star field with depth and glow; the sign forming in 3D |
@@ -803,7 +804,7 @@ Rust-to-gold transition, constellations, the philosophy parchment, the transmuta
 | CRT power-off | Transition B (B-1, B-2) | CSS desaturate, squash and a glowing line | Rendered picture collapse with phosphor afterglow and a fading dot |
 | Pipes from grid lines | Transition B (B-3), Act III | SVG strokes morphing from straight lines into right-angled pipe | Modelled copper pipework with flanges, valves, rivets and patina |
 | Steam | Transition B (B-3), Act III (III-1) | Radial-gradient puffs | Volumetric steam, or a pre-rendered steam sequence |
-| Gears and flywheel | Transition B, Act III | True involute outlines, flat fills | Machined brass with bevels, wear and specular light |
+| Gears and flywheel | Transition B, Act III | True involute outlines, flat fills | Machined brass with bevels, wear and specular light. **Flywheel and pinion done 15 Nov 2026** (live three.js: extruded involute profiles in aged brass, a gaslight that follows the cursor, rust at the end; shared with Transition C). Still flat: the control panel's train and Transition B's pair. |
 | Engine wall | Act III | CSS plate seams and rivet dots | Cast-iron plate texture with bronze rivets and soot |
 | Valve wheels | Act III (III-3) | SVG wheel, CSS ratchet turn | 3D-rendered hand-wheels with a turn animation |
 | Dial gauges | Act III (III-2, III-3) | SVG face, zones and needle | Glass-fronted gauges with engraved faces and reflections |
@@ -813,19 +814,24 @@ Rust-to-gold transition, constellations, the philosophy parchment, the transmuta
 | Steam vents | Act III | SVG nozzles on the pipes, radial-gradient puffs | Brass vent fittings with real jets of steam |
 | Relief valve | Act III (control panel) | SVG valve, a puff on each valve change | A rendered safety valve with a sharp steam jet |
 | Throttle lever | Act III (control panel) | SVG lever on a notched quadrant | A 3D-rendered lever with a ratcheting quadrant |
-| Rust, heat, parchment and burn | Transition C | A 400 × 225 canvas of value noise, scaled up softly | A shader dissolve at full resolution with real rust, heat-glow and paper textures |
+| Rust, heat, parchment and burn | Transition C | A 320 × 180 canvas of value noise, scaled up softly | A shader dissolve at full resolution with real rust, heat-glow and paper textures |
 | Gears to astrolabe rings | Transition C | Gear fades while SVG rings settle | A true morph of the wheel's rim into engraved astrolabe rings |
 | Night sky and constellations | Act IV | SVG star dots and gold line paths (the three era signs) | A painted star field with depth, glow and twinkle |
 | Parchment leaf | Act IV (IV-2) | CSS gradients and a double gold border, clip-path unroll | Real vellum texture, illuminated gold-leaf border, a 3D unrolling scroll |
 | Transmutation circle | Act IV (IV-3) | SVG rings, ticks and invented marks, stroke drawing | Gold-leaf engraving with a light sweep and depth |
 | Embers and wax seal | Act IV (IV-4) | CSS dots and an SVG seal | Particle embers with heat shimmer; a rendered wax seal pressing in |
+| Timeline gauge skins | Everywhere (right edge) | CSS and SVG: hairline and light, dithered scrollbar, rack and involute pinion, astrolabe | Rendered skins for each era with true morphs between them (pixels fusing into a toothed rack, the rack curling into a ring) |
 
 ### M6 · Continuity and performance (4–6 days)
 
 The timeline gauge's four skins and its morphs, preloading and unloading, a full-descent performance trace, the colophon and credits.
 
-- [ ] A full descent records no frame over 33 ms on the reference laptop.
-- [ ] Every third-party asset is credited with its licence.
+- [ ] A full descent records no frame over 33 ms on the reference laptop. To check: show the scroll markers (`` ` ``), press P, scroll the whole descent, press P again. A scripted pass on 7 Nov 2026 (2,200 steps, script, style and layout only, on the development machine) measured a worst step of 7.2 ms and a 95th percentile of 2.4 ms; the paint side still needs this real trace.
+  - **Measured 12 Nov 2026 (first run):** 1,008 frames, worst 173.5 ms (power loss), p95 53.4 ms, 49 fps, 100 frames over 33 ms. Cause found: paint, not script. Fixed that day: the 1999 grid moved from a 7,200 px CSS 3D plane to a canvas, the CRT shadows and steam layers shrunk, canvas sizes cut.
+  - **Measured 15 Nov 2026 (after those fixes):** 710 frames, worst 106.6 ms (shatter), p95 40.0 ms, 54 fps, 54 frames over 33 ms. By scene (frames · p95 · worst · over): power loss 39 · 80.0 · 80.0 · 16; Act II 111 · 40.0 · 66.8 · 13; Act IV 216 · 26.7 · 53.4 · 8; shatter 30 · 66.7 · 106.6 · 7; Act I 134 · 26.7 · 66.7 · 4; rust to gold 65 · 26.8 · 66.8 · 3; Act III 115 · 26.7 · 53.4 · 3. Better, but still failing: the 1999 scenes (shatter, Act II, power loss) remain the worst.
+  - **Deferred (15 Nov 2026):** further optimisation waits; the hi-fi art pass starts first. The budget still applies to everything the art pass adds, so this check must pass before launch.
+- [x] Every third-party asset is credited with its licence: `/colophon`, generated from `src/content/colophon.yaml`, with font names, licences and copyright lines read from the installed packages; a test fails if a font is installed but not credited.
+- Loading follows rule 6 of the scroll engine: a scene goes live (its fonts load) one scene ahead and dormant (not rendered, canvases released) two or more scenes away.
 
 ### M7 · QA and launch (2–3 days)
 
@@ -908,7 +914,7 @@ Cross-browser pass, screen-reader and keyboard pass, final proofreading, then th
 | Contact | Form in the transmutation circle plus links, through a Worker with Turnstile |
 | Smooth scroll | Native scrolling for now |
 | Visual fidelity | Lo-fi first (vector, CSS, 2D canvas); a later art pass replaces existing entities with real textures and 3D renders where possible, keeping the lo-fi art as the fallback (5 Nov 2026) |
-| WebGL | Only for the shatter transition and particles, until the hi-fi art pass decides where 3D renders need it |
+| WebGL | Live three.js for the hi-fi art pass (decided 15 Nov 2026): one shared canvas that the scene on screen claims, loaded only when a 3D scene is one scene away, with the lo-fi art kept as the fallback. Models that cannot be built in code (the hands) come from free-licence sources, credited in the colophon |
 | Collaborators | Not named on the site; project windows link to the existing repository that credits both supervisors |
 
 - [x] **Loading-screen style:** constellation shift (decided 4 Nov 2026 in the storyboard).

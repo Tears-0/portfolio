@@ -31,7 +31,7 @@ function actFour(): SceneModule {
 
   return {
     mount({ layer }: SceneContext) {
-      layer.classList.add('is-live');
+      // (The engine marks the layer is-live one scene ahead, which swaps in the 1350 type.)
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const groups = [...layer.querySelectorAll<SVGGElement>('[data-a4-constellation]')].map(
         (g) => ({

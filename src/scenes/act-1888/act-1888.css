@@ -95,6 +95,18 @@
     opacity: 0.5;
   }
 
+  /* The hi-fi flywheel's slot: the shared 3D canvas sits here while this act holds it, and the
+     flat wheels step aside (they stay in the layout, since the 3D ones are placed over them). */
+  .a3-stage3d {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .has-3d .a3-flywheel {
+    visibility: hidden;
+  }
+
   .a3-pipes {
     position: absolute;
     inset: 0;

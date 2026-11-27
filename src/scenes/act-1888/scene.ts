@@ -3,6 +3,7 @@ import { addBeatFades, sceneTimeline } from '../beats';
 import { SCROLL_PACE, type Beat } from '../registry';
 import { activeStep } from '../steps';
 import type { SceneContext, SceneModule } from '../types';
+import { createFlywheel3D, type Flywheel3D } from './flywheel3d';
 import { FLYWHEEL_TRAIN, PANEL_TRAIN, trainRotations, type PlacedGear } from './train';
 
 /** Positions within Act III, in vh from its start (scroll map and storyboard III-1 to III-4). */
@@ -66,22 +67,26 @@ function actThree(): SceneModule {
   let lastLocal = 0;
   let speed = 0; // vh per second, smoothed
   let lever = THROTTLE_IDLE;
+  // The hi-fi flywheel (flywheel3d.ts); the flat SVG wheels stand in until it can draw.
+  let wheels: Flywheel3D | null = null;
+  const cleanups: (() => void)[] = [];
 
   const render = () => {
     if (!layerRef) return;
     turnGears(layerRef.querySelector('.a3-train'), PANEL_TRAIN, local * DRIVE_PER_VH + idle);
-    turnGears(
-      layerRef.querySelector('[data-a3-flywheel]'),
-      FLYWHEEL_TRAIN,
-      flywheelTurn(local) * 1.6 + idle * 0.25,
-    );
+    const degrees = flywheelTurn(local) * 1.6 + idle * 0.25;
+    // While this act is on screen its 3D wheels draw; otherwise (or without 3D) the flat ones.
+    const onScreen = local > 0 && local < length;
+    const rust = (local - RUST_FROM) / (length - RUST_FROM);
+    if (onScreen && wheels?.draw({ degrees, rust })) return;
+    turnGears(layerRef.querySelector('[data-a3-flywheel]'), FLYWHEEL_TRAIN, degrees);
   };
 
   return {
     mount({ layer }: SceneContext) {
       layerRef = layer;
-      // The 1888 type swaps in now, ahead of the act.
-      layer.classList.add('is-live');
+      wheels = createFlywheel3D(layer, '[data-a3-flywheel]', render);
+      // (The engine marks the layer is-live one scene ahead, which swaps in the 1888 type.)
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       // At rest the machine keeps idling, slowly, while the act is on screen.
       const throttle = layer.querySelector('[data-a3-throttle]');
@@ -97,6 +102,19 @@ function actThree(): SceneModule {
         render();
       };
       gsap.ticker.add(onTick);
+      // The gaslight on the 3D wheels follows the cursor.
+      const onMove = (e: PointerEvent) => wheels?.light(e.clientX, e.clientY);
+      window.addEventListener('pointermove', onMove, { passive: true });
+      cleanups.push(() => window.removeEventListener('pointermove', onMove));
+    },
+
+    // One scene away: the 3D flywheel loads. Two away: it gives the shared canvas back.
+    wake() {
+      wheels?.wake();
+    },
+
+    sleep() {
+      wheels?.sleep();
     },
 
     timeline(ctx: SceneContext) {
@@ -109,8 +127,14 @@ function actThree(): SceneModule {
       // III-1: the steam the power loss vented clears off the wall; the panel swings in.
       tl.fromTo(
         q('[data-steam="a3"]'),
-        { autoAlpha: 1, scale: 1, y: 0 },
-        { autoAlpha: 0, scale: 1.3, y: -60, duration: STEAM_TO, ease: 'power1.in' },
+        { autoAlpha: 1 },
+        { autoAlpha: 0, duration: STEAM_TO, ease: 'power1.in' },
+        0,
+      );
+      tl.fromTo(
+        q('[data-steam="a3"] [data-steam-bank]'),
+        { scale: 1, y: 0 },
+        { scale: 1.3, y: -60, duration: STEAM_TO, ease: 'power1.in' },
         0,
       );
       tl.fromTo(
@@ -178,6 +202,9 @@ function actThree(): SceneModule {
     unmount({ layer }: SceneContext) {
       if (onTick) gsap.ticker.remove(onTick);
       onTick = null;
+      for (const cleanup of cleanups.splice(0)) cleanup();
+      wheels?.dispose();
+      wheels = null;
       layerRef = null;
       layer.classList.remove('is-live');
       delete layer.dataset.active;
