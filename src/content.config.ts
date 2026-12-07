@@ -46,12 +46,14 @@ const profile = defineCollection({
     pitch: z.string(),
     location: z.string(),
     place: z.object({ region: z.string(), countryCode: z.string().length(2) }),
-    availability: z.string(),
-    targetRoles: z.array(z.string()),
-    cards: z
-      .array(z.object({ label: z.string(), value: maxWords(8) }))
-      .min(3)
-      .max(4),
+    /** Where you are from, and where you studied: the student card in the room (Act III). */
+    home: z.string(),
+    studied: z.string(),
+    languages: z
+      .array(
+        z.strictObject({ name: z.string(), level: z.enum(['Native', 'Professional', 'Basic']) }),
+      )
+      .min(1),
     links: z.object({
       email: z.string().optional(),
       github: z.url().optional(),
@@ -72,6 +74,12 @@ const skills = defineCollection({
           name: z.string(),
           tier: z.enum(['Daily', 'Comfortable', 'Familiar']),
           evidence: z.array(reference('projects')).default([]),
+          /** Work that proves it, alongside the projects (since 7 Dec 2026). */
+          work: z.array(reference('experience')).default([]),
+          /** A landmark star on the star map (Act I): always labelled, with a full card. */
+          landmark: z.boolean().default(false),
+          /** The year you first used it ("2023"), for the star's card. */
+          firstUsed: z.string().optional(),
         }),
       )
       .max(8),
@@ -123,6 +131,67 @@ const education = defineCollection({
     project: z.string().optional(),
     units: z.array(z.string()).max(6).default([]),
   }),
+});
+
+// Work, newest first. Feeds /resume (Experience), resume.json (work) and Act II's Now window.
+const experience = defineCollection({
+  loader: file('src/content/experience.yaml'),
+  schema: z.object({
+    organisation: z.string(),
+    role: z.string(),
+    start: z.string(),
+    /** Left out while it is your current role. */
+    end: z.string().optional(),
+    location: z.string(),
+    order: z.number(),
+    bullets: z.array(z.string().max(160)).max(3),
+  }),
+});
+
+// Act II · 2099: what comes next, as windows pinned to places on the hologram Earth.
+const place = z.strictObject({
+  name: z.string(),
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+});
+const windowBase = { label: z.string().max(16), order: z.number() };
+const next = defineCollection({
+  loader: file('src/content/next.yaml'),
+  schema: z.discriminatedUnion('kind', [
+    // A window with its own text.
+    z.object({
+      kind: z.literal('text'),
+      ...windowBase,
+      title: z.string().max(60),
+      lines: z.array(maxWords(14)).max(3).default([]),
+      place: place.optional(),
+      projects: z.array(reference('projects')).default([]),
+    }),
+    // Windows whose text comes from another record, so it is written once.
+    z.object({ kind: z.literal('languages'), ...windowBase, place: place.optional() }),
+    z.object({
+      kind: z.literal('research'),
+      ...windowBase,
+      publication: reference('publications'),
+      place: place.optional(),
+    }),
+    // The glowing arc between two windows, labelled with its year.
+    z.object({ kind: z.literal('path'), from: z.string(), to: z.string(), label: z.string() }),
+  ]),
+});
+
+// Act III · the photo board. A photo without an image (or a story still to write) stays out
+// of production; the one marked origin carries the origin note.
+const photos = defineCollection({
+  loader: file('src/content/photos.yaml'),
+  schema: ({ image }) =>
+    z.object({
+      caption: z.string().max(40),
+      story: maxWords(40),
+      image: image().optional(),
+      origin: z.boolean().default(false),
+      order: z.number(),
+    }),
 });
 
 const publications = defineCollection({
@@ -181,6 +250,9 @@ export const collections = {
   projects,
   philosophy,
   education,
+  experience,
+  next,
+  photos,
   publications,
   architecture,
 };

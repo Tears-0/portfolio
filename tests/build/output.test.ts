@@ -70,6 +70,31 @@ describe('the built site', () => {
     }
   });
 
+  it('shows the current role and the degree on the static page and the resume', () => {
+    for (const page of ['index.html', 'resume.html']) {
+      const text = decode(read(page));
+      expect(text, page).toContain('BizPal by Simplify');
+      expect(text, page).toContain('Full Stack Developer');
+      expect(text, page).toContain('Bachelor of Computer Science (Honours)');
+    }
+  });
+
+  it('serialises work, education dates and languages in resume.json', () => {
+    const json = JSON.parse(read('resume.json')) as {
+      work: { name: string; position: string; startDate?: string; endDate?: string }[];
+      education: { startDate?: string; endDate?: string }[];
+      languages: { language: string; fluency: string }[];
+    };
+    expect(json.work[0]).toMatchObject({
+      name: 'BizPal by Simplify',
+      position: 'Full Stack Developer',
+      startDate: '2026-09',
+    });
+    expect(json.work[0]!.endDate).toBeUndefined();
+    expect(json.education[0]).toMatchObject({ startDate: '2022-10', endDate: '2026-12' });
+    expect(json.languages.map((l) => l.language)).toEqual(['Mandarin', 'English', 'Malay']);
+  });
+
   it('keeps the phone number out of every public file', () => {
     let phone: string | undefined;
     try {
@@ -108,13 +133,22 @@ describe('the built site', () => {
   });
 
   it('shows every tool, with its tier, on the static page and on the 1888 gauges', () => {
-    const tools = [
-      ...readFileSync('src/content/skills.yaml', 'utf8').matchAll(
-        /- name: '?(.+?)'?\n\s+tier: (\w+)/g,
-      ),
-    ].map((m) => ({ name: m[1]!, tier: m[2]! }));
-    expect(tools.length).toBeGreaterThan(10);
-    for (const page of ['index.html', 'descent.html']) {
+    // Each group with its tools. v2's 1888 act shows the first four groups until R3 removes it.
+    const groups = readFileSync('src/content/skills.yaml', 'utf8')
+      .split(/^- id: /m)
+      .slice(1)
+      .map((group) =>
+        [...group.matchAll(/- name: '?(.+?)'?\n\s+tier: (\w+)/g)].map((m) => ({
+          name: m[1]!,
+          tier: m[2]!,
+        })),
+      );
+    expect(groups.flat().length).toBeGreaterThan(10);
+    const pages = [
+      ['index.html', groups.flat()],
+      ['descent.html', groups.slice(0, 4).flat()],
+    ] as const;
+    for (const [page, tools] of pages) {
       const text = decode(read(page)).replace(/\s+/g, ' ');
       for (const { name, tier } of tools) {
         expect(text, `${name} on ${page}`).toContain(`${name} ${tier}`);

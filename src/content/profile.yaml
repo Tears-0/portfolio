@@ -1,26 +1,19 @@
-# Feeds Act I, the static mobile page and /resume. Drafted from the spec's content inventory.
+# Feeds the descent (Act I's greeting, the room's student card), the static page and /resume.
+# Rewritten 7 Dec 2026: graduated (Dec 2026) and working at BizPal by Simplify.
 ccy:
   name: Chong Chi Yang
   displayName: ccy
   greeting: I build systems at the edge of thought. Welcome to the quiet future.
-  headline: Final-year Computer Science student, Monash University Malaysia · applied AI, small-data machine learning, efficient LLM inference
+  headline: Computer Science (Honours) graduate, Monash University Malaysia · Full Stack Developer at BizPal by Simplify · deep learning research
   pitch: I build ML systems that hold up under scrutiny, from small-sample biology to running LLMs on consumer GPUs.
   location: Johor, Malaysia (UTC+8)
   place: { region: Johor, countryCode: MY } # for resume.json and search engines
-  availability: Graduate roles from [add month and year]
-  targetRoles:
-    - Graduate AI & Data
-    - ML engineering
-    - applied AI
-  cards:
-    - label: Now
-      value: Final-year CS, Monash University Malaysia
-    - label: Focus
-      value: Small-data ML and efficient LLM inference
-    - label: Status
-      value: Open to graduate roles # add the month once known, e.g. "from Feb 2027"
-    - label: Based
-      value: Johor, Malaysia · UTC+8
+  home: Johor
+  studied: Kuala Lumpur
+  languages:
+    - { name: Mandarin, level: Native }
+    - { name: English, level: Professional }
+    - { name: Malay, level: Basic }
   links:
     # [confirm] the address you route with Cloudflare Email Routing.
     email: hello@cccy.im

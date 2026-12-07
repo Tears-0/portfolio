@@ -1,0 +1,12 @@
+# Work, newest first. Feeds /resume (Experience), resume.json (work), Act II's Now window, and
+# the star map, where a tool's `work` points here. Bullets: nothing confidential.
+- id: bizpal
+  organisation: BizPal by Simplify
+  role: Full Stack Developer
+  start: Sep 2026
+  location: Johor, Malaysia
+  order: 1
+  bullets:
+    - AWS infrastructure
+    - React front end
+    - PostgreSQL database and APIs

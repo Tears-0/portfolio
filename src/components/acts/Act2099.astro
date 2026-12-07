@@ -3,8 +3,8 @@
 // almost disappeared: frosted glass, iridescent edges, motion that feels anticipatory.
 import type { CollectionEntry } from 'astro:content';
 import '../../scenes/act-2099/act-2099.css';
-import { RESUME_PDF } from '../../lib/content';
-import { hasPlaceholder, publishText } from '../../lib/placeholder';
+import { RESUME_PDF, getIdentityFacts } from '../../lib/content';
+import { hasPlaceholder } from '../../lib/placeholder';
 import { seeded } from '../../scenes/geometry';
 import type { SceneDef } from '../../scenes/registry';
 import Beat from '../Beat.astro';
@@ -21,11 +21,10 @@ const { scene, profile } = Astro.props;
 const words = profile.greeting.split(/\s+/);
 /** Three depths: far cards move less as they rise into place. */
 const DEPTHS = [0.55, 1, 0.8, 0.4];
-const cards = profile.cards.flatMap((card) => {
-  const value = publishText(card.value);
-  return value ? [{ ...card, value }] : [];
-});
-const availability = publishText(profile.availability);
+// Until R3 replaces this act, its cards show the same facts as the static page.
+const cards = await getIdentityFacts();
+const now = cards.find((c) => c.label === 'Now');
+const next = cards.find((c) => c.label === 'Next');
 
 // I-4: pixel artefacts that creep in from the edges as Act I decays toward 1999.
 const random = seeded(2099);
@@ -87,13 +86,13 @@ const pixels = Array.from({ length: 80 }, (_, i) => {
     <ul class="a1-cards" data-a1-cards>
       {cards.map((card, i) => (
         <li class="a1-card" data-depth={DEPTHS[i] ?? 0.7}>
-          {card.label === 'Status' ? (
+          {card.label === 'Now' ? (
             <button class="a1-card-inner" type="button" popovertarget="a1-status">
               <span class="a1-card-label">{card.label}</span>
               <span class:list={['a1-card-value', { draft: hasPlaceholder(card.value) }]}>
                 {card.value}
               </span>
-              <span class="a1-card-more">Availability and resume</span>
+              <span class="a1-card-more">Now, next and resume</span>
             </button>
           ) : (
             <div class="a1-card-inner">
@@ -107,11 +106,9 @@ const pixels = Array.from({ length: 80 }, (_, i) => {
       ))}
     </ul>
     <div class="a1-sheet" id="a1-status" popover>
-      <p class="a1-card-label">Status</p>
-      <p class:list={['a1-sheet-lead', { draft: availability && hasPlaceholder(availability) }]}>
-        {availability ?? 'Open to graduate roles'}
-      </p>
-      <p>{profile.targetRoles.join(' · ')}</p>
+      <p class="a1-card-label">Now and next</p>
+      <p class="a1-sheet-lead">{now?.value}</p>
+      {next && <p>Next: {next.value}</p>}
       <p>{profile.location}</p>
       <p class="a1-sheet-links">
         <a href="/resume">View resume</a>

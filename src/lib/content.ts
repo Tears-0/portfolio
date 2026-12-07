@@ -1,4 +1,5 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { identityFacts, type Fact } from './identity';
 import { publishText } from './placeholder';
 import { RESUME_FILE } from './resume-file';
 
@@ -25,6 +26,41 @@ export const getFeaturedProjects = async () => (await getProjects()).filter((p) 
 export const getLabProjects = async () => (await getProjects()).filter((p) => !p.data.featured);
 export const getSkills = async () => (await getCollection('skills')).sort(byOrder);
 export const getEducation = async () => getCollection('education');
+export const getExperience = async () => (await getCollection('experience')).sort(byOrder);
+export const getPhotos = async () => (await getCollection('photos')).sort(byOrder);
+
+/** Act II's windows in order (the path between two of them is left out). */
+export async function getNextWindows() {
+  const entries = await getCollection('next');
+  const windows = entries.flatMap((e) => (e.data.kind === 'path' ? [] : [{ id: e.id, ...e.data }]));
+  return windows.sort((a, b) => a.order - b.order);
+}
+
+/**
+ * Now, Next, Focus and Based, from the experience, Act II's windows and the profile; any fact
+ * whose text is still a gap is left out of production pages.
+ */
+export async function getIdentityFacts(): Promise<Fact[]> {
+  const [profile, experience, windows] = await Promise.all([
+    getProfile(),
+    getExperience(),
+    getNextWindows(),
+  ]);
+  const current = experience.find((e) => e.data.end === undefined)?.data;
+  const text = (id: string) => {
+    const w = windows.find((x) => x.id === id);
+    return w && w.kind === 'text' ? w : undefined;
+  };
+  return identityFacts({
+    role: current,
+    next: text('next'),
+    focus: text('focus'),
+    location: profile.location,
+  }).flatMap((fact) => {
+    const value = publishText(fact.value);
+    return value ? [{ ...fact, value }] : [];
+  });
+}
 export const getPublications = async () => getCollection('publications');
 
 /** The architecture plate (Act III): the first record is the one on the wall. */
