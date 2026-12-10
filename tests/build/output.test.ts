@@ -156,6 +156,28 @@ describe('the built site', () => {
     }
   });
 
+  it('charts every tool as a placed, focusable star, and links each landmark card to its proof', () => {
+    const html = read('descent.html');
+    const stars = [...html.matchAll(/<li class="i-star[^"]*"[^>]*>/g)].map((m) => m[0]);
+    const tools = [...readFileSync('src/content/skills.yaml', 'utf8').matchAll(/- name: /g)].length;
+    expect(stars.length).toBe(tools);
+    for (const li of stars) expect(li).toMatch(/data-u="-?\d\.\d{4}" data-v="-?\d\.\d{4}"/);
+    expect(
+      [...html.matchAll(/<button class="i-star-button" type="button" data-star=/g)].length,
+    ).toBe(tools);
+    // Each landmark's card exists, is named by its button, and links to a cartridge or a page.
+    const cards = [...html.matchAll(/aria-controls="(card-[a-z0-9-]+)"/g)].map((m) => m[1]!);
+    expect(cards.length).toBeGreaterThan(3);
+    for (const id of cards) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    for (const [, href] of html.matchAll(/class="i-card[\s\S]*?href="([^"]+)"/g)) {
+      expect(href).toMatch(/^(#project-[a-z0-9-]+|\/projects\/[a-z0-9-]+\/)$/);
+    }
+    // The cosmos canvas sits behind the layers, once.
+    expect(html.match(/data-cosmos-canvas/g)?.length).toBe(1);
+  });
+
   it('puts every project in a cartridge and ends the descent on the mail window', () => {
     const html = read('descent.html');
     const count = readdirSync('src/content/projects').filter((f) => f.endsWith('.md')).length;

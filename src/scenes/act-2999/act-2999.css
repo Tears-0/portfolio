@@ -1,0 +1,534 @@
+/* Act I · 2999 · The Stellar Frontier, and Transition A, which shares its cosmos. Deep space,
+   glass cards, iris for routes, rings, links and focus; Sol's gold is for Sol alone, never text.
+   The sky, Sol and the map's stars are drawn by the cosmos canvas (scenes/cosmos) behind the
+   layers; this styles what is read and pressed on top of it, and the SVG map and list that
+   stand in where the canvas or scripts cannot run. */
+
+/* The same order as global.css: whichever file loads first sets it, so act styles always win. */
+@layer reset, tokens, base, layout, components, prototype, scenes;
+
+@layer scenes {
+  [data-scene='act-2999'],
+  [data-scene='contraction'] {
+    --i-bg: #04060b;
+    --i-glass: rgb(13 23 36 / 88%);
+    --i-text: #eaf6fb;
+    --i-muted: #9db4c0;
+    --i-iris: #9fe7f5;
+    --i-sol: #ffd27a;
+    --i-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --i-display: 'Space Grotesk Variable', system-ui, sans-serif;
+    --i-sans: 'Inter Variable', system-ui, sans-serif;
+    --i-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --focus: var(--i-iris);
+
+    color: var(--i-text);
+    font-family: var(--i-sans);
+  }
+
+  /* The finished scenes drop the grey box's annotations. */
+  :is([data-scene='act-2999'], [data-scene='contraction']) :is(.gb-tag, .gb-progress),
+  [data-scene='act-2999'] [data-beat='sky'] {
+    display: none;
+  }
+
+  /* --- The cosmos canvas: behind both layers, which turn see-through to show it --- */
+  .cosmos {
+    display: none;
+  }
+
+  html[data-mode='descent'] .cosmos {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: #04060b;
+  }
+
+  .cosmos-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cosmos-canvas[hidden] {
+    display: none;
+  }
+
+  html[data-mode='descent'] :is([data-scene='act-2999'], [data-scene='contraction']) {
+    background: transparent;
+  }
+
+  html.has-cosmos .a-sol-fallback {
+    display: none;
+  }
+
+  /* --- I-2 · The greeting --- */
+  .i-greeting {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 46rem;
+  }
+
+  .i-hello {
+    color: var(--i-muted);
+    font-size: 1.1rem;
+  }
+
+  .i-name {
+    color: var(--i-text);
+    font-family: var(--i-display);
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .i-name:focus {
+    outline: none;
+  }
+
+  .i-headline {
+    max-width: 38rem;
+    font-size: 1.05rem;
+  }
+
+  .i-word {
+    display: inline-block;
+  }
+
+  /* In the descent it sits under Sol, on a soft dark vignette that keeps it off the bright band. */
+  html[data-mode='descent'] [data-scene='act-2999'] [data-beat='greeting'] {
+    place-content: end center;
+    padding-inline: calc(var(--gauge-width) + 3rem);
+    padding-bottom: 14vh;
+  }
+
+  html[data-mode='descent'] .i-greeting {
+    position: relative;
+    justify-self: center;
+    justify-items: center;
+    text-align: center;
+    isolation: isolate;
+  }
+
+  html[data-mode='descent'] .i-greeting::before {
+    position: absolute;
+    inset: -5rem -9rem;
+    z-index: -1;
+    background: radial-gradient(
+      closest-side,
+      rgb(4 6 11 / 85%),
+      rgb(4 6 11 / 60%) 55%,
+      rgb(4 6 11 / 0%)
+    );
+    content: '';
+    pointer-events: none;
+  }
+
+  /* Word by word, once: the script staggers each word by --i steps (greeting.ts). */
+  .i-greeting.is-waiting .i-word {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 0.35em;
+  }
+
+  .i-greeting.is-waiting.is-resolved .i-word {
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+    transition:
+      opacity 700ms var(--i-ease),
+      filter 700ms var(--i-ease),
+      translate 700ms var(--i-ease);
+    transition-delay: calc(var(--i, 0) * var(--step, 55ms));
+  }
+
+  /* --- I-3 · The star map: its title and HUD --- */
+  .i-title {
+    color: var(--i-iris);
+    font-family: var(--i-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .i-title:focus {
+    outline: none;
+  }
+
+  .i-hint {
+    max-width: 24rem;
+    margin-top: 0.4rem;
+    color: var(--i-muted);
+    font-size: 0.85rem;
+  }
+
+  .i-hud {
+    margin-top: 1.5rem;
+    color: var(--i-muted);
+    font-family: var(--i-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .i-hud-n {
+    color: var(--i-iris);
+  }
+
+  html[data-mode='descent'] [data-scene='act-2999'] [data-beat='starmap'] {
+    display: block;
+    padding: 0;
+  }
+
+  html[data-mode='descent'] .i-map-head {
+    position: absolute;
+    top: 2rem;
+    left: 2.5rem;
+    z-index: 2;
+    text-shadow: 0 0 0.75rem var(--i-bg);
+  }
+
+  html[data-mode='descent'] .i-hud {
+    position: absolute;
+    bottom: 2rem;
+    left: 2.5rem;
+    margin: 0;
+    text-shadow: 0 0 0.75rem var(--i-bg);
+  }
+
+  /* --- The list: without scripts, and on narrow screens --- */
+  .i-chart:not(.is-charted) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.25rem 2rem;
+    max-width: 64rem;
+    margin-top: 1.5rem;
+  }
+
+  .i-chart:not(.is-charted) .i-chart-svg {
+    display: none;
+  }
+
+  .i-chart:not(.is-charted) .i-sector-name {
+    margin-bottom: 0.35rem;
+    color: var(--i-iris);
+    font-family: var(--i-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .i-chart:not(.is-charted) .i-star-button {
+    display: block;
+    width: 100%;
+    padding: 0.15rem 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: default;
+  }
+
+  .i-chart:not(.is-charted) .i-tag {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .i-chart:not(.is-charted) .landmark .i-star-name::before {
+    color: var(--i-iris);
+    content: '★ ';
+  }
+
+  .i-star-tier {
+    color: var(--i-muted);
+    white-space: nowrap;
+  }
+
+  .i-card {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 22rem;
+    margin: 0.4rem 0 0.9rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgb(159 231 245 / 22%);
+    border-radius: 0.5rem;
+    background: var(--i-glass);
+    font-size: 0.85rem;
+  }
+
+  .i-card-sector,
+  .i-card-label,
+  .i-card-facts dt {
+    color: var(--i-muted);
+    font-family: var(--i-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .i-card-title {
+    margin: 0;
+    font-family: var(--i-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .i-card-facts {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0.15rem 0 0.25rem;
+  }
+
+  .i-card-proof {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .i-card a {
+    color: var(--i-iris);
+  }
+
+  /* --- The map: in the descent over the cosmos, and as a still map on the stacked page --- */
+  .i-chart.is-charted {
+    position: relative;
+    width: min(100%, 42rem);
+    aspect-ratio: 1;
+    margin: 5rem auto 3rem;
+  }
+
+  /* In the descent: centred on the screen at the cosmos's size, tilted as its map is. */
+  html[data-mode='descent'] .i-chart.is-charted {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--map-r, 360) * 2px);
+    margin: 0;
+    translate: -50% -50%;
+    transform: perspective(calc(var(--map-r, 360) * 3px)) rotateX(var(--tilt, 0rad))
+      scale(var(--pull, 1));
+  }
+
+  .i-chart.is-charted .i-chart-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  html.has-cosmos .i-chart-svg {
+    display: none;
+  }
+
+  .i-ring,
+  .i-route {
+    fill: none;
+    stroke: var(--i-iris);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .i-ring {
+    stroke-dasharray: 0.006 0.018;
+    stroke-opacity: 0.22;
+  }
+
+  .i-route {
+    stroke-opacity: 0.32;
+  }
+
+  .i-sol {
+    fill: var(--i-sol);
+  }
+
+  .i-chart.is-charted :is(.i-sector-name, .i-star) {
+    position: absolute;
+    top: calc(50% + var(--v, 0) * 50%);
+    left: calc(50% + var(--u, 0) * 50%);
+  }
+
+  .i-chart.is-charted .i-sector-name {
+    margin: 0;
+    color: var(--i-muted);
+    font-family: var(--i-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: var(--labels, 1);
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  .i-chart.is-charted .i-star {
+    width: 0;
+    height: 0;
+  }
+
+  .i-chart.is-charted .i-star-button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    translate: -50% -50%;
+    cursor: pointer;
+  }
+
+  /* The star itself, where the cosmos canvas is not drawing it. */
+  .i-chart.is-charted .i-star-button::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--dot, 4px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #e9f9ff;
+    box-shadow: 0 0 calc(var(--dot, 4px) * 2) rgb(159 231 245 / 70%);
+    content: '';
+    translate: -50% -50%;
+  }
+
+  .i-star[data-tier='daily'] {
+    --dot: 7px;
+  }
+
+  .i-star[data-tier='comfortable'] {
+    --dot: 5px;
+  }
+
+  .i-star[data-tier='familiar'] {
+    --dot: 3.5px;
+  }
+
+  html.has-cosmos .i-chart.is-charted .i-star-button::before {
+    display: none;
+  }
+
+  html[data-mode='descent'] .i-chart.is-charted:not(.is-flat) .i-star-button {
+    pointer-events: none;
+  }
+
+  .i-chart.is-charted .i-star-button:focus-visible {
+    outline: 2px solid var(--i-iris);
+    outline-offset: 1px;
+  }
+
+  /* Name tags: on hover, focus or a tap; landmarks keep their name on show. */
+  .i-chart.is-charted .i-tag {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 0.15rem);
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.25rem;
+    background: var(--i-glass);
+    color: var(--i-muted);
+    font-family: var(--i-mono);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    text-align: left;
+    white-space: nowrap;
+    opacity: 0;
+    translate: 0 -50%;
+    transition: opacity 200ms var(--i-ease);
+    pointer-events: none;
+  }
+
+  .i-chart.is-charted .i-star[data-side='left'] .i-tag {
+    right: calc(100% + 0.15rem);
+    left: auto;
+  }
+
+  .i-chart.is-charted .i-star-name {
+    color: var(--i-text);
+  }
+
+  .i-chart.is-charted .i-star-button:is(:hover, :focus-visible) .i-tag,
+  .i-chart.is-charted .i-star.is-tagged .i-tag {
+    opacity: 1;
+  }
+
+  .i-chart.is-charted .landmark .i-tag {
+    background: transparent;
+    font-weight: 500;
+    text-shadow: 0 0 0.6rem var(--i-bg);
+    opacity: var(--labels, 1);
+  }
+
+  .i-chart.is-charted .landmark .i-star-button:is(:hover, :focus-visible) .i-tag {
+    background: var(--i-glass);
+    opacity: 1;
+  }
+
+  /* A landmark's tier joins its label only on hover or focus (it is always in its name). */
+  .i-chart.is-charted .landmark .i-star-button:not(:hover, :focus-visible) .i-star-tier {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Cards: beside their star, away from the map's edge, opening in 300 ms. */
+  .i-chart.is-charted .i-card {
+    position: absolute;
+    top: 0;
+    left: 1.4rem;
+    z-index: 3;
+    width: 17rem;
+    max-width: none;
+    margin: 0;
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 45%);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 -50%;
+    transform: translateY(0.4rem);
+    transition:
+      opacity 300ms var(--i-ease),
+      transform 300ms var(--i-ease),
+      visibility 0s linear 300ms;
+  }
+
+  .i-chart.is-charted .i-star[data-side='left'] .i-card {
+    right: 1.4rem;
+    left: auto;
+  }
+
+  .i-chart.is-charted .i-star[data-rise='up'] .i-card {
+    top: auto;
+    bottom: -1.25rem;
+    translate: 0 0;
+  }
+
+  .i-chart.is-charted .i-star[data-rise='down'] .i-card {
+    top: -1.25rem;
+    translate: 0 0;
+  }
+
+  .i-chart.is-charted .i-star.is-open .i-card {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .i-chart.is-charted .i-star.is-open {
+    z-index: 4;
+  }
+
+  /* Reduced motion: cards and tags still fade (300 ms), but nothing slides. */
+  @media (prefers-reduced-motion: reduce) {
+    .i-chart.is-charted .i-card {
+      transform: none;
+    }
+  }
+}
