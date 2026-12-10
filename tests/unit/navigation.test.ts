@@ -12,32 +12,35 @@ import { SCROLL_PACE, TOTAL_VH } from '../../src/scenes/registry';
 
 describe('keyboard paging', () => {
   it('steps forward through rest points', () => {
-    expect(nextRest(0)).toBe(30);
-    expect(nextRest(30)).toBe(100);
-    expect(nextRest(100)).toBe(300);
-    expect(nextRest(455)).toBe(640);
+    expect(nextRest(0)).toBe(40);
+    expect(nextRest(40)).toBe(100);
+    expect(nextRest(100)).toBe(280);
+    expect(nextRest(455)).toBe(520);
   });
 
   it('moves on even when sitting a hair before a rest point', () => {
-    expect(nextRest(299.8)).toBe(340);
+    expect(nextRest(279.8)).toBe(340);
   });
 
-  it('stops after the contact portal', () => {
+  it('stops at the mail window', () => {
     expect(lastRest()).toBe(1080);
     expect(nextRest(1080)).toBeUndefined();
   });
 
   it('steps back, and from the first rest returns to the top', () => {
-    expect(prevRest(340)).toBe(300);
+    expect(prevRest(340)).toBe(280);
     expect(prevRest(250)).toBe(100);
-    expect(prevRest(30)).toBe(0);
+    expect(prevRest(40)).toBe(0);
     expect(prevRest(0)).toBe(0);
   });
 });
 
 describe('deep links', () => {
   it('resolves known anchors and ignores the rest', () => {
-    expect(anchorToVh('#works')).toBe(300);
+    expect(anchorToVh('#stars')).toBe(100);
+    expect(anchorToVh('#earth')).toBe(280);
+    expect(anchorToVh('#room')).toBe(520);
+    expect(anchorToVh('#works')).toBe(780);
     expect(anchorToVh('#contact')).toBe(1080);
     expect(anchorToVh('#nope')).toBeUndefined();
     expect(anchorToVh('#constructor')).toBeUndefined();
@@ -60,8 +63,8 @@ describe('scroll conversions and travel', () => {
   });
 
   it('travels quickly between neighbours and caps long jumps', () => {
-    expect(travelSeconds(300, 300)).toBe(0);
-    expect(travelSeconds(300, 340)).toBeLessThan(0.5);
+    expect(travelSeconds(280, 280)).toBe(0);
+    expect(travelSeconds(280, 340)).toBeLessThan(0.6);
     expect(travelSeconds(0, 1100)).toBeCloseTo(1.6);
     expect(travelSeconds(0, 5000)).toBe(1.6);
   });

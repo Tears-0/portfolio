@@ -1,0 +1,397 @@
+/* The prologue's time machine (storyboard P1–P4): two arms holding a star; hold to travel, or
+   scroll to descend. Moved out of v2's Act I in R3; the tokens are Act I's (--a1-*), which the
+   prologue still lives in. Motion 150–400 ms on cubic-bezier(0.2, 0.8, 0.2, 1); nothing loops
+   faster than 8 s. */
+
+/* The same order as global.css: whichever file loads first sets it, so act styles always win. */
+@layer reset, tokens, base, layout, components, prototype, scenes;
+
+@layer scenes {
+  [data-scene='act-2999'],
+  .tm-travel {
+    --a1-glass: rgb(22 27 36 / 70%);
+    --a1-glass-line: rgb(236 239 245 / 12%);
+    --a1-text: #eceff5;
+    --a1-muted: #9aa3b5;
+    --a1-iris: #9fe7f5;
+    --a1-display: 'Space Grotesk Variable', system-ui, sans-serif;
+    --a1-font: 'Inter Variable', system-ui, sans-serif;
+    --a1-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --a1-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    color: var(--a1-text);
+    font-family: var(--a1-font);
+  }
+
+  /* ── Prologue: the time machine ───────────────────────────────────────── */
+
+  .tm {
+    --charge: #9fe7f5;
+
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .tm-particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .tm-readout {
+    display: grid;
+    gap: 0.35rem;
+    min-height: 4.5rem;
+  }
+
+  .tm-year {
+    font-family: var(--a1-display);
+    font-size: clamp(2.25rem, 5.5vh, 3.25rem);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .tm-title {
+    color: var(--a1-muted);
+    font-size: 0.85rem;
+  }
+
+  .tm-art {
+    position: relative;
+    width: min(82vw, 66vh);
+    aspect-ratio: 6 / 5;
+  }
+
+  .tm-hands {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* I-1: scrolling sinks the arms away (Act I's timeline sets --sink, 0–1). */
+  .tm :is(.tm-hands, .tm-hands3d) {
+    opacity: calc(1 - var(--sink, 0));
+  }
+
+  /* The hi-fi arms' slot: the shared 3D canvas sits here, under the light's button, while the
+     prologue shows. It reaches past the art box so the arms can run back into the dark. The 3D
+     spark replaces every drawn part: hands, light, halo, hint ring and charge segments. */
+  .tm-hands3d {
+    position: absolute;
+    inset: -45% -40% -25%;
+    pointer-events: none;
+  }
+
+  .has-3d
+    :is(
+      .tm-forearm,
+      .tm-palms,
+      .tm-palm-light,
+      .tm-crease,
+      .tm-halo,
+      .tm-wavy,
+      .tm-ripple,
+      .tm-track,
+      .tm-segment,
+      .tm-core
+    ) {
+    visibility: hidden;
+  }
+
+  .tm-palms {
+    fill: #131417;
+    stroke: #25272c;
+    stroke-width: 1;
+  }
+
+  .tm-crease {
+    fill: none;
+    stroke: #5b5f66;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    opacity: 0.7;
+  }
+
+  .tm-charge-stop {
+    stop-color: color-mix(in srgb, var(--charge) 40%, white);
+    transition: stop-color 300ms;
+  }
+
+  /* The light breathes on an 8 s loop, and the light on the palms breathes with it. */
+  .tm-palm-light,
+  .tm-halo,
+  .tm-core {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tm-breathe 8s ease-in-out infinite;
+  }
+
+  .tm-core {
+    fill: color-mix(in srgb, var(--charge) 22%, white);
+    transition: fill 300ms;
+  }
+
+  /* A slow wave travels round the hint ring; one soft ripple goes out every 8 s. */
+  .tm-wavy {
+    fill: none;
+    stroke: rgb(255 255 255 / 55%);
+    stroke-width: 1.2;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tm-turn 8s linear infinite;
+    transition:
+      scale 300ms var(--a1-ease),
+      stroke 300ms,
+      opacity 300ms;
+  }
+
+  .tm-ripple {
+    fill: none;
+    stroke: rgb(255 255 255 / 45%);
+    stroke-width: 1;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tm-ripple 8s var(--a1-ease) infinite;
+  }
+
+  /* Hover or focus: the ring tightens toward the light and brightens, inviting the press. */
+  .tm-art:has(.tm-light:hover, .tm-light:focus-visible) .tm-wavy {
+    stroke: rgb(255 255 255 / 92%);
+    scale: 0.86;
+  }
+
+  .tm-track,
+  .tm-segment {
+    fill: none;
+    stroke-width: 2.5;
+    rotate: -90deg;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .tm-track {
+    stroke: rgb(255 255 255 / 12%);
+    stroke-dasharray: 0.94 0.06;
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+
+  .tm-segment {
+    --i: 0;
+
+    stroke: var(--charge);
+    stroke-linecap: round;
+    stroke-dasharray: calc(var(--fill, 0) * 0.94) 3;
+    stroke-dashoffset: calc(var(--i) * -1);
+    transition: stroke 300ms;
+  }
+
+  .tm-segment.seg-1 {
+    --i: 1;
+  }
+
+  .tm-segment.seg-2 {
+    --i: 2;
+  }
+
+  .tm[data-state='charging'] .tm-track {
+    opacity: 1;
+  }
+
+  .tm[data-state='charging'] :is(.tm-wavy, .tm-ripple) {
+    opacity: 0;
+  }
+
+  /* The light sits at 59.5% of the frame: LIGHT.y 338 within VIEWBOX y 100 + 400 (palms.ts). */
+  .tm-light {
+    position: absolute;
+    top: 59.5%;
+    left: 50%;
+    width: 22%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    translate: -50% -50%;
+    touch-action: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tm-light:focus-visible {
+    outline: 2px solid var(--a1-iris);
+    outline-offset: 4px;
+  }
+
+  .tm-hint {
+    color: var(--a1-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    animation: tm-hint-out 400ms ease 6s forwards;
+  }
+
+  @keyframes tm-breathe {
+    0%,
+    100% {
+      opacity: 0.88;
+      scale: 1;
+    }
+
+    50% {
+      opacity: 1;
+      scale: 1.06;
+    }
+  }
+
+  @keyframes tm-turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes tm-ripple {
+    0% {
+      opacity: 0.55;
+      scale: 1;
+    }
+
+    30%,
+    100% {
+      opacity: 0;
+      scale: 1.9;
+    }
+  }
+
+  @keyframes tm-hint-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* While travelling, the arms and the particles fade and the star is left alone (P3). */
+  .tm[data-state='travelling']
+    :is(.tm-hands, .tm-hands3d, .tm-particles, .tm-hint, .tm-readout, .tm-light) {
+    opacity: 0;
+    transition: opacity 400ms var(--a1-ease);
+  }
+
+  /* ── Travel: a match cut on the light (P3, P4) ───────────────────────────
+     The light sits where the held star was, then moves to the middle of the screen as the page
+     cuts to the destination transition's own light; the quote shows under it; the overlay
+     fades as the page scrolls itself the rest of the way. */
+
+  .tm-travel {
+    --x: 50vw;
+    --y: 50vh;
+    --charge: #9fe7f5;
+
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background: rgb(4 6 11 / 0%);
+    transition:
+      background 300ms var(--a1-ease),
+      opacity 300ms var(--a1-ease);
+  }
+
+  .tm-travel[hidden] {
+    display: none;
+  }
+
+  .tm-travel[data-phase='quote'] {
+    background: rgb(4 6 11 / 100%);
+  }
+
+  .tm-travel[data-phase='leaving'] {
+    opacity: 0;
+  }
+
+  .tm-travel-light {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: 0.9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 1rem 0.3rem color-mix(in srgb, var(--charge) 80%, white),
+      0 0 4rem 1.5rem color-mix(in srgb, var(--charge) 35%, transparent);
+    translate: -50% -50%;
+    transition:
+      top 300ms var(--a1-ease),
+      left 300ms var(--a1-ease),
+      box-shadow 300ms;
+    animation: tm-breathe 8s ease-in-out infinite;
+  }
+
+  .tm-travel[data-phase='quote'] .tm-travel-light,
+  .tm-travel[data-phase='leaving'] .tm-travel-light {
+    top: 50%;
+    left: 50%;
+  }
+
+  .tm-travel-text {
+    display: grid;
+    gap: 0.6rem;
+    width: min(36rem, 86vw);
+    margin-top: 9rem;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 400ms var(--a1-ease);
+  }
+
+  .tm-travel[data-phase='quote'] .tm-travel-text {
+    opacity: 1;
+  }
+
+  .tm-travel-title {
+    color: var(--a1-muted);
+    font-family: var(--a1-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+  }
+
+  .tm-travel-title:focus {
+    outline: none;
+  }
+
+  .tm-travel blockquote {
+    font-family: var(--a1-display);
+    font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+    line-height: 1.35;
+  }
+
+  .tm-travel figcaption {
+    color: var(--a1-muted);
+    font-size: 0.85rem;
+  }
+
+  /* ── Reduced motion: the same prologue, still ──────────────────────────── */
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.tm-palm-light, .tm-halo, .tm-core, .tm-wavy, .tm-ripple, .tm-hint, .tm-travel-light) {
+      animation: none;
+    }
+
+    .tm-ripple {
+      display: none;
+    }
+
+    /* The travel still crossfades; only the light stops moving to the middle. */
+    .tm-travel-light {
+      transition: none;
+    }
+  }
+}

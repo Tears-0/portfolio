@@ -1,0 +1,119 @@
+---
+// Act III · Now · The Spatial Continuum. One person, one room, one PC: the room in Kuala Lumpur
+// during university, at noon. The campus in the window holds education, the student card the
+// identity, the bookshelf the philosophy and the photo board the origin. Grey box (R3) until
+// R6 builds the toon-shaded room.
+import type { CollectionEntry } from 'astro:content';
+import '../../scenes/greybox.css';
+import { RESUME_PDF, getEducation, getIdentityFacts, getPhotos } from '../../lib/content';
+import { SHOW_DRAFTS, hasPlaceholder, publishText } from '../../lib/placeholder';
+import type { SceneDef } from '../../scenes/registry';
+import Beat from '../Beat.astro';
+import Email from '../Email.astro';
+import SceneLayer from '../SceneLayer.astro';
+
+interface Props {
+  scene: SceneDef;
+  profile: CollectionEntry<'profile'>['data'];
+  philosophy: CollectionEntry<'philosophy'>['data'];
+}
+const { scene, profile, philosophy } = Astro.props;
+
+const [education, facts, photos] = await Promise.all([
+  getEducation(),
+  getIdentityFacts(),
+  getPhotos(),
+]);
+const body = publishText(philosophy.body);
+const origin = publishText(philosophy.origin);
+// A photo shows once it has its image and its story; drafts show in the dev server only.
+const board = photos.flatMap((p) => {
+  const story = publishText(p.data.story);
+  return SHOW_DRAFTS || (p.data.image && story) ? [{ ...p.data, id: p.id, story }] : [];
+});
+---
+
+<SceneLayer scene={scene} anchor="room" heading="Now · The Spatial Continuum">
+  <Beat scene="act-now" beat="room">
+    <div class="gb-decor" aria-hidden="true">
+      <p class="gb-decor-label">
+        A room in Kuala Lumpur at noon: the window and the campus, the desk and the PC, the
+        bookshelf, the photo board
+      </p>
+    </div>
+  </Beat>
+
+  <Beat scene="act-now" beat="desk">
+    <ul class="gbx-cards" aria-label="On the desk and through the window">
+      {education.map(({ data }) => {
+        const project = publishText(data.project);
+        return (
+          <li class="gbx-card" id="education">
+            <p class="gbx-label">The window · the campus</p>
+            <h3>{data.degree}</h3>
+            <p>{data.institution}</p>
+            <p>
+              {data.start} – {data.end}
+            </p>
+            {project && (
+              <p class:list={{ draft: hasPlaceholder(project) }}>Final-year project: {project}</p>
+            )}
+          </li>
+        );
+      })}
+      <li class="gbx-card" id="identity">
+        <p class="gbx-label">The student card</p>
+        <h3>{profile.name}</h3>
+        <dl>
+          {facts.map((fact) => (
+            <div>
+              <dt class="gbx-place">{fact.label}</dt>
+              <dd class:list={{ draft: hasPlaceholder(fact.value) }}>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="gbx-place">
+          {profile.languages.map((l) => `${l.name} (${l.level})`).join(' · ')}
+        </p>
+      </li>
+      <li class="gbx-card">
+        <p class="gbx-label">The PC</p>
+        <p>The works are inside: six cartridges in 1999.</p>
+        <p class="gbx-links">
+          <a href="#works">Into the PC</a>
+          <a href="/resume">View resume</a>
+          <a href={RESUME_PDF} download>
+            Download PDF
+          </a>
+          <Email email={profile.links.email} />
+          {profile.links.github && <a href={profile.links.github}>GitHub</a>}
+          {profile.links.linkedin && <a href={profile.links.linkedin}>LinkedIn</a>}
+        </p>
+      </li>
+    </ul>
+  </Beat>
+
+  <Beat scene="act-now" beat="wall">
+    <ul class="gbx-cards" aria-label="The bookshelf and the photo board">
+      {body && (
+        <li class="gbx-card" id="philosophy">
+          <p class="gbx-label">The bookshelf</p>
+          <p class:list={{ draft: hasPlaceholder(body) }}>{body}</p>
+        </li>
+      )}
+      {board.map((photo) => (
+        <li class="gbx-card" id={`photo-${photo.id}`}>
+          <p class="gbx-label">Photo board</p>
+          <h3>{photo.caption}</h3>
+          {photo.story && <p class:list={{ draft: hasPlaceholder(photo.story) }}>{photo.story}</p>}
+          {photo.origin && origin && <p class:list={{ draft: hasPlaceholder(origin) }}>{origin}</p>}
+        </li>
+      ))}
+    </ul>
+    {!body && board.length === 0 && (
+      <div class="gb-decor" aria-hidden="true">
+        <p class="gb-decor-label">The bookshelf and the photo board</p>
+      </div>
+    )}
+  </Beat>
+</SceneLayer>

@@ -1,0 +1,37 @@
+---
+// Transition A · Contraction (2999 → 2099): the galaxy goes dark from the outer rings in,
+// until one star is left, Sol; then the dive through the solar system to a hologram Earth.
+// Grey box (R3) until R4.
+// Decorative only: hidden from assistive technology, and stacked mode leaves transitions out.
+// Its light (the dot) is where the time machine's travel cuts in.
+import '../scenes/greybox.css';
+import type { SceneDef } from '../scenes/registry';
+import Beat from './Beat.astro';
+import SceneLayer from './SceneLayer.astro';
+
+interface Props {
+  scene: SceneDef;
+}
+const { scene } = Astro.props;
+---
+
+<SceneLayer scene={scene}>
+  <Beat scene="contraction" beat="rings">
+    <div class="gb-decor">
+      <p class="gb-decor-label">The outer rings go dark, ring by ring</p>
+    </div>
+  </Beat>
+
+  <Beat scene="contraction" beat="sol">
+    <div class="gbx-light"></div>
+    <div class="gb-decor">
+      <p class="gb-decor-label">One star left: Sol</p>
+    </div>
+  </Beat>
+
+  <Beat scene="contraction" beat="dive">
+    <div class="gb-decor">
+      <p class="gb-decor-label">Into the solar system; Earth turns hologram</p>
+    </div>
+  </Beat>
+</SceneLayer>

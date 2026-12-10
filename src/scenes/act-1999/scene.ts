@@ -1,19 +1,19 @@
 import { addBeatFades, sceneTimeline } from '../beats';
-import type { Beat } from '../registry';
+import { TOTAL_VH, type Beat } from '../registry';
 import { activeStep } from '../steps';
 import type { SceneContext, SceneModule } from '../types';
 import { createGrid, type GridController } from './grid';
 
-/** Positions within Act II, in vh from its start (scroll map and storyboard II-1 to II-5). */
-const RACK_FROM = 8; // II-1: the rack slides in over the grid horizon…
+/** Positions within Act IV, in vh from its start (scroll map and storyboard IV-1 to IV-7). */
+const RACK_FROM = 8; // IV-1: the rack slides in over the grid horizon…
 const RACK_TO = 30; // …in six chunky steps
 const GRID_TRAVEL = 720; // px the grid flies toward the viewer over the whole act…
 const GRID_CELL = 72; // …shown as an offset within one cell, since the rows repeat (grid.ts)
 const CART_LEAD = 8; // vh before its window opens that a cartridge slides forward
 const WINDOW_OPEN = 6; // vh a window takes to open (or close), in four steps
-const FLICKER_FROM = 220; // II-5 (470 vh): the picture starts to flicker, as if losing power
-const FLICKER_DIM = 0.22; // how dark the picture gets by the end of the act
-const RACK_OUT = 226; // the rack powers down first, gone before the power loss (500 vh)
+const RACK_OUT = 296; // IV-5 (1046 vh): the rack powers down as the last window closes…
+const RACK_OFF = 12; // …in four steps, gone before the mail window opens
+const MAIL_LEAD = 30; // vh before the mail window that its bot check starts loading (mail.ts)
 
 const CLOSED = 'inset(50% 0% 50% 0%)';
 const OPEN = 'inset(0% 0% 0% 0%)';
@@ -22,17 +22,17 @@ const OPEN = 'inset(0% 0% 0% 0%)';
 export const gridOffset = (progress: number): number =>
   Math.round(((Math.min(1, Math.max(0, progress)) * GRID_TRAVEL) % GRID_CELL) * 100) / 100;
 
-/** The cartridge (1–4) that is out of the rack at `vh`, or 0 before the first and at the console. */
+/** The cartridge (1–6) that is out of the rack at `vh`, or 0 before the first and at the console. */
 export const activeCartridge = (vh: number, beats: readonly Beat[]): number =>
   activeStep(vh, beats, 'project', CART_LEAD, 'console');
 
 /**
- * Act II · 1999. The grid horizon flies toward the viewer for the whole act, the cartridge
+ * Act IV · 1999. The grid horizon flies toward the viewer for the whole act, the cartridge
  * rack slides in, each cartridge slides forward as its window opens (in steps, like a 1999
- * window manager), the console window opens last, and at the end the picture starts to
- * flicker as if losing power. Every state comes from the scroll position, both directions.
+ * window manager), then the console, and last the mail window where the descent ends. Every
+ * state comes from the scroll position, both directions.
  */
-function actTwo(): SceneModule {
+function actFour(): SceneModule {
   let grid: GridController | null = null;
 
   return {
@@ -49,7 +49,7 @@ function actTwo(): SceneModule {
       const tl = sceneTimeline(ctx);
       addBeatFades(tl, ctx);
 
-      // II-1: the rack arrives over the grid horizon.
+      // IV-1: the rack arrives over the grid horizon.
       tl.fromTo(
         q('[data-a2-rack]'),
         { x: -280, autoAlpha: 0 },
@@ -57,8 +57,8 @@ function actTwo(): SceneModule {
         RACK_FROM,
       );
 
-      // II-2/II-3: each window opens in four steps on its way to its rest point and closes the
-      // same way after it. II-5: the console window is the last to close.
+      // IV-2/IV-3: each window opens in four steps on its way to its rest point and closes the
+      // same way after it; the console, then the mail window, open the same way.
       for (const beat of scene.beats) {
         const win = layer.querySelector<HTMLElement>(`[data-beat="${beat.id}"] .a2-window`);
         if (!win || beat.rest === undefined) continue;
@@ -73,6 +73,8 @@ function actTwo(): SceneModule {
           { clipPath: OPEN, scale: 1, duration: openFor, ease: 'steps(4)' },
           start,
         );
+        // The mail window ends the descent: it stays open.
+        if (beat.to >= TOTAL_VH) continue;
         tl.to(
           win,
           { clipPath: CLOSED, scale: 0.96, duration: closeFor, ease: 'steps(4)' },
@@ -80,15 +82,11 @@ function actTwo(): SceneModule {
         );
       }
 
-      tl.to(q('[data-a2-rack]'), { autoAlpha: 0, duration: 16, ease: 'steps(4)' }, RACK_OUT);
+      tl.to(q('[data-a2-rack]'), { autoAlpha: 0, duration: RACK_OFF, ease: 'steps(4)' }, RACK_OUT);
 
-      // II-5: the picture dims toward the power loss.
-      tl.fromTo(
-        q('[data-a2-flicker]'),
-        { opacity: 0 },
-        { opacity: FLICKER_DIM, duration: length - FLICKER_FROM },
-        FLICKER_FROM,
-      );
+      const mail = q('[data-mail]');
+      const contact = scene.beats.find((b) => b.id === 'contact');
+      const mailNear = (contact?.from ?? scene.to) - scene.from - MAIL_LEAD;
 
       // Every render, including a jump straight past a position, comes through here.
       tl.eventCallback('onUpdate', () => {
@@ -98,7 +96,11 @@ function actTwo(): SceneModule {
         grid?.play(local > 0 && local < length);
         const active = String(activeCartridge(scene.from + local, scene.beats));
         if (layer.dataset.active !== active) layer.dataset.active = active;
-        layer.classList.toggle('is-flickering', local >= FLICKER_FROM && local < length);
+        // Near the mail window: its bot check loads now, so the form is ready when it opens.
+        if (mail && local >= mailNear && mail.dataset.near === undefined) {
+          mail.dataset.near = '';
+          mail.dispatchEvent(new Event('mail:near'));
+        }
       });
       return tl;
     },
@@ -108,10 +110,10 @@ function actTwo(): SceneModule {
     },
 
     unmount({ layer }: SceneContext) {
-      layer.classList.remove('is-live', 'is-flickering');
+      layer.classList.remove('is-live');
       delete layer.dataset.active;
     },
   };
 }
 
-export default actTwo();
+export default actFour();

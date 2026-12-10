@@ -1,0 +1,70 @@
+---
+// Act I · 2999 · The Stellar Frontier. Humanity among the stars: the prologue's time machine,
+// the star rising into a moving night sky, the greeting, then the star map (one star per tool,
+// landmarks labelled). Grey box (R3) until R4 draws the sky and the map.
+import type { CollectionEntry } from 'astro:content';
+import '../../scenes/greybox.css';
+import '../../scenes/prologue/prologue.css';
+import type { SceneDef } from '../../scenes/registry';
+import Beat from '../Beat.astro';
+import SceneLayer from '../SceneLayer.astro';
+import TimeMachine from '../TimeMachine.astro';
+
+interface Props {
+  scene: SceneDef;
+  profile: CollectionEntry<'profile'>['data'];
+  skills: CollectionEntry<'skills'>[];
+}
+const { scene, profile, skills } = Astro.props;
+---
+
+<SceneLayer scene={scene} anchor="top">
+  <Beat scene="act-2999" beat="prologue">
+    <TimeMachine />
+  </Beat>
+
+  <Beat scene="act-2999" beat="sky">
+    <div class="gb-decor" aria-hidden="true">
+      <p class="gb-decor-label">The star rises out of the palms into a moving night sky</p>
+    </div>
+  </Beat>
+
+  <Beat scene="act-2999" beat="greeting" id="greeting">
+    <div class="gbx-block">
+      <p class="gbx-greeting">{profile.greeting}</p>
+      <h1 class="gbx-name" id="top-title" tabindex="-1">
+        {profile.displayName}
+      </h1>
+      <p class="gbx-headline">{profile.headline}</p>
+    </div>
+  </Beat>
+
+  <Beat scene="act-2999" beat="starmap" id="stars">
+    <div class="gbx-block">
+      <h2 class="act-title" id="stars-title" tabindex="-1">
+        2999 · The Stellar Frontier
+      </h2>
+      <p class="gbx-note">
+        The star map: one star for each tool, grouped in sectors. ★ marks a landmark star.
+      </p>
+      <div class="gbx-sectors">
+        {skills.map((group) => (
+          <section class="gbx-sector" aria-labelledby={`sector-${group.id}`}>
+            <h3 id={`sector-${group.id}`}>{group.data.name}</h3>
+            <ul>
+              {group.data.tools.map((tool) => (
+                <li class:list={{ landmark: tool.landmark }}>
+                  <span class="gbx-star">{tool.name}</span>{' '}
+                  <span class="gbx-tier">
+                    {tool.tier}
+                    {tool.landmark && <span class="visually-hidden">, landmark</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </Beat>
+</SceneLayer>

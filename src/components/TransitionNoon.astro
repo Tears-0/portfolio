@@ -1,0 +1,43 @@
+---
+// Transition B · Noon (2099 → Now): the hologram fills the screen with white, the white
+// pulls back into the noon sun beside the twin towers, Kuala Lumpur and the campus through a
+// window, then the room around it. Grey box (R3) until R5.
+// Decorative only: hidden from assistive technology, and stacked mode leaves transitions out.
+// Its light (the dot) is where the time machine's travel cuts in.
+import '../scenes/greybox.css';
+import type { SceneDef } from '../scenes/registry';
+import Beat from './Beat.astro';
+import SceneLayer from './SceneLayer.astro';
+
+interface Props {
+  scene: SceneDef;
+}
+const { scene } = Astro.props;
+---
+
+<SceneLayer scene={scene}>
+  <Beat scene="noon" beat="white">
+    <div class="gb-decor">
+      <p class="gb-decor-label">Into the white</p>
+    </div>
+  </Beat>
+
+  <Beat scene="noon" beat="sun">
+    <div class="gbx-light"></div>
+    <div class="gb-decor">
+      <p class="gb-decor-label">The white is the noon sun</p>
+    </div>
+  </Beat>
+
+  <Beat scene="noon" beat="window">
+    <div class="gb-decor">
+      <p class="gb-decor-label">Kuala Lumpur and the campus, through a window</p>
+    </div>
+  </Beat>
+
+  <Beat scene="noon" beat="room">
+    <div class="gb-decor">
+      <p class="gb-decor-label">The room around the window</p>
+    </div>
+  </Beat>
+</SceneLayer>

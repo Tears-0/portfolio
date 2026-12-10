@@ -4,51 +4,33 @@
 main:
   built:
     - Every page is static, built ahead of time by Astro and TypeScript. The descent, the summary page, the one-page resume and its PDF all render from the same content records.
-    - The descent is one long page driven by a single GSAP timeline that follows the scroll in both directions. Each era loads its fonts one scene ahead, and rests entirely when you are two scenes away.
-    - The art is drawn in code for now, with SVG, CSS and small canvases. The 1888 gears are true involute profiles, the 2099 glass breaks along Voronoi seams, and the 1888 wall dissolves through value noise.
+    - The descent is one long page driven by a single GSAP timeline that follows the scroll in both directions, from 2999 down to 1999. Each era loads its fonts one scene ahead, and rests entirely when you are two scenes away.
+    - The art is drawn in code, with SVG, CSS, small canvases and live three.js. The prologue's arms are toon-shaded like a cel animation, and the star they hold has its own glare shader.
     - With reduced motion, or on a small screen, the same content comes as a still, stacked page.
     - The only server code is a small Cloudflare Worker behind the contact form. It checks Cloudflare Turnstile, forwards your message by email and stores nothing. The site sets no cookies.
   aiNote: Built with Claude Code, Anthropic's AI coding assistant, which wrote much of the code and drafted text from my specification and storyboard. I set the direction, made the decisions and reviewed the work.
   credits:
     - kind: font
       package: '@fontsource-variable/inter'
-      use: Act I (2099), the summary page
+      use: Acts I–III (2999, 2099, Now), the summary page
     - kind: font
       package: '@fontsource/inter'
       use: The resume and its PDF
     - kind: font
       package: '@fontsource-variable/space-grotesk'
-      use: Act I (2099) headings
+      use: Acts I–III headings
     - kind: font
       package: '@fontsource-variable/jetbrains-mono'
-      use: Act I (2099), the timeline gauge
+      use: Acts I–III, the timeline gauge
     - kind: font
       package: '@fontsource/vt323'
-      use: Act II (1999) terminal
+      use: Act IV (1999) terminal
     - kind: font
       package: '@fontsource-variable/pixelify-sans'
-      use: Act II (1999) titles and labels
+      use: Act IV (1999) titles and labels
     - kind: font
       package: '@fontsource-variable/noto-sans'
-      use: Act II (1999) text, case studies
-    - kind: font
-      package: '@fontsource/playfair-display-sc'
-      use: Act III (1888) headings
-    - kind: font
-      package: '@fontsource/old-standard-tt'
-      use: Act III (1888) text
-    - kind: font
-      package: '@fontsource/special-elite'
-      use: Act III (1888) gauge labels and tickets
-    - kind: font
-      package: '@fontsource-variable/cinzel'
-      use: Act IV (1350) display
-    - kind: font
-      package: '@fontsource-variable/eb-garamond'
-      use: Act IV (1350) text
-    - kind: font
-      package: '@fontsource/unifrakturmaguntia'
-      use: Act IV (1350), one initial
+      use: Act IV (1999) text, case studies
     - kind: code
       name: Astro
       use: Builds every page
@@ -66,7 +48,7 @@ main:
       url: https://opengameart.org/content/vroid-studio-cc0-models
     - kind: code
       name: three.js
-      use: The 3D models (the prologue's arms and the 1888 flywheel so far), drawn live in the browser
+      use: The 3D models (the prologue's arms and star so far), drawn live in the browser
       licence: MIT
       url: https://github.com/mrdoob/three.js/blob/dev/LICENSE
     - kind: code

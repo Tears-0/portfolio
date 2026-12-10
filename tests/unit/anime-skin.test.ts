@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BANDS, fadeAt } from '../../src/scenes/act-2099/anime-skin';
+import { BANDS, fadeAt } from '../../src/scenes/prologue/anime-skin';
 
 describe('the arms’ toon shading', () => {
   it('shows the hands fully near the light and not at all past the fade', () => {

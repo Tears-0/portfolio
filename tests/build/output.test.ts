@@ -132,8 +132,8 @@ describe('the built site', () => {
     }
   });
 
-  it('shows every tool, with its tier, on the static page and on the 1888 gauges', () => {
-    // Each group with its tools. v2's 1888 act shows the first four groups until R3 removes it.
+  it('shows every tool, with its tier, on the static page and on the star map', () => {
+    // Each group with its tools: one star per tool in the descent's Act I.
     const groups = readFileSync('src/content/skills.yaml', 'utf8')
       .split(/^- id: /m)
       .slice(1)
@@ -146,7 +146,7 @@ describe('the built site', () => {
     expect(groups.flat().length).toBeGreaterThan(10);
     const pages = [
       ['index.html', groups.flat()],
-      ['descent.html', groups.slice(0, 4).flat()],
+      ['descent.html', groups.flat()],
     ] as const;
     for (const [page, tools] of pages) {
       const text = decode(read(page)).replace(/\s+/g, ' ');
@@ -154,6 +154,28 @@ describe('the built site', () => {
         expect(text, `${name} on ${page}`).toContain(`${name} ${tier}`);
       }
     }
+  });
+
+  it('puts every project in a cartridge and ends the descent on the mail window', () => {
+    const html = read('descent.html');
+    const count = readdirSync('src/content/projects').filter((f) => f.endsWith('.md')).length;
+    expect(count).toBe(6);
+    for (let n = 1; n <= count; n++)
+      expect(html, `cartridge ${n}`).toContain(`cartridge_0${n}.exe`);
+    expect(html).toMatch(/<form[^>]*action="\/api\/contact"[^>]*data-mail-form/);
+    expect(html).toContain('id="contact-title"');
+  });
+
+  it('builds the four eras in order, with each quote ready for the travel', () => {
+    const html = read('descent.html');
+    const order = ['act-2999', 'contraction', 'act-2099', 'noon', 'act-now', 'boot', 'act-1999'];
+    const at = order.map((id) => html.indexOf(`data-scene="${id}"`));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    const eras = JSON.parse(html.match(/id="era-data"[^>]*>([^<]+)</)![1]!) as {
+      quote?: unknown;
+    }[];
+    expect(eras.map((e) => Boolean(e.quote))).toEqual([false, true, true, true]);
   });
 
   it('keeps the descent out of search results until launch', () => {
