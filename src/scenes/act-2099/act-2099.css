@@ -1,0 +1,536 @@
+/* Act II · 2099 · The Neon Atlas, and Transition B, which shares its canvas. A hologram Earth
+   inside a HUD: magenta for title bars, the coast and the HUD's corners (never small text), cyan
+   for the globe's lines, leader lines, links and focus; long text is always --ii-text on a dark
+   panel. The globe is drawn by the cosmos canvas behind the layer (scenes/cosmos); this styles
+   what is read and pressed on top of it, and the still SVG globe and open windows that stand in
+   where the canvas or scripts cannot run. */
+
+/* The same order as global.css: whichever file loads first sets it, so act styles always win. */
+@layer reset, tokens, base, layout, components, prototype, scenes;
+
+@layer scenes {
+  [data-scene='act-2099'],
+  [data-scene='noon'] {
+    --ii-bg: #0b0614;
+    --ii-panel: rgb(20 10 34 / 94%);
+    --ii-text: #f2eaff;
+    --ii-muted: #c9b8e8;
+    --ii-magenta: #ff3df0;
+    --ii-cyan: #3df2ff;
+    --ii-hud: 'Chakra Petch', 'Space Grotesk Variable', system-ui, sans-serif;
+    --ii-sans: 'Inter Variable', system-ui, sans-serif;
+    --ii-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --ii-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ii-cut: 0.75rem;
+    --ii-win-w: clamp(13.5rem, 19vw, 17rem);
+    --focus: var(--ii-cyan);
+
+    color: var(--ii-text);
+    font-family: var(--ii-sans);
+  }
+
+  /* The finished scenes drop the grey box's annotations. */
+  :is([data-scene='act-2099'], [data-scene='noon']) :is(.gb-tag, .gb-progress, .gb-decor) {
+    display: none;
+  }
+
+  /* The cosmos canvas draws the globe, the white and the room behind both layers. */
+  html.has-cosmos[data-mode='descent'] :is([data-scene='act-2099'], [data-scene='noon']) {
+    background: transparent;
+  }
+
+  html.has-cosmos .b-sun-fallback {
+    display: none;
+  }
+
+  [data-scene='act-2099'] .act-title {
+    color: var(--ii-magenta);
+    font-family: var(--ii-hud);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+  }
+
+  /* --- The HUD: corner brackets, the tag and two readouts (decorative) --- */
+  .ii-hud {
+    display: none;
+  }
+
+  html[data-mode='descent'] .ii-hud {
+    position: absolute;
+    inset: 1rem calc(var(--gauge-width) + 0.5rem) 1rem 1rem;
+    display: block;
+    color: var(--ii-muted);
+    font-family: var(--ii-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  .ii-corner {
+    position: absolute;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0 solid var(--ii-magenta);
+    opacity: 0.85;
+  }
+
+  .ii-corner-tl {
+    top: 0;
+    left: 0;
+    border-width: 2px 0 0 2px;
+  }
+
+  .ii-corner-tr {
+    top: 0;
+    right: 0;
+    border-width: 2px 2px 0 0;
+  }
+
+  .ii-corner-bl {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 2px 2px;
+  }
+
+  .ii-corner-br {
+    right: 0;
+    bottom: 0;
+    border-width: 0 2px 2px 0;
+  }
+
+  .ii-coords,
+  .ii-signal {
+    position: absolute;
+    bottom: 0.7rem;
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0;
+  }
+
+  .ii-coords {
+    left: 3rem;
+  }
+
+  .ii-signal {
+    right: 3rem;
+  }
+
+  .ii-readout-label {
+    color: var(--ii-cyan);
+  }
+
+  .ii-bars {
+    display: inline-flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 0.8rem;
+  }
+
+  .ii-bars i {
+    width: 3px;
+    background: var(--ii-cyan);
+  }
+
+  .ii-bars i:nth-child(1) {
+    height: 25%;
+  }
+
+  .ii-bars i:nth-child(2) {
+    height: 45%;
+  }
+
+  .ii-bars i:nth-child(3) {
+    height: 65%;
+  }
+
+  .ii-bars i:nth-child(4) {
+    height: 85%;
+  }
+
+  /* The last bar comes and goes slowly: a breath, never a flash. */
+  .ii-bars i:nth-child(5) {
+    height: 100%;
+    animation: ii-signal 6s ease-in-out infinite;
+  }
+
+  @keyframes ii-signal {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* Hovering the globe holds its spin (the scene listens here). */
+  .ii-globe-hit {
+    position: absolute;
+    top: 50%;
+
+    /* The stage's centre: the HUD stops short of the gauge on the right. */
+    left: calc(50% + (var(--gauge-width) - 0.5rem) / 2);
+    width: calc(var(--globe-r, 30vmin) * 2);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: auto;
+    translate: -50% -50%;
+  }
+
+  /* --- The still globe: the stacked page, and the descent where the canvas cannot run --- */
+  .ii-still {
+    display: block;
+    width: min(100%, 22rem);
+    height: auto;
+    margin: 0 auto 1.5rem;
+  }
+
+  html[data-mode='descent'] .ii-still {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--globe-r, 30vmin) * 2);
+    margin: 0;
+    translate: -50% -50%;
+  }
+
+  html.has-cosmos[data-mode='descent'] .ii-still {
+    display: none;
+  }
+
+  /* --- II-1 · The earth beat --- */
+  .ii-lead {
+    margin: 0;
+    color: var(--ii-muted);
+    font-size: 1.05rem;
+  }
+
+  html[data-mode='descent'] [data-scene='act-2099'] [data-beat='earth'] {
+    place-content: end center;
+    padding-bottom: 3.5rem;
+  }
+
+  html[data-mode='descent'] .ii-lead {
+    padding: 0.35rem 0.9rem;
+    background: rgb(11 6 20 / 70%);
+    font-family: var(--ii-hud);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  /* --- II-2, II-3 · The windows --- */
+  .ii-windows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+    max-width: 64rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ii-slot {
+    position: relative;
+  }
+
+  .ii-window {
+    position: relative;
+    display: grid;
+    outline-offset: 3px;
+  }
+
+  /* The cut-corner frame: a cyan edge, and the panel 1px inside it. */
+  .ii-window::before,
+  .ii-window::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    clip-path: polygon(
+      var(--ii-cut) 0,
+      100% 0,
+      100% calc(100% - var(--ii-cut)),
+      calc(100% - var(--ii-cut)) 100%,
+      0 100%,
+      0 var(--ii-cut)
+    );
+  }
+
+  .ii-window::before {
+    background: linear-gradient(
+      160deg,
+      var(--ii-cyan),
+      rgb(61 242 255 / 45%) 60%,
+      var(--ii-magenta)
+    );
+  }
+
+  .ii-window::after {
+    inset: 1px;
+    background: var(--ii-panel);
+    clip-path: polygon(
+      calc(var(--ii-cut) - 0.6px) 0,
+      100% 0,
+      100% calc(100% - var(--ii-cut) + 0.6px),
+      calc(100% - var(--ii-cut) + 0.6px) 100%,
+      0 100%,
+      0 calc(var(--ii-cut) - 0.6px)
+    );
+  }
+
+  .ii-bar,
+  .ii-body {
+    position: relative;
+    z-index: 1;
+  }
+
+  .ii-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.3rem 0.75rem 0.3rem calc(var(--ii-cut) + 0.4rem);
+    background: var(--ii-magenta);
+    color: var(--ii-bg);
+    font-family: var(--ii-hud);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    clip-path: polygon(var(--ii-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--ii-cut));
+  }
+
+  .ii-code {
+    font-family: var(--ii-mono);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .ii-body {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.7rem 0.9rem 0.9rem;
+  }
+
+  .ii-title {
+    margin: 0;
+    font-family: var(--ii-hud);
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .ii-line,
+  .ii-links,
+  .ii-place {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .ii-links a {
+    color: var(--ii-cyan);
+  }
+
+  .ii-place {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+    margin-top: 0.25rem;
+    color: var(--ii-muted);
+    font-size: 0.8rem;
+  }
+
+  .ii-coord {
+    font-family: var(--ii-mono);
+  }
+
+  .ii-more > div {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .ii-leaders {
+    display: none;
+  }
+
+  .ii-path {
+    margin: 0;
+    color: var(--ii-muted);
+  }
+
+  .ii-path-year {
+    color: var(--ii-text);
+    font-family: var(--ii-hud);
+    font-weight: 600;
+  }
+
+  /* --- The descent: the windows frame the globe, on leader lines --- */
+
+  /* The beats cover the stage: only what is read or pressed takes the pointer, so hovering the
+     globe between the windows reaches the HUD's hit area. */
+  html[data-mode='descent'] [data-scene='act-2099'] :is(.beat, .ii-windows) {
+    pointer-events: none;
+  }
+
+  html[data-mode='descent'] [data-scene='act-2099'] :is(.ii-window, .ii-lead) {
+    pointer-events: auto;
+  }
+
+  html[data-mode='descent'] [data-scene='act-2099'] [data-beat='windows'] {
+    display: block;
+    padding: 0;
+  }
+
+  html[data-mode='descent'] .ii-leaders {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ii-leaders polyline {
+    fill: none;
+    stroke: var(--ii-cyan);
+    stroke-width: 1;
+    stroke-opacity: 0.8;
+  }
+
+  html[data-mode='descent'] .ii-windows {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    grid-template-columns: var(--ii-win-w) minmax(0, 1fr) var(--ii-win-w);
+    grid-auto-rows: auto;
+    align-content: center;
+    gap: 1.4rem 0;
+    width: min(
+      calc(100% - 2 * (var(--gauge-width) + 1.5rem)),
+      calc(var(--globe-r, 30vmin) * 2 + 2 * var(--ii-win-w) + 6rem)
+    );
+    max-width: none;
+    max-height: calc(100% - 9rem);
+    translate: -50% -50%;
+  }
+
+  html[data-mode='descent'] .ii-slot[data-side='left'] {
+    grid-column: 1;
+  }
+
+  html[data-mode='descent'] .ii-slot[data-side='right'] {
+    grid-column: 3;
+  }
+
+  html[data-mode='descent'] .ii-slot[data-row='1'] {
+    grid-row: 1;
+  }
+
+  html[data-mode='descent'] .ii-slot[data-row='2'] {
+    grid-row: 2;
+  }
+
+  html[data-mode='descent'] .ii-slot[data-row='3'] {
+    grid-row: 3;
+  }
+
+  /* Folded until its anchor turns into view (only where the canvas runs the turn). */
+  html.has-cosmos[data-mode='descent'] .ii-window {
+    opacity: 0;
+    visibility: hidden;
+    transform: scaleY(0.04);
+    transform-origin: 50% 0;
+    transition:
+      transform 300ms var(--ii-ease),
+      opacity 200ms ease,
+      visibility 0s 300ms;
+  }
+
+  html.has-cosmos[data-mode='descent'] .ii-window.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      transform 300ms var(--ii-ease),
+      opacity 200ms ease,
+      visibility 0s;
+  }
+
+  html[data-mode='descent'] .ii-window.is-open.is-expanded,
+  html:not(.has-cosmos)[data-mode='descent'] .ii-window.is-expanded {
+    z-index: 2;
+    transform: scale(1.04);
+  }
+
+  html[data-mode='descent'] .ii-windows.has-expanded .ii-window:not(.is-expanded) {
+    opacity: 0.4;
+  }
+
+  /* The drawer under a window: its links and place, opened by hover or focus. Kept in the
+     accessibility tree; its links only take focus once the window has it, which opens it. */
+  html[data-mode='descent'] .ii-more {
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 0;
+    left: 0;
+    padding: 0 0.9rem 0.8rem;
+    border: 1px solid rgb(61 242 255 / 45%);
+    border-top: 0;
+    background: var(--ii-panel);
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    pointer-events: none;
+    transition:
+      clip-path 300ms var(--ii-ease),
+      opacity 200ms ease;
+  }
+
+  html[data-mode='descent'] .ii-window.is-expanded .ii-more {
+    opacity: 1;
+    clip-path: inset(0 -1px -1px -1px);
+    pointer-events: auto;
+  }
+
+  html[data-mode='descent'] .ii-path {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--ii-magenta);
+    font-size: 1.35rem;
+    text-shadow: 0 0 0.6rem var(--ii-bg);
+    opacity: 0;
+    transform: translate(var(--x, -100px), var(--y, -100px)) translate(-50%, -125%);
+    transition: opacity 300ms ease;
+    pointer-events: none;
+  }
+
+  html[data-mode='descent'] .ii-path.is-shown {
+    opacity: 1;
+  }
+
+  html[data-mode='descent'] .ii-path-year {
+    color: var(--ii-magenta);
+  }
+
+  html[data-mode='descent'] .ii-path-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Without the canvas there is no path to ride: the year stays out of the way. */
+  html:not(.has-cosmos)[data-mode='descent'] .ii-path {
+    display: none;
+  }
+}

@@ -23,6 +23,9 @@ main:
       package: '@fontsource-variable/jetbrains-mono'
       use: Acts I–III, the timeline gauge
     - kind: font
+      package: '@fontsource/chakra-petch'
+      use: Act II (2099) HUD and window titles
+    - kind: font
       package: '@fontsource/vt323'
       use: Act IV (1999) terminal
     - kind: font
@@ -46,6 +49,11 @@ main:
       use: The prologue's two arms, cut from the full figure, then posed and shaded in code
       licence: CC0 1.0 (public domain)
       url: https://opengameart.org/content/vroid-studio-cc0-models
+    - kind: art
+      name: Natural Earth 1:110m land, by Natural Earth
+      use: The coastlines of the hologram Earth and the continents of the planet it scans from (Act II, Transitions A and B), simplified when the site is built
+      licence: Public domain
+      url: https://www.naturalearthdata.com/about/terms-of-use/
     - kind: code
       name: three.js
       use: The 3D models (the prologue's arms and star so far), drawn live in the browser

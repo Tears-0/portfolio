@@ -1,7 +1,14 @@
 ---
-// Act II · 2099 · The Neon Atlas. A wired, holographic Earth: windows pinned to places, from
-// now to next, with the 2028 path between them. Grey box (R3) until R5 builds the globe.
+// Act II · 2099 · The Neon Atlas. A hologram Earth spinning inside a HUD, with windows pinned to
+// places, from now to next, and the 2028 path between Johor and the campus. The globe is drawn
+// behind the layer by the cosmos canvas (Cosmos.astro, scenes/cosmos); the windows are DOM,
+// tied to their places by leader lines the scene (scenes/act-2099) draws each frame. Where the
+// canvas cannot run, and in the stacked page, a still SVG globe (pages/art/neon-atlas.svg.ts)
+// stands in and every window is open.
+import '@fontsource/chakra-petch/latin-500.css';
+import '@fontsource/chakra-petch/latin-600.css';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import '../../scenes/act-2099/act-2099.css';
 import '../../scenes/greybox.css';
 import { getNextWindows, getProjects, getPublications } from '../../lib/content';
 import { hasPlaceholder, publishText } from '../../lib/placeholder';
@@ -22,22 +29,25 @@ const [windows, projects, publications, entries] = await Promise.all([
   getCollection('next'),
 ]);
 const titleOf = (id: string) => projects.find((p) => p.id === id)?.data.title ?? id;
-const labelOf = (id: string) => windows.find((w) => w.id === id)?.label ?? id;
 const pathEntry = entries.find((e) => e.data.kind === 'path');
 const path = pathEntry?.data.kind === 'path' ? pathEntry.data : undefined;
+
+// Act IV shows the first six projects as cartridges: link there, or to the project's page.
+const cartridges = new Set(projects.slice(0, 6).map((p) => p.id));
+const projectLink = (id: string) => (cartridges.has(id) ? `#project-${id}` : `/projects/${id}/`);
 
 interface Card {
   id: string;
   label: string;
   title: string;
   lines: string[];
-  place?: string;
+  place?: { name: string; lat: number; lon: number };
   projects: string[];
 }
 
 // Every window as a card: its label, a title, up to three lines and the place it points from.
 const cards: Card[] = windows.flatMap((w): Card[] => {
-  const base = { id: w.id, label: w.label, place: w.place?.name };
+  const base = { id: w.id, label: w.label, place: w.place };
   if (w.kind === 'text') {
     return [{ ...base, title: w.title, lines: w.lines, projects: w.projects.map((p) => p.id) }];
   }
@@ -50,44 +60,138 @@ const cards: Card[] = windows.flatMap((w): Card[] => {
   if (!publication || !title) return [];
   return [{ ...base, title, lines: [publication.status], projects: [] }];
 });
+
+// Where each window sits around the globe: Next above Now on the left (the campus is north of
+// Johor), the rest down the right. Rows close up when a window is left out.
+const SIDES: Record<string, 'left' | 'right'> = { now: 'left', next: 'left' };
+const FIRST: Record<string, number> = { next: 0, now: 1 };
+const sideOf = (c: Card) => SIDES[c.id] ?? 'right';
+const placed = (['left', 'right'] as const).flatMap((side) =>
+  cards
+    .filter((c) => sideOf(c) === side)
+    .sort((a, b) => (FIRST[a.id] ?? 9) - (FIRST[b.id] ?? 9))
+    .map((c, row) => ({ id: c.id, side, row: row + 1 })),
+);
+const slotOf = (id: string) => placed.find((p) => p.id === id)!;
+
+const coordinates = (lat: number, lon: number) =>
+  `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'W'}`;
+const labelOf = (id: string) => cards.find((c) => c.id === id)?.label ?? id;
+const hasPath =
+  path && cards.some((c) => c.id === path.from) && cards.some((c) => c.id === path.to);
 ---
 
 <SceneLayer scene={scene} anchor="earth" heading="2099 · The Neon Atlas">
+  <div class="ii-hud" aria-hidden="true">
+    <span class="ii-corner ii-corner-tl"></span>
+    <span class="ii-corner ii-corner-tr"></span>
+    <span class="ii-corner ii-corner-bl"></span>
+    <span class="ii-corner ii-corner-br"></span>
+    <p class="ii-coords">
+      <span class="ii-readout-label">Centre</span>
+      <span data-coords>{coordinates(3.14, 101.69)}</span>
+    </p>
+    <p class="ii-signal">
+      <span class="ii-readout-label">Signal</span>
+      <span class="ii-bars">
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <span>98%</span>
+    </p>
+    <div class="ii-globe-hit" data-globe-hit></div>
+  </div>
+  <img
+    class="ii-still"
+    src="/art/neon-atlas.svg"
+    alt=""
+    width="480"
+    height="480"
+    loading="lazy"
+    decoding="async"
+  />
+
   <Beat scene="act-2099" beat="earth">
-    <div class="gb-decor" aria-hidden="true">
-      <p class="gb-decor-label">
-        A hologram Earth spins; places light up, from Johor to the campus
-      </p>
-    </div>
+    <p class="ii-lead">From where I am now to where I'm heading</p>
   </Beat>
 
   <Beat scene="act-2099" beat="windows">
-    <ul class="gbx-cards" aria-label="What comes next">
-      {cards.map((card) => (
-        <li class="gbx-card" id={`window-${card.id}`}>
-          <p class="gbx-label">{card.label}</p>
-          <h3 class:list={{ draft: hasPlaceholder(card.title) }}>{card.title}</h3>
-          {card.lines.map((line) => (
-            <p>{line}</p>
-          ))}
-          {card.projects.length > 0 && (
-            <p>
-              Builds on:{' '}
-              {card.projects.map((id, i) => (
-                <>
-                  {i > 0 && ', '}
-                  <a href={`#project-${id}`}>{titleOf(id)}</a>
-                </>
-              ))}
+    <svg class="ii-leaders" aria-hidden="true" data-leaders>
+      {cards
+        .filter((c) => c.place)
+        .map((c) => (
+          <polyline data-leader={c.id} points="" />
+        ))}
+    </svg>
+    <ul class="ii-windows" aria-label="What comes next" data-windows>
+      {cards.map((card, i) => (
+        <li class="ii-slot" data-side={slotOf(card.id).side} data-row={slotOf(card.id).row}>
+          <article
+            class="ii-window"
+            id={`window-${card.id}`}
+            tabindex="0"
+            aria-labelledby={`window-${card.id}-title`}
+            data-window={card.id}
+            data-place={card.place ? card.id : undefined}
+            data-lat={card.place?.lat}
+            data-lon={card.place?.lon}
+          >
+            <p class="ii-bar">
+              <span class="ii-label">{card.label}</span>
+              <span class="ii-code" aria-hidden="true">
+                W-{String(i + 1).padStart(2, '0')}
+              </span>
             </p>
-          )}
-          {card.place && <p class="gbx-place">{card.place}</p>}
+            <div class="ii-body">
+              <h3
+                class:list={['ii-title', { draft: hasPlaceholder(card.title) }]}
+                id={`window-${card.id}-title`}
+              >
+                {card.title}
+              </h3>
+              {card.lines.map((line) => (
+                <p class="ii-line">{line}</p>
+              ))}
+              <div class="ii-more">
+                <div>
+                  {card.projects.length > 0 && (
+                    <p class="ii-links">
+                      Builds on:{' '}
+                      {card.projects.map((id, k) => (
+                        <>
+                          {k > 0 && ', '}
+                          <a href={projectLink(id)}>{titleOf(id)}</a>
+                        </>
+                      ))}
+                    </p>
+                  )}
+                  {card.place && (
+                    <p class="ii-place">
+                      {card.place.name}
+                      <span class="ii-coord">{coordinates(card.place.lat, card.place.lon)}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
         </li>
       ))}
     </ul>
-    {path && (
-      <p class="gbx-note">
-        The path from {labelOf(path.from)} to {labelOf(path.to)}: {path.label}
+    {hasPath && (
+      <p
+        class="ii-path"
+        data-path-from={path.from}
+        data-path-to={path.to}
+        data-path-label={path.label}
+      >
+        <span class="ii-path-text">
+          The path from {labelOf(path.from)} to {labelOf(path.to)}:
+        </span>
+        <span class="ii-path-year">{path.label}</span>
       </p>
     )}
   </Beat>
