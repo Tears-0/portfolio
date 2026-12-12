@@ -1,9 +1,11 @@
 ---
 // Transition A · Contraction (2999 → 2099): the galaxy goes dark from the outer rings in,
-// until one star is left, Sol; then the dive through the solar system to a hologram Earth.
-// Grey box (R3) until R4.
+// until one star is left, Sol; then the dive through the solar system to a hologram Earth. All
+// of it is drawn by the cosmos canvas behind the layer (Cosmos.astro, scenes/cosmos), so the
+// beats hold nothing but Sol's stand-in for where that canvas cannot run.
 // Decorative only: hidden from assistive technology, and stacked mode leaves transitions out.
-// Its light (the dot) is where the time machine's travel cuts in.
+// Its light (Sol) is where the time machine's travel cuts in.
+import '../scenes/act-2999/act-2999.css';
 import '../scenes/greybox.css';
 import type { SceneDef } from '../scenes/registry';
 import Beat from './Beat.astro';
@@ -16,22 +18,9 @@ const { scene } = Astro.props;
 ---
 
 <SceneLayer scene={scene}>
-  <Beat scene="contraction" beat="rings">
-    <div class="gb-decor">
-      <p class="gb-decor-label">The outer rings go dark, ring by ring</p>
-    </div>
-  </Beat>
-
+  <Beat scene="contraction" beat="rings" />
   <Beat scene="contraction" beat="sol">
-    <div class="gbx-light"></div>
-    <div class="gb-decor">
-      <p class="gb-decor-label">One star left: Sol</p>
-    </div>
+    <div class="gbx-light a-sol-fallback"></div>
   </Beat>
-
-  <Beat scene="contraction" beat="dive">
-    <div class="gb-decor">
-      <p class="gb-decor-label">Into the solar system; Earth turns hologram</p>
-    </div>
-  </Beat>
+  <Beat scene="contraction" beat="dive" />
 </SceneLayer>

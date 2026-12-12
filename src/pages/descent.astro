@@ -6,6 +6,7 @@ import Act1999 from '../components/acts/Act1999.astro';
 import Act2099 from '../components/acts/Act2099.astro';
 import Act2999 from '../components/acts/Act2999.astro';
 import ActNow from '../components/acts/ActNow.astro';
+import Cosmos from '../components/Cosmos.astro';
 import ScrollMarkers from '../components/ScrollMarkers.astro';
 import TimelineGauge from '../components/TimelineGauge.astro';
 import TimeMachineTravel from '../components/TimeMachineTravel.astro';
@@ -13,7 +14,14 @@ import TransitionBoot from '../components/TransitionBoot.astro';
 import TransitionContraction from '../components/TransitionContraction.astro';
 import TransitionNoon from '../components/TransitionNoon.astro';
 import Descent from '../layouts/Descent.astro';
-import { getEras, getPhilosophy, getProfile, getProjects, getSkills } from '../lib/content';
+import {
+  getEras,
+  getExperience,
+  getPhilosophy,
+  getProfile,
+  getProjects,
+  getSkills,
+} from '../lib/content';
 import { SCENES, type SceneDef, type SceneId } from '../scenes/registry';
 
 const scene = (id: SceneId): SceneDef => SCENES.find((s) => s.id === id)!;
@@ -24,12 +32,13 @@ Astro.csp?.insertScriptResource("'self'");
 Astro.csp?.insertScriptResource('https://challenges.cloudflare.com');
 Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
 
-const [eras, profile, philosophy, projects, skills] = await Promise.all([
+const [eras, profile, philosophy, projects, skills, experience] = await Promise.all([
   getEras(),
   getProfile(),
   getPhilosophy(),
   getProjects(),
   getSkills(),
+  getExperience(),
 ]);
 ---
 
@@ -40,7 +49,14 @@ const [eras, profile, philosophy, projects, skills] = await Promise.all([
   <TimelineGauge eras={eras} />
   <main class="track" data-track data-inert-while-travelling>
     <div class="stage" data-stage>
-      <Act2999 scene={scene('act-2999')} profile={profile} skills={skills} />
+      <Cosmos />
+      <Act2999
+        scene={scene('act-2999')}
+        profile={profile}
+        skills={skills}
+        projects={projects}
+        experience={experience}
+      />
       <TransitionContraction scene={scene('contraction')} />
       <Act2099 scene={scene('act-2099')} profile={profile} />
       <TransitionNoon scene={scene('noon')} />

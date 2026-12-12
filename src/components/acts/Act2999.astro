@@ -1,10 +1,14 @@
 ---
 // Act I · 2999 · The Stellar Frontier. Humanity among the stars: the prologue's time machine,
-// the star rising into a moving night sky, the greeting, then the star map (one star per tool,
-// landmarks labelled). Grey box (R3) until R4 draws the sky and the map.
+// the star rising out of the palms into Sol, the greeting, then the star map: one star per tool,
+// each a real button placed by starmap.ts, landmarks labelled with a card. The sky, Sol, the
+// rings and routes are drawn behind it by the cosmos canvas (Cosmos.astro); where that cannot
+// run, an SVG map stands in, and without scripts the map is a plain list.
 import type { CollectionEntry } from 'astro:content';
+import '../../scenes/act-2999/act-2999.css';
 import '../../scenes/greybox.css';
 import '../../scenes/prologue/prologue.css';
+import { RINGS, chartRoutes, chartStars, type SectorInput } from '../../scenes/act-2999/starmap';
 import type { SceneDef } from '../../scenes/registry';
 import Beat from '../Beat.astro';
 import SceneLayer from '../SceneLayer.astro';
@@ -14,8 +18,37 @@ interface Props {
   scene: SceneDef;
   profile: CollectionEntry<'profile'>['data'];
   skills: CollectionEntry<'skills'>[];
+  projects: CollectionEntry<'projects'>[];
+  experience: CollectionEntry<'experience'>[];
 }
-const { scene, profile, skills } = Astro.props;
+const { scene, profile, skills, projects, experience } = Astro.props;
+
+const groups: SectorInput[] = skills.map((g) => ({
+  id: g.id,
+  name: g.data.name,
+  tools: g.data.tools,
+}));
+const { sectors, stars } = chartStars(groups);
+const routes = chartRoutes(stars);
+const landmarks = stars.filter((s) => s.landmark).length;
+
+// Act IV shows the first six projects as cartridges: a card links straight to its cartridge,
+// and to the project's own page otherwise.
+const cartridges = new Set(projects.slice(0, 6).map((p) => p.id));
+const projectLink = (id: string) => (cartridges.has(id) ? `#project-${id}` : `/projects/${id}/`);
+const projectTitle = (id: string) => projects.find((p) => p.id === id)?.data.title ?? id;
+const workLabel = (id: string) => {
+  const job = experience.find((e) => e.id === id)?.data;
+  return job ? `${job.role}, ${job.organisation}` : id;
+};
+
+/** Words for the greeting to resolve one by one (each gets its delay from the script). */
+const words = (text: string) => text.split(/\s+/).filter(Boolean);
+const f = (n: number) => n.toFixed(4);
+/** The side a star's tag and card open toward, away from the map's edge. */
+const side = (u: number) => (u > 0.2 ? 'left' : 'right');
+const rise = (v: number) => (v > 0.35 ? 'up' : v < -0.35 ? 'down' : 'mid');
+const LABEL_R = 1.1;
 ---
 
 <SceneLayer scene={scene} anchor="top">
@@ -23,48 +56,164 @@ const { scene, profile, skills } = Astro.props;
     <TimeMachine />
   </Beat>
 
-  <Beat scene="act-2999" beat="sky">
-    <div class="gb-decor" aria-hidden="true">
-      <p class="gb-decor-label">The star rises out of the palms into a moving night sky</p>
-    </div>
-  </Beat>
+  {/* I-1: the star rising into the sky is drawn by the cosmos canvas; nothing to read here. */}
+  <Beat scene="act-2999" beat="sky" />
 
   <Beat scene="act-2999" beat="greeting" id="greeting">
-    <div class="gbx-block">
-      <p class="gbx-greeting">{profile.greeting}</p>
-      <h1 class="gbx-name" id="top-title" tabindex="-1">
-        {profile.displayName}
+    <div class="i-greeting" data-greeting>
+      <p class="i-hello">
+        {words(profile.greeting).map((w) => (
+          <>
+            <span class="i-word">{w}</span>{' '}
+          </>
+        ))}
+      </p>
+      <h1 class="i-name" id="top-title" tabindex="-1">
+        {words(profile.displayName).map((w) => (
+          <>
+            <span class="i-word">{w}</span>{' '}
+          </>
+        ))}
       </h1>
-      <p class="gbx-headline">{profile.headline}</p>
+      <p class="i-headline">
+        {words(profile.headline).map((w) => (
+          <>
+            <span class="i-word">{w}</span>{' '}
+          </>
+        ))}
+      </p>
     </div>
   </Beat>
 
   <Beat scene="act-2999" beat="starmap" id="stars">
-    <div class="gbx-block">
-      <h2 class="act-title" id="stars-title" tabindex="-1">
+    <header class="i-map-head">
+      <h2 class="i-title" id="stars-title" tabindex="-1">
         2999 · The Stellar Frontier
       </h2>
-      <p class="gbx-note">
-        The star map: one star for each tool, grouped in sectors. ★ marks a landmark star.
+      <p class="i-hint">
+        One star for each tool I use, grouped in sectors. Landmarks open a card. Tab moves between
+        sectors, arrow keys between stars.
       </p>
-      <div class="gbx-sectors">
-        {skills.map((group) => (
-          <section class="gbx-sector" aria-labelledby={`sector-${group.id}`}>
-            <h3 id={`sector-${group.id}`}>{group.data.name}</h3>
-            <ul>
-              {group.data.tools.map((tool) => (
-                <li class:list={{ landmark: tool.landmark }}>
-                  <span class="gbx-star">{tool.name}</span>{' '}
-                  <span class="gbx-tier">
-                    {tool.tier}
-                    {tool.landmark && <span class="visually-hidden">, landmark</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+    </header>
+
+    <div class="i-chart" data-chart>
+      <svg class="i-chart-svg" viewBox="-1 -1 2 2" aria-hidden="true">
+        {RINGS.map((r) => (
+          <circle class="i-ring" r={r} />
         ))}
-      </div>
+        {routes.map((rt) => (
+          <line
+            class="i-route"
+            x1={f(rt.from[0])}
+            y1={f(rt.from[1])}
+            x2={f(rt.to[0])}
+            y2={f(rt.to[1])}
+          />
+        ))}
+        <circle class="i-sol" r="0.03" />
+      </svg>
+
+      {sectors.map((sector) => (
+        <section class="i-sector" data-sector={sector.id} aria-labelledby={`sector-${sector.id}`}>
+          <h3
+            class="i-sector-name"
+            id={`sector-${sector.id}`}
+            data-u={f(LABEL_R * Math.cos(sector.mid))}
+            data-v={f(LABEL_R * Math.sin(sector.mid))}
+          >
+            {sector.name}
+          </h3>
+          <ul class="i-stars">
+            {stars
+              .filter((s) => s.sector === sector.index)
+              .map((star) => {
+                const data = skills[star.sector]!.data.tools.find((t) => t.name === star.name)!;
+                return (
+                  <li
+                    class:list={['i-star', { landmark: star.landmark }]}
+                    data-u={f(star.x)}
+                    data-v={f(star.y)}
+                    data-tier={star.tier.toLowerCase()}
+                    data-side={side(star.x)}
+                    data-rise={rise(star.y)}
+                  >
+                    <button
+                      class="i-star-button"
+                      type="button"
+                      data-star={star.id}
+                      aria-controls={star.landmark ? `card-${star.id}` : undefined}
+                    >
+                      <span class="i-tag">
+                        <span class="i-star-name">{star.name}</span>{' '}
+                        <span class="i-star-tier">
+                          {star.tier}
+                          {star.landmark && <span class="visually-hidden">, landmark</span>}
+                        </span>
+                      </span>
+                    </button>
+                    {star.landmark && (
+                      <div
+                        class="i-card"
+                        id={`card-${star.id}`}
+                        role="group"
+                        aria-labelledby={`card-${star.id}-title`}
+                        data-card
+                      >
+                        <p class="i-card-sector">{sector.name}</p>
+                        <h4 class="i-card-title" id={`card-${star.id}-title`}>
+                          {star.name}
+                        </h4>
+                        <dl class="i-card-facts">
+                          <div>
+                            <dt>Tier</dt>
+                            <dd>{star.tier}</dd>
+                          </div>
+                          {data.firstUsed && (
+                            <div>
+                              <dt>First used</dt>
+                              <dd>{data.firstUsed}</dd>
+                            </div>
+                          )}
+                        </dl>
+                        {(data.evidence.length > 0 || data.work.length > 0) && (
+                          <>
+                            <p class="i-card-label">Proved in</p>
+                            <ul class="i-card-proof">
+                              {data.evidence.map((ref) => (
+                                <li>
+                                  <a href={projectLink(ref.id)}>{projectTitle(ref.id)}</a>
+                                </li>
+                              ))}
+                              {data.work.map((ref) => (
+                                <li>{workLabel(ref.id)}</li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      ))}
     </div>
+
+    <p class="i-hud">
+      <span class="i-hud-n">{stars.length}</span> systems charted ·
+      <span class="i-hud-n">{sectors.length}</span> sectors ·
+      <span class="i-hud-n">{landmarks}</span> landmarks
+    </p>
   </Beat>
 </SceneLayer>
+
+<script>
+  import { mountChart } from '../../scenes/act-2999/chart';
+  import { mountGreeting } from '../../scenes/act-2999/greeting';
+
+  const chart = document.querySelector<HTMLElement>('[data-chart]');
+  if (chart) mountChart(chart);
+  const greeting = document.querySelector<HTMLElement>('[data-greeting]');
+  if (greeting) mountGreeting(greeting);
+</script>
