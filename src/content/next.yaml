@@ -1,0 +1,43 @@
+# Act II · 2099 · The Neon Atlas: what comes next, as windows pinned to places on the hologram
+# Earth (decided 6 Dec 2026). Places are cities or public campuses, never a home.
+- id: now
+  kind: text
+  label: Now
+  order: 1
+  title: BizPal by Simplify
+  lines:
+    - Full Stack Developer, since Sep 2026
+  place: { name: Johor, lat: 1.4927, lon: 103.7414 }
+- id: next
+  kind: text
+  label: Next
+  order: 2
+  title: PhD at Monash University Malaysia
+  lines:
+    - From early 2028 (planned)
+    - Deep learning or reservoir computing
+  place: { name: Monash University Malaysia, lat: 3.0647, lon: 101.6008 }
+  projects: [small-sample-multimodal, reservoir-computing]
+- id: focus
+  kind: text
+  label: Focus
+  order: 3
+  title: Deep learning research
+  lines:
+    - Small-data ML · efficient LLM inference · reservoir computing
+  place: { name: Kuala Lumpur, lat: 3.139, lon: 101.6869 }
+- id: research
+  kind: research
+  label: Research
+  order: 4
+  publication: fyp-paper # pinned to its venue once the paper is submitted
+- id: languages
+  kind: languages
+  label: Languages
+  order: 5
+  place: { name: Malaysia, lat: 4.2, lon: 101.9758 }
+- id: path
+  kind: path
+  from: now
+  to: next
+  label: '2028'

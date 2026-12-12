@@ -2,6 +2,7 @@ import {
   SITE_URL,
   formatPeriod,
   getEducation,
+  getExperience,
   getProfile,
   getProjects,
   getPublications,
@@ -46,9 +47,18 @@ export interface Resume {
     tags: string[];
   }[];
   research: { title: string; status: string; url?: string }[];
-  experience: { title: string }[];
+  experience: {
+    organisation: string;
+    role: string;
+    location: string;
+    period?: string;
+    start?: string;
+    end?: string;
+    bullets: string[];
+  }[];
   awards: { title: string }[];
   skills: { name: string; keywords: string[] }[];
+  languages: { name: string; level: string }[];
 }
 
 /**
@@ -60,14 +70,14 @@ export function privatePhone(): string | undefined {
 }
 
 export async function buildResume({ phone }: { phone?: string } = {}): Promise<Resume> {
-  const [profile, education, projects, publications, skills] = await Promise.all([
+  const [profile, education, experience, projects, publications, skills] = await Promise.all([
     getProfile(),
     getEducation(),
+    getExperience(),
     getProjects(),
     getPublications(),
     getSkills(),
   ]);
-  const availability = publishText(profile.availability);
   const profiles = [
     profile.links.github && { network: 'GitHub', url: profile.links.github },
     profile.links.linkedin && { network: 'LinkedIn', url: profile.links.linkedin },
@@ -84,7 +94,7 @@ export async function buildResume({ phone }: { phone?: string } = {}): Promise<R
     phone,
     url: SITE_URL,
     profiles,
-    summary: [profile.pitch, availability && `${availability}.`].filter(Boolean).join(' '),
+    summary: profile.pitch,
     education: education.map(({ data }) => ({
       institution: data.institution,
       location: data.location,
@@ -114,12 +124,21 @@ export async function buildResume({ phone }: { phone?: string } = {}): Promise<R
       const title = publishText(data.title);
       return title ? [{ title, status: data.status, url: data.url }] : [];
     }),
-    experience: [],
+    experience: experience.map(({ data }) => ({
+      organisation: data.organisation,
+      role: data.role,
+      location: data.location,
+      period: formatPeriod({ start: data.start, end: data.end }),
+      start: publishText(data.start),
+      end: data.end === undefined ? undefined : publishText(data.end),
+      bullets: data.bullets.flatMap((b) => publishText(b) ?? []),
+    })),
     awards: [],
     skills: skills.map(({ data }) => ({
       name: data.name,
       keywords: data.tools.map((t) => t.name),
     })),
+    languages: profile.languages,
   };
 }
 
@@ -163,8 +182,16 @@ export function toJsonResume(resume: Resume) {
       summary: r.status,
       ...(r.url && { url: r.url }),
     })),
-    work: [],
+    work: resume.experience.map((x) => ({
+      name: x.organisation,
+      position: x.role,
+      location: x.location,
+      ...(isoMonth(x.start) && { startDate: isoMonth(x.start) }),
+      ...(isoMonth(x.end) && { endDate: isoMonth(x.end) }),
+      highlights: x.bullets,
+    })),
     awards: [],
     skills: resume.skills,
+    languages: resume.languages.map((l) => ({ language: l.name, fluency: l.level })),
   };
 }

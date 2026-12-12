@@ -10,7 +10,9 @@ import {
   caseStudyReady,
   formatPeriod,
   getEducation,
+  getExperience,
   getFeaturedProjects,
+  getIdentityFacts,
   getLabProjects,
   getPhilosophy,
   getProfile,
@@ -19,21 +21,21 @@ import {
 } from '../lib/content';
 import { hasPlaceholder, publishMetric, publishText } from '../lib/placeholder';
 
-const [profile, philosophy, featured, lab, skills, education] = await Promise.all([
-  getProfile(),
-  getPhilosophy(),
-  getFeaturedProjects(),
-  getLabProjects(),
-  getSkills(),
-  getEducation(),
-]);
+const [profile, philosophy, featured, lab, skills, education, experience, cards] =
+  await Promise.all([
+    getProfile(),
+    getPhilosophy(),
+    getFeaturedProjects(),
+    getLabProjects(),
+    getSkills(),
+    getEducation(),
+    getExperience(),
+    getIdentityFacts(),
+  ]);
 
 const pdfName = `${profile.name.replaceAll(' ', '-')}-Resume.pdf`;
-const cards = profile.cards.flatMap((card) => {
-  const value = publishText(card.value);
-  return value ? [{ label: card.label, value }] : [];
-});
-const availability = publishText(profile.availability);
+const current = experience.find((e) => e.data.end === undefined)?.data;
+const next = cards.find((c) => c.label === 'Next');
 const body = publishText(philosophy.body);
 const origin = publishText(philosophy.origin);
 const school = education[0]?.data;
@@ -45,7 +47,8 @@ const person = {
   name: profile.name,
   alternateName: profile.displayName,
   url: SITE_URL,
-  jobTitle: 'Computer Science student',
+  jobTitle: current?.role ?? 'Computer Science graduate',
+  ...(current && { worksFor: { '@type': 'Organization', name: current.organisation } }),
   description: profile.pitch,
   address: {
     '@type': 'PostalAddress',
@@ -166,6 +169,38 @@ const person = {
       )}
     </section>
 
+    <section class="wrap block" aria-labelledby="path-title">
+      <h2 id="path-title">Experience and education</h2>
+      <ul class="path">
+        {experience.map(({ data }) => {
+          const period = formatPeriod({ start: data.start, end: data.end });
+          return (
+            <li>
+              <p class="project-meta">
+                {data.organisation}
+                {period && <span class:list={{ draft: hasPlaceholder(period) }}> · {period}</span>}
+              </p>
+              <h3>{data.role}</h3>
+              {data.bullets.length > 0 && <p>{data.bullets.join(' · ')}</p>}
+            </li>
+          );
+        })}
+        {education.map(({ data }) => {
+          const degree = publishText(data.degree);
+          const period = formatPeriod({ start: data.start, end: data.end });
+          return (
+            <li>
+              <p class="project-meta">
+                {data.institution}
+                {period && <span class:list={{ draft: hasPlaceholder(period) }}> · {period}</span>}
+              </p>
+              {degree && <h3 class:list={{ draft: hasPlaceholder(degree) }}>{degree}</h3>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
     <section class="wrap block" aria-labelledby="skills-title">
       <h2 id="skills-title">Skills</h2>
       <p class="legend">Tiers in words: Daily, Comfortable, Familiar.</p>
@@ -200,10 +235,8 @@ const person = {
     <section id="contact" class="wrap block" aria-labelledby="contact-title">
       <h2 id="contact-title">Contact</h2>
       <p>
-        Target roles: {profile.targetRoles.join(', ')}.
-        {availability && (
-          <span class:list={{ draft: hasPlaceholder(availability) }}>{availability}.</span>
-        )}
+        {current && `${current.role} at ${current.organisation}. `}
+        {next && `Next: ${next.value.replace(/^PhD/, 'a PhD')}. `}
         Based in {profile.location}.
       </p>
       <ul class="contact-list">
@@ -379,6 +412,24 @@ const person = {
 
   .project h3 {
     font-size: 1.2rem;
+  }
+
+  .path {
+    display: grid;
+    gap: 1.1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .path li {
+    display: grid;
+    gap: 0.3rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--glass-line);
+  }
+
+  .path h3 {
+    font-size: 1.1rem;
   }
 
   .role {

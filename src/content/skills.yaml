@@ -1,24 +1,26 @@
-# Act III valves. Tiers are words, never percentages: Daily, Comfortable, Familiar.
-# [confirm] every tier; they are drafted from the spec's skills table.
+# The star map (Act I · 2999): each group is a sector and each tool a star. Tiers are words, never
+# percentages: Daily, Comfortable, Familiar. A landmark star is always labelled and has a card.
+# `work` points at experience.yaml. [confirm] every tier; drafted from the spec's skills table.
+# (Until R3, v2's Act III valves still read the first four groups.)
 - id: machine-learning
   name: Machine Learning
   order: 1
   tools:
-    - name: Python
-      tier: Daily
-      evidence: [small-sample-multimodal, reservoir-computing]
     - name: PyTorch
       tier: Daily
       evidence: [small-sample-multimodal, reservoir-computing]
+      landmark: true
     - name: ESM-2 protein language models
       tier: Comfortable
       evidence: [small-sample-multimodal]
+      landmark: true
     - name: Attention and multimodal fusion
       tier: Comfortable
       evidence: [small-sample-multimodal]
     - name: Leakage-safe cross-validation
       tier: Daily
       evidence: [small-sample-multimodal]
+      landmark: true
     - name: Ablations and permutation tests
       tier: Comfortable
       evidence: [small-sample-multimodal]
@@ -35,6 +37,7 @@
     - name: GGUF · AWQ · GPTQ
       tier: Daily
       evidence: [quantization-benchmark]
+      landmark: true
     - name: EXL3 · FP8 · NF4
       tier: Comfortable
       evidence: [quantization-benchmark]
@@ -57,9 +60,13 @@
     - name: Firebase (Firestore)
       tier: Comfortable
       evidence: [recovery-companion]
-    - name: TypeScript
-      tier: Comfortable
-      evidence: [four-eras]
+    - name: React
+      tier: Daily
+      work: [bizpal]
+      landmark: true
+    - name: PostgreSQL and APIs
+      tier: Daily
+      work: [bizpal]
     - name: Astro
       tier: Familiar
       evidence: [four-eras]
@@ -73,6 +80,7 @@
     - name: WireGuard
       tier: Comfortable
       evidence: [cgnat-self-hosting]
+      landmark: true
     - name: Oracle Cloud
       tier: Familiar
       evidence: [cgnat-self-hosting]
@@ -81,4 +89,28 @@
       evidence: [cgnat-self-hosting, four-eras]
     - name: Git
       tier: Daily
+      evidence: [four-eras]
+    - name: AWS
+      tier: Comfortable
+      work: [bizpal]
+- id: research
+  name: Research
+  order: 5
+  tools:
+    - name: IEEE-format paper writing
+      tier: Comfortable
+      evidence: [small-sample-multimodal]
+    - name: Responding to peer review
+      tier: Familiar
+      evidence: [small-sample-multimodal]
+- id: languages
+  name: Languages
+  order: 6
+  tools:
+    - name: Python
+      tier: Daily
+      evidence: [small-sample-multimodal, reservoir-computing]
+      landmark: true
+    - name: TypeScript
+      tier: Comfortable
       evidence: [four-eras]

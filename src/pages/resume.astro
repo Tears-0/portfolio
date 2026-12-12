@@ -139,7 +139,18 @@ const dates = (start?: string, end?: string) => [start, end].filter(Boolean).joi
       <section aria-labelledby="experience">
         <h2 id="experience">Experience</h2>
         {resume.experience.map((x) => (
-          <p class="entry">{x.title}</p>
+          <div class="entry">
+            <p class="entry-head">
+              <span>
+                <strong>{x.organisation}</strong> · {x.role}, {x.location}
+              </span>
+              {x.period && (
+                <span class:list={['dates', { draft: hasPlaceholder(x.period) }]}>{x.period}</span>
+              )}
+            </p>
+            {/* Short work bullets share one line, so the resume stays on one page. */}
+            {x.bullets.length > 0 && <p>{x.bullets.join(' · ')}</p>}
+          </div>
         ))}
       </section>
     )}
@@ -152,6 +163,14 @@ const dates = (start?: string, end?: string) => [start, end].filter(Boolean).joi
             <dt>{s.name}:</dt> <dd>{s.keywords.join(', ')}</dd>
           </div>
         ))}
+        {resume.languages.length > 0 && (
+          <div>
+            <dt>Spoken languages:</dt>{' '}
+            <dd>
+              {resume.languages.map((l) => `${l.name} (${l.level.toLowerCase()})`).join(', ')}
+            </dd>
+          </div>
+        )}
       </dl>
     </section>
 
@@ -230,12 +249,13 @@ const dates = (start?: string, end?: string) => [start, end].filter(Boolean).joi
     width: min(210mm, 100% - 2rem);
     min-height: 297mm;
     margin: 0 auto 3rem;
-    padding: 16mm;
+    padding: 15mm;
     background: #fff;
     box-shadow: 0 1px 3px rgb(59 42 26 / 25%);
     font-family: Inter, system-ui, sans-serif;
-    font-size: 10.5pt;
-    line-height: 1.4;
+    /* 10 pt and 15 mm: the spec's lower bounds, to keep work, projects and skills on one page */
+    font-size: 10pt;
+    line-height: 1.35;
   }
 
   .sheet a {
@@ -262,15 +282,15 @@ const dates = (start?: string, end?: string) => [start, end].filter(Boolean).joi
   }
 
   section {
-    margin-top: 10pt;
+    margin-top: 8pt;
   }
 
   h2 {
-    margin-bottom: 6pt;
+    margin-bottom: 4pt;
     padding-bottom: 2pt;
     border-bottom: 1px solid var(--rule);
     font-family: Inter, system-ui, sans-serif;
-    font-size: 10.5pt;
+    font-size: 10pt;
     font-weight: 700;
     letter-spacing: 0; /* spaced capitals extract as "E D U C AT I O N" */
     text-transform: uppercase;
@@ -304,7 +324,7 @@ const dates = (start?: string, end?: string) => [start, end].filter(Boolean).joi
   }
 
   .skills div + div {
-    margin-top: 2pt;
+    margin-top: 1pt;
   }
 
   .skills dt {
@@ -318,7 +338,7 @@ const dates = (start?: string, end?: string) => [start, end].filter(Boolean).joi
 
   @page {
     size: A4;
-    margin: 16mm;
+    margin: 15mm;
   }
 
   @media print {

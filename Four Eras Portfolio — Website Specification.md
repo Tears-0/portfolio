@@ -4,20 +4,21 @@ Oct 24, 2026 · @cy
 
 ## Overview
 
-**Version 2 (3 Nov 2026): the site is now an animation-first showcase. One long desktop scroll descends from 2099 to 1350 through four "retro-futures", and the resume lives at the bottom in the contact portal.** Version 1 (a resume-first site with an era dial) is in this doc's history. The prologue and loading screen were refined in the storyboard on 4 Nov 2026.
+**Version 3 (the restructure, decided 27 Nov 2026 and settled 6 Dec 2026): one long desktop scroll zooms in from a galaxy humanity has colonised in 2999, to one planet in 2099, to one room in Kuala Lumpur today, and into the PC on its desk, where 1999 and every project wait.** Version 2 (2099 → 1999 → 1888 → 1350, built through M6 and the start of the hi-fi art pass, commit `0081b2d`) and version 1 (a resume-first site with an era dial) are in this doc's history. The storyboard for this version is the "Storyboard v2" page of the Figma board.
 
-Each era is what people of that time imagined the ultimate future would be. Scrolling down peels those futures back one by one: clean digital glass decays into a 1999 cyber grid, hardens into 1888 brass machinery, then dissolves into 1350 alchemy. The transitions between eras are the centrepiece.
+The prologue stays as built: two cupped hands holding a star. Scrolling lets the star rise into the night sky, and from there every transition passes through a single point of light: Sol, the noon sun, a CRT's power-on dot. The transitions between eras are still the centrepiece.
 
 | Area | Decision | Why |
 | --- | --- | --- |
 | Purpose | Showcase motion design and front-end craft first; resume second | The site itself is the strongest portfolio piece |
 | Structure | One continuous page in four acts joined by three scroll-scrubbed transitions | The descent reads as one story |
-| Order | 2099 → 1999 → 1888 → 1350 (scrolling down travels back in time) | Matches the lore; the alchemical ending suits a contact "portal" |
-| Content per act | 2099 identity · 1999 projects · 1888 skills · 1350 philosophy, contact, resume | Each era carries the content it suits best |
+| Order | 2999 → 2099 → Now → 1999 (scrolling down zooms in and travels back in time) | From the widest view down to the one machine where the work lives |
+| Content per act | 2999 skills · 2099 what comes next (a Full Stack Developer at BizPal by Simplify now, a PhD at Monash University Malaysia from 2028) · Now identity, education and everything personal · 1999 every project and contact | Each era carries the content it suits best |
+| Rendering | Realistic for the futuristic eras (the prologue's star, the star map, the hologram Earth, the sun); toon-shaded 3D for the room and the city outside it, like the prologue's arms; lo-fi CRT for 1999 | Settled 6 Dec 2026 |
 | Continuity | A timeline gauge on the right edge that changes form in every era | One thread tying the four worlds together |
 | Devices | Desktop and laptop only; phones get a short static page with the essentials and the resume | Long pinned scroll scenes do not work well on phones |
 | Planning | Storyboard and a grey-box scroll prototype before any art or code polish | Motion has to be designed in time, not in static screens |
-| Stack | Astro 6, TypeScript, GSAP with ScrollTrigger, CSS, WebGL only where it earns its cost | Proven tools for scroll storytelling |
+| Stack | Astro, TypeScript, GSAP with ScrollTrigger, CSS, three.js in one shared canvas where it earns its cost | Proven tools for scroll storytelling |
 | Hosting | Cloudflare Workers static assets on cccy.im | Unchanged from v1 |
 | Music | Still parked | Visuals first |
 
@@ -29,7 +30,7 @@ Each era is what people of that time imagined the ultimate future would be. Scro
 
 1. **Show craft.** Choreographed, scroll-scrubbed motion at 60 fps proves front-end and creative-coding skill better than any bullet point.
 2. **Be memorable.** "The portfolio that travels back in time" is the line people should repeat.
-3. **Still get interviews.** A resume link is reachable from every act through the timeline gauge, and the full resume waits in the 1350 portal.
+3. **Still get interviews.** A resume link is reachable from every act through the timeline gauge, and the resume also waits on the desk in the room (Act III) and under the contact window at the end.
 4. **Stay maintainable.** Content still lives in data files; the animation code reads from them.
 
 ### Audience
@@ -37,7 +38,7 @@ Each era is what people of that time imagined the ultimate future would be. Scro
 | Reader | What they want | Design consequence |
 | --- | --- | --- |
 | Creative and front-end teams, studios | Motion quality, polish, originality | The transitions get most of the effort |
-| Technical interviewers (AI and data roles) | Real projects and how you think | Projects in Act II stay substantive, not just decorative |
+| Technical interviewers (AI and data roles) | Real projects and how you think | Projects in Act IV (1999) stay substantive, not just decorative; the time machine and the star cards reach them early |
 | Recruiters in a hurry | Name, role, resume | A "Skip to resume" control on the gauge in every act; `/resume` as a plain page |
 
 ### Success criteria
@@ -53,55 +54,58 @@ Each era is what people of that time imagined the ultimate future would be. Scro
 
 Full mobile version, blog, multilingual pages, music (parked).
 
-## The lore: retro-futures of tomorrow
+## The lore: from the farthest future to the first machine
 
-**Every era shows not the past as it was, but the future its people dreamed of.** Starting in 2099 turns the scroll into an archaeological descent through human ambition: the clean digital present decays backwards into physical mechanism, and then into pure mystical intent.
+**The descent zooms in: a galaxy, one planet, one city, one room, one machine.** Each era is still a future someone dreamed of, but now they nest inside each other. Humanity's reach across the stars contracts back to its one starting point, Earth; Earth narrows to a room in Kuala Lumpur at noon; and inside that room's PC is 1999, the future people dreamed of when the web was new, where the work itself lives.
 
-| Act | Year | Era title | The dream | The future people imagined | Carries |
+| Act | Year | Era title | The dream | On screen | Carries |
 | --- | --- | --- | --- | --- | --- |
-| I | 2099 | The Ethereal Singularity | Zero friction | Form dissolves into thought; interfaces become invisible, anticipatory, ambient | Hero and identity: who you are, current status, focus, short summary |
-| II | 1999 | The Cybernet Grid | Cyberspace | Humanity leaves meatspace and merges with the Web along neon data highways | Featured projects |
-| III | 1888 | The Engine of Tomorrow | Perpetual motion | Steam and analytical engines grow into towering brass thinking machines | Skills, tools and system architecture |
-| IV | 1350 | The Grand Magisterium | The philosopher's stone | The cosmos mastered through celestial geometry and transmutation | Philosophy, origin, contact and resume |
+| I | 2999 | The Stellar Frontier | Humanity among the stars | A realistic night sky that becomes a star map of a colonised galaxy | Greeting and name; skills, one star per tool |
+| II | 2099 | The Neon Atlas | A wired, holographic Earth | A spinning hologram Earth in a cyberpunk HUD | What comes next: Full Stack Developer at BizPal by Simplify now, a PhD at Monash University Malaysia from 2028, focus, research, languages |
+| III | Now | The Spatial Continuum | One person, one room, one PC | A bedroom in Kuala Lumpur at noon, in toon-shaded 3D | Identity, education, about, origin and the photo board, the lab, philosophy, contact links, resume |
+| IV | 1999 | The Silicon Mirage | Cyberspace | A cyber deck: grid horizon, cartridge rack, terminal windows | Every project, the console, architecture diagrams, the contact form |
+
+The names were settled on 6 Dec 2026.
 
 ### The descent in one line
 
 ```
-[ 2099 Hero ] ──shatter──▶ [ 1999 Works ] ──power loss──▶ [ 1888 Engine ] ──rust to gold──▶ [ 1350 Origin ]
- Ethereal future           Digital frontier                Clockwork industry               Cosmic magic
+[ 2999 Star map ] ──contraction──▶ [ 2099 Hologram Earth ] ──noon──▶ [ Now · the room ] ──boot──▶ [ 1999 Works ]
+ Galactic reach                     One planet                         One room, one PC                Inside the machine
 ```
 
 ### Rules of the world
 
-1. **Decay is the motion language.** Each transition breaks the newer world down into the material of the older one: glass into phosphor, phosphor into wire, metal into gold leaf.
+1. **Every transition passes through one point of light.** The prologue's star becomes Sol in the night sky; the galaxy contracts back to Sol alone; the hologram whites out into the noon sun; the PC's screen powers on from a single dot. The time machine cuts in at those points (see the prologue).
 2. **One persistent thread.** The timeline gauge on the right edge is always present and morphs with the era (see the scroll engine section).
 3. **Read when still.** Motion happens between reading positions; when scrolling stops inside an act, everything is legible.
-4. **Each act has one hero interaction.** HUD ring, CLI console, valve-and-gear selector, transmutation circle. Everything else supports it.
-5. **Original art only.** No franchise imagery, operating-system branding or borrowed sounds.
-6. **Reduced motion is a first-class version**, not a broken one: same acts, crossfades instead of transformations.
+4. **Each act has one hero interaction.** Star cards, the globe's windows, the room's objects, the CLI console. Everything else supports it.
+5. **Realistic for the future, toon for now.** The star, the star map, the hologram Earth and the sun are rendered realistically; the room and the city outside it are toon-shaded 3D, in the look of the prologue's arms; 1999 keeps its lo-fi CRT.
+6. **Original art only.** No franchise imagery, operating-system or hardware branding, university crests or borrowed sounds.
+7. **Reduced motion is a first-class version**, not a broken one: same acts, crossfades instead of transformations.
 
 ## The descent: page structure and scroll map
 
-**The home page is one pinned, scrubbed scroll mapped in about 1,100 "map vh": four acts of 150–250 vh each, joined by three transitions of about 100 vh.** Scrolling back up plays everything in reverse, so the descent can be rewound. The page scrolls two viewport heights for every map vh (`SCROLL_PACE = 2` in the scroll map, set on 7 Nov 2026 because details went by too fast at one), so the full descent is about 2,200 viewport heights of scrolling. The pace is one number; every range below stays in map vh.
+**The home page is one pinned, scrubbed scroll mapped in about 1,100 "map vh": four acts of 150–350 vh each, joined by three transitions of 100 vh.** Scrolling back up plays everything in reverse, so the descent can be rewound. The page scrolls two viewport heights for every map vh (`SCROLL_PACE = 2` in the scroll map, set on 7 Nov 2026 because details went by too fast at one), so the full descent is about 2,200 viewport heights of scrolling. The pace is one number; every range below stays in map vh.
 
-### Scroll map (first draft, to be tuned in the prototype)
+### Scroll map (draft for the restructure, to be tuned in the grey box)
 
 | Scroll range | Beat | On screen | What moves | Rests at |
 | --- | --- | --- | --- | --- |
-| 0–150 vh | Act I · 2099 | Obsidian canvas, greeting, identity cards, HUD ring | Type fades in; cards drift magnetically; light follows the cursor | Greeting (0 vh), identity cards (100 vh) |
-| 150–250 vh | Transition A · Shatter | Glass fractures into RGB phosphor dots | Cracks spread from the HUD ring; shards fall away; a green scanline rolls down; CRT curvature forms | — |
-| 250–500 vh | Act II · 1999 | Cyber deck: grid horizon, cartridge rack, terminal windows | Cartridges slide out one per project; windows open; the console types | One rest per featured project, plus the console |
-| 500–600 vh | Transition B · Power loss | Screen flickers, collapses to a line | The neon grid's lines thicken into brass wire and copper pipe; a gear meshes in | — |
-| 600–800 vh | Act III · 1888 | Engine room: cast-iron plates, gear trains, gauges | Gears turn with scroll; steam clears; gauges settle on their readings | Engine overview, then each skill category |
-| 800–900 vh | Transition C · Rust to gold | Metal rusts, glows amber, becomes gold leaf and parchment | Rust spreads; plates flatten into illuminated pages; gears become astrolabe rings | — |
-| 900–1,100 vh | Act IV · 1350 | Celestial indigo, constellations, parchment, transmutation circle | Stars connect; the circle draws itself; runes light on hover | Philosophy, then the contact portal |
+| 0–150 vh | Act I · 2999 | The prologue, then a night sky that becomes a star map | The star rises out of the palms; the sky drifts; the greeting resolves; the sky tilts into the map and routes draw out from Sol | Landing (0 vh), greeting (40 vh), star map (100 vh) |
+| 150–250 vh | Transition A · Contraction | The galaxy goes dark ring by ring, down to Sol; a dive to Earth | Systems wink out from the rim; one star holds; the camera passes the orbits; a scan turns Earth into a hologram | — |
+| 250–400 vh | Act II · 2099 | A spinning hologram Earth in a cyberpunk HUD | Earth spins; windows unfold from places as they turn into view | Earth (280 vh), windows (340 vh) |
+| 400–500 vh | Transition B · Noon | White-out, the noon sun, Kuala Lumpur and the campus through a window, the room | The hologram brightens to white; the white contracts into the sun; the camera pulls back through a window into the room | — |
+| 500–650 vh | Act III · Now | A bedroom in Kuala Lumpur at noon, in toon-shaded 3D | Dust drifts in the sunbeam; the objects open on hover | The room (520 vh), then the object groups (560, 600 vh) |
+| 650–750 vh | Transition C · Boot | Into the PC; the screen becomes a CRT and boots | Push into the monitor; the glass bulges; a dot, a line, the picture; boot text; the grid draws in | — |
+| 750–1,100 vh | Act IV · 1999 | Cyber deck: grid horizon, cartridge rack, terminal windows, the mail window | Cartridges slide out one per project; windows open; the console types | The grid (780 vh), one rest per project (from 820 vh), the console (1,020 vh), contact (1,080 vh) |
 
 ### Routes
 
 | Route | Holds |
 | --- | --- |
 | `/` | The descent (desktop) or the static summary page (phones and small screens) |
-| `/projects/<slug>` | A case study per featured project, opened from Act II; styled as a 1999 window but readable |
+| `/projects/<slug>` | A case study per project, opened from its cartridge in Act IV; styled as a 1999 window but readable |
 | `/resume` | Plain, printable resume; source of `resume.pdf` and `resume.json` |
 | `/colophon` | How it was built, credits and licences |
 | `/404` | A "lost in time" page |
@@ -109,65 +113,74 @@ Full mobile version, blog, multilingual pages, music (parked).
 ### Ways out of the scroll
 
 - **Timeline gauge:** clicking a year jumps (with a fast scrubbed travel) to that act; a small "Resume" item sits at its base in every era.
-- **Keyboard:** Page Down and Space step to the next rest point; Home and End jump to 2099 and 1350.
-- **Deep links:** `#works`, `#engine`, `#origin` and `#contact` land on the right rest point with the scene already built.
+- **Keyboard:** Page Down and Space step to the next rest point; Home and End jump to 2999 and 1999.
+- **Deep links:** `#stars`, `#earth`, `#room`, `#works` and `#contact` land on the right rest point with the scene already built.
 - **Skip link:** the first focusable element is "Skip the journey: go to resume".
 
 ## Prologue: the time machine
 
-**Every visit starts in dark space with one floating light held in two cupped palms: hold to travel straight to an era, or scroll to take the full descent.** It replaces the static opening of Act I and adds no scroll length. Storyboard frames P1–P4 show it.
+**Every visit starts in dark space with one star held in two cupped palms: hold to travel straight to an era, or scroll to take the full descent.** It adds no scroll length. Storyboard frames P1–P4 show it.
 
 ### How it works
 
-1. **Landing (0 vh):** black space and two hands held out toward the viewer, palms up and cupped together, carefully holding one floating light just above them. Only the palms catch its light; the wrists and arms fall away into darkness. A soft wavy ring circles the light, and one quiet two-line hint sits below the hands: "Hold to travel · Scroll to descend".
-2. **Hold:** pressing and holding the light charges the machine. A three-segment ring around the light fills one segment every 1.5 s, and a readout above the hands shows the destination as it changes: 1.5 s → 1999, 3 s → 1888, 4.5 s or more → 1350. Particles stream in from the screen edges and accelerate toward the light, denser as the charge builds. The particles, the light and the palms take the destination era's accent colour and crossfade (300 ms) at each step: iris (2099) → phosphor (1999) → copper (1888) → rune gold (1350). 1888 uses copper rather than brass because brass is too close to 1350's gold to read as a change. The particles run on a small 2D canvas (about 200 particles), not WebGL.
-3. **Release:** under 1.5 s cancels and the particles drift back out. The machine only travels back in time: 2099 is where the visitor already is, so it is never a destination, and the readout stays blank until 1999 is reached. Otherwise the loading screen plays while the destination scene preloads, then the visitor lands at that act's first rest point. The gauge and normal scrolling work from there, in both directions.
-4. **Refuse:** scrolling instead dismisses the machine. The light spreads into Act I's ambient glow and the descent begins as planned.
+1. **Landing (0 vh):** black space and two arms held out toward the viewer, palms up and cupped together, holding one star just above them. The arms run back into the darkness. In hi-fi (as built) the arms are a toon-shaded 3D model and the star has its own realistic glare shader; the lo-fi fallback draws the palms in SVG with a soft wavy hint ring. One quiet two-line hint sits below the hands: "Hold to travel · Scroll to descend".
+2. **Hold:** pressing and holding the light charges the machine, 1.5 s per era, and a readout above the hands shows the destination as it changes: 1.5 s → 2099, 3 s → Now, 4.5 s or more → 1999. Particles stream in from the screen edges and accelerate toward the light, denser as the charge builds. The particles, the light and the palms take the destination's colour and crossfade (300 ms) at each step: iris (2999) → neon magenta (2099) → noon amber (Now) → phosphor (1999). In hi-fi the star itself shows the charge (it grows, throws embers and flares at each era); the lo-fi version keeps the three-segment ring.
+3. **Release:** under 1.5 s cancels and the particles drift back out. The machine only travels back in time: 2999 is where the visitor already is, so it is never a destination, and the readout stays blank until 2099 is reached. Otherwise the travel below plays, and the visitor lands at that act's first rest point. The gauge and normal scrolling work from there, in both directions.
+4. **Refuse:** scrolling instead dismisses the machine. The star rises out of the palms into the night sky of Act I and becomes Sol, and the descent begins as planned.
 
-The prologue keeps Act I's calm rhythm, with no exception: the light breathes on an 8 s loop and the light on the palms breathes with it; a slow wave travels round the hint ring, which sends one soft ripple outward every 8 s. On hover or focus, the ring tightens toward the light and brightens (300 ms), inviting the press.
+The prologue keeps a calm rhythm, with no exception: the star breathes and twinkles on an 8 s loop and the palms' light follows it. In the lo-fi version a slow wave travels round the hint ring, which sends one soft ripple outward every 8 s, and on hover or focus the ring tightens toward the light and brightens (300 ms); in hi-fi the star brightens instead.
 
-### The loading screen
+### Travel: a match cut on the light
 
-Shown only for time-machine jumps. The style is **constellation shift** (chosen in the storyboard on 4 Nov 2026): the prologue light scatters into stars, the field rotates about 30° and the stars link into the destination's sign (a circuit for 1999, a gear for 1888, an astrolabe for 1350), with the era title and that era's quote beneath it.
+**Decided 6 Dec 2026; it replaces v2's constellation loading screen and its signs.** Every transition already passes through one point of light in the middle of the screen, so a jump reuses them instead of playing a separate loading screen:
 
-- **Always at least 5 s,** even when the destination has already loaded, so the whole sequence plays: 0–0.5 s the stars gather; 0.5–3.0 s they rotate and link into the sign; the quote fades in at 1.0 s and holds; 4.6–5.0 s the sign flares and the scene fades into the act's first rest point.
-- **Still loading at 5 s:** the sign keeps turning slowly and a plain progress line appears until the scene is ready.
-- **No skip to the destination,** by design. Escape cancels the jump and returns to the prologue, and the skip-to-resume link still works.
-- **A full hold to 1350** takes 4.5 s plus the 5 s loading screen, about 9.5 s. That is fine for a deliberate jump, because the skip link and the gauge's Resume stay one click away.
+1. **The light alone.** On release, the hands and the particles fade (400 ms); the star stays in the middle of the screen, still breathing, with the destination's year and title above it.
+2. **The match cut.** Under the star, the page jumps to the destination's incoming transition at the moment its own light sits in the same place, and the held star crossfades into it (same position and size), so the cut cannot be seen:
 
-Quotes live in the era records with their sources (drafts, easy to change later):
+   | Destination | Cuts to | Its light |
+   | --- | --- | --- |
+   | 2099 | Transition A at about 190 vh (frame A-2) | Sol, the last star left |
+   | Now | Transition B at about 440 vh (frame B-2) | The noon sun |
+   | 1999 | Transition C at about 700 vh (frame C-2) | The CRT's power-on dot |
+
+3. **The quote.** The destination's quote fades in under the light and holds for about 1.5 s. If the destination is still loading, the light keeps breathing and the quote stays until it is ready; this is the only loading state.
+4. **The rest of the way.** The page then scrolls itself through the remainder of that transition to the act's first rest point (about 3 s, eased), playing the scrub exactly as if the visitor had scrolled it. About 5 s pass from release to arrival, as with the old loading screen.
+5. **Control.** Escape while the light is alone returns to the prologue. Any scroll or key during the self-scroll stops it at once and hands the page back; nothing ever fights the visitor. The skip-to-resume link works throughout.
+
+Quotes live in the era records with their sources. Chosen on 6 Dec 2026 (each wording checked against its source before it ships):
 
 | Destination | Quote | Source |
 | --- | --- | --- |
-| 1999 | "We will create a civilization of the Mind in Cyberspace." | John Perry Barlow, *A Declaration of the Independence of Cyberspace* (1996) |
-| 1888 | "The Analytical Engine weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves." | Ada Lovelace, *Notes on the Analytical Engine* (1843) |
-| 1350 | "That which is below is like that which is above." | *The Emerald Tablet*, translated by Isaac Newton |
+| 2099 · The Neon Atlas | "Look again at that dot. That's here. That's home. That's us." | Carl Sagan, *Pale Blue Dot* (1994) |
+| Now · The Spatial Continuum | "Henceforth space by itself, and time by itself, are doomed to fade away into mere shadows…" | Hermann Minkowski, "Space and Time" (1908), translated by W. Perrett and G. B. Jeffery |
+| 1999 · The Silicon Mirage | "We will create a civilization of the Mind in Cyberspace." | John Perry Barlow, *A Declaration of the Independence of Cyberspace* (1996) |
 
 ### Rules
 
-- **Keyboard:** hold Space or Enter on the focused light, or press 2, 3 or 4 to jump straight to 1999, 1888 or 1350 (their places on the timeline); Escape cancels.
-- **Discoverable but optional:** the text hint fades after 6 s while the ring keeps its slow 8 s ripple; the machine never blocks scrolling.
-- **Reduced motion:** the hold still works: the ring segments fill and the light and palms tint on the same 1.5 s steps, with no particles, breathing, wave or ripple. The loading screen shows the finished sign, title and quote without rotation, holds for the same 5 s, then crossfades to the destination.
+- **Keyboard:** hold Space or Enter on the focused light, or press 2, 3 or 4 to travel straight to 2099, Now or 1999 (their places on the timeline); Escape cancels.
+- **Discoverable but optional:** the text hint fades after 6 s while the light keeps its slow 8 s breath; the machine never blocks scrolling.
+- **Reduced motion:** the hold still works on the same 1.5 s steps, with no particles, breathing or embers. The travel shows the light and the quote, then crossfades to the destination's first rest point, with no self-scroll.
 - **Return visits:** the same prologue; no forced replay of anything already seen.
-- **Mobile (under consideration):** the time machine could become the main way to move between eras on phones, landing in a lighter, touch-friendly version of each act after the loading screen.
+- **Mobile (under consideration):** the time machine could become the main way to move between eras on phones, landing in a lighter, touch-friendly version of each act.
 
 ## Storyboard plan
 
-**Before any build, the motion is designed in three passes: a beat sheet (the scroll map above), about 30 storyboard frames (including the time-machine prologue), and a grey-box scroll prototype you can actually scroll.** Each pass is cheap to change; code and art come only after the prototype feels right.
+**Before any build, the motion is designed in three passes: a beat sheet (the scroll map above), about 30 storyboard frames (including the time-machine prologue), and a grey-box scroll prototype you can actually scroll.** Each pass is cheap to change; code and art come only after the prototype feels right. The restructure was storyboarded first ("Storyboard v2", drawn 27 Nov 2026 and updated 6 Dec 2026); its grey box comes next.
 
-### The frames
+### The frames (storyboard v2, 35 frames)
 
 | Block | Frames | Key moments to draw |
 | --- | --- | --- |
-| Act I · 2099 | 4 + 4 prologue | Prologue: palms holding the light at rest · charging with the particle surge and year readout · the loading screen · each destination's sign and quote · then light spreading into the canvas when the visitor scrolls · greeting resolved · identity cards floating · first scanline bleeding into the glass edge |
-| Transition A · Shatter | 3 | First crack from the HUD ring · shards mid-fall revealing phosphor · CRT bulge and green scanline settling |
-| Act II · 1999 | 5 | Grid horizon and cartridge rack · cartridge sliding out · project window open · CLI console mid-query · last window closing |
-| Transition B · Power loss | 3 | Flicker · collapse to a single line · grid lines thickening into brass pipe |
-| Act III · 1888 | 4 | Steam clearing over the engine · gauges settling · valve turned, gear train revealing a toolkit · machine at full motion |
-| Transition C · Rust to gold | 3 | Rust spreading · amber glow · plates flattening into gold-leaf parchment |
-| Act IV · 1350 | 4 | Constellations drawing · philosophy line · transmutation circle complete · golden-ember submit |
+| Prologue | 4 | Palms holding the star at rest · charging with the particle surge and year readout · release: the hands fade, the light alone · travel: the match cut to each destination's light, with the quote |
+| Act I · 2999 | 5 | The star rises into the night sky · the greeting · the star map, one star per tool · hover a landmark star: its card · hover an unlabelled star: its name |
+| Transition A · Contraction | 3 | The outer rings go dark · Sol alone · the dive to Earth and the hologram scan |
+| Act II · 2099 | 3 | The hologram Earth spins · windows point in from places · hover: the spin stops |
+| Transition B · Noon | 4 | Into the white · the white is the noon sun · Kuala Lumpur and the campus through a window · the room around the window |
+| Act III · Now | 6 | The room at rest, its objects marked · the PC: the lab · the bookshelf: philosophy · the window: the campus and education · the student card: identity · the photo board: origin and more |
+| Transition C · Boot | 3 | Into the monitor · the CRT powers on · boot to the grid |
+| Act IV · 1999 | 7 | Grid horizon and cartridge rack · cartridge sliding out · project window open · the architecture tab · CLI console mid-query · the last window closing · the mail window at the end |
 
-The gauge appears in every frame, so its morph can be checked across the whole board.
+The gauge appears in every frame, so its morph can be checked across the whole board. P1–P2 and Act IV's five v2 frames are copied from the previous board, each with a note on what changes.
 
 ### What every frame records
 
@@ -180,70 +193,96 @@ The gauge appears in every frame, so its morph can be checked across the whole b
 
 ### Tools
 
-- **Frames:** Figma (free education plan); rough greyscale sketches are enough. A frame template with the fields above keeps every frame comparable. The board: [Four Eras — Storyboard (M0)](https://www.figma.com/design/xIS9BkotXQYD09nHclLayh); its cover holds the scroll map and the open questions.
+- **Frames:** Figma (free education plan); rough greyscale sketches are enough. A frame template with the fields above keeps every frame comparable. The board: [Four Eras — Storyboard](https://www.figma.com/design/xIS9BkotXQYD09nHclLayh). Its "Storyboard v2" page holds the restructure, with the scroll map, the name options and the open questions on its cover; the previous board is kept on its own page, marked superseded.
 - **Animatic (optional):** export the frames and time them to the scroll map in a video editor, to judge pacing before coding.
 - **Grey-box prototype:** a plain page of labelled boxes with the real pinning and scroll lengths in GSAP ScrollTrigger, plus on-screen scroll markers. It becomes the skeleton of the real build.
 
 ## Content per act
 
-**Content stays in typed data files (YAML and MDX with schemas); each act's scene reads only the records it shows.** Text must survive being shown in a CRT window, on a brass plate or on parchment, so keep it short.
+**Content stays in typed data files (YAML and MDX with schemas); each act's scene reads only the records it shows.** Text must survive being shown on a star chart, in a hologram window, on a card in a toon room or in a CRT window, so keep it short.
 
 | Act | Shows | Fields | Limits |
 | --- | --- | --- | --- |
-| I · 2099 | Greeting line, name, headline, current status, primary focus, 3–4 identity cards | name, greeting, headline, status, focus, cards (label, value) | Greeting ≤ 14 words; card values ≤ 8 words |
-| II · 1999 | 3–4 featured projects as cartridges and windows; CLI answers | title, cartridge label, summary, role, period, status, tags, highlight metric with source, links, CLI facts | Summary ≤ 140 characters; ≤ 6 tags; CLI facts ≤ 10 per project |
-| III · 1888 | Skill categories as valves; tools per category; proficiency gauges | category, icon, tools (name, tier, evidence projects), architecture notes | 3–5 categories; ≤ 8 tools each; tiers in words |
-| IV · 1350 | Philosophy text, origin note, contact portal, resume | philosophy (closing line + 60–100 words), origin (≤ 60 words), contact channels | One closing line, quotable |
+| I · 2999 | Greeting line, name, headline; every skill as a star, grouped into sectors | profile (name, greeting, headline); skills: group → sector; tool → star (name, tier, evidence projects, first used, `landmark`) | Greeting ≤ 14 words; a landmark card ≤ 40 words; about one tool in five a landmark |
+| II · 2099 | What comes next, in windows pinned to places: from now (BizPal by Simplify) to next (a PhD at Monash from 2028) | current role (organisation, role, since, place), next step (institution, start, field, place), focus, research status, languages | ≤ 25 words a window; 4–6 windows |
+| III · Now | Identity, education, about, origin and the photo board, the lab, philosophy, contact links and resume, each on an object in the room | profile (name, headline, pitch, home, where you studied), education, about (≤ 100 words), origin (≤ 60 words), photos (image, caption, story ≤ 40 words), lab facts, philosophy (closing line + 60–100 words), contact channels | One card per object; ≤ 80 words a card |
+| IV · 1999 | Every project as a cartridge and window; architecture diagrams; CLI answers; the contact form | title, cartridge label, summary, role, period, status, tags, highlight metric with source, links, CLI facts; architecture stages; contact channels | Summary ≤ 140 characters; ≤ 6 tags; CLI facts ≤ 10 per project |
 
 ### Rules
 
-- **Gauges and dials show tiers, not fake precision.** A needle settles in a labelled zone (Daily, Comfortable, Familiar); no percentages.
+- **Tiers, not fake precision.** A star's size and brightness, and every card, show a labelled tier (Daily, Comfortable, Familiar); no percentages.
 - **Every number names its source**, exactly as in v1: the schema requires `source` on highlight metrics.
 - **Readable at rest.** Every text block has a rest position where it is static, high-contrast and selectable.
 - **The static mobile page and `/resume` render from the same records**, so nothing drifts.
 - **CLI answers come from data**, not hand-typed strings: `run cartridge_02.exe` prints that project's title, stack, status and highlight.
-- **Loading-screen quotes live in the era records** as `quote { text, by, source }`; like every number, every quote names its source.
+- **Travel quotes live in the era records** as `quote { text, by, source }`; like every number, every quote names its source.
 
 ## Your content inventory (draft)
 
 **Most of the site can be drafted from work you have already done; the gaps are personal details, dates, links and confirmed numbers.** Items marked \[add\] or \[confirm\] need your input before launch.
 
-In v2 the profile and About drafts feed Act I and the static mobile page; the projects table feeds Act II; the skills table feeds Act III; the new philosophy draft below feeds Act IV.
+Since the restructure (6 Dec 2026): the greeting and the skills table feed Act I; the profile, About, education and philosophy drafts feed the objects in the room (Act III) and the static mobile page; the projects table feeds Act IV, where every project is a cartridge.
 
-### Act I greeting (from your draft)
+### Greeting (Act I, from your draft)
 
 > I build systems at the edge of thought. Welcome to the quiet future.
 
-Identity cards (draft): Now · final-year CS, Monash University Malaysia · Focus · small-data ML and efficient LLM inference · Status · open to graduate roles from \[add month\] · Based · Johor, UTC+8.
+The greeting was written for v2's glass act and may want rewording for the galactic opening \[confirm\].
+
+Identity (the student card in the room carries it since the restructure): Computer Science (Honours) graduate, Monash University Malaysia (Oct 2022 – Dec 2026) · Full Stack Developer at BizPal by Simplify, Johor · from Johor, studied in Kuala Lumpur (UTC+8). Focus (deep learning research) moves to Act II, and so does what comes next: BizPal now, a PhD at Monash University Malaysia from early 2028.
 
 ### Profile
 
 | Field | Draft |
 | --- | --- |
 | Name | Chong Chi Yang ("ccy" on the site; full name on the resume and PDF) |
-| Headline | Final-year Computer Science student, Monash University Malaysia · applied AI, small-data machine learning, efficient LLM inference |
+| Headline | Computer Science (Honours) graduate, Monash University Malaysia · Full Stack Developer at BizPal by Simplify · deep learning research: small-data ML, efficient LLM inference, reservoir computing |
 | Pitch | I build ML systems that hold up under scrutiny, from small-sample biology to running LLMs on consumer GPUs. |
-| Location | Johor, Malaysia (UTC+8) |
-| Availability | Graduate roles from \[add month and year\] |
-| Target roles | Graduate AI & Data, ML engineering, applied AI |
+| Location | Johor, Malaysia (UTC+8); the room in Act III is in Kuala Lumpur, where you studied |
+| Now and next | Full Stack Developer at BizPal by Simplify, Johor, since Sep 2026; a PhD at Monash University Malaysia from early 2028 (planned), in deep learning or reservoir computing |
+| Target roles | None shown for now: working at BizPal, then the PhD from 2028 |
+| Languages | Mandarin (native) · English (professional) · Malay (basic) |
 | Links | GitHub \[add\] · LinkedIn \[add\] · email on your own domain (see privacy) |
 
-### About (draft, 96 words)
+### About (draft, 97 words; rewritten 7 Dec 2026 for graduated and working)
 
-> I'm cy, a final-year Computer Science student at Monash University Malaysia. I like the part of machine learning that happens after the demo works: checking whether results survive proper validation, and making models cheap enough to run. My final year project fuses protein language model embeddings with mass-spectrometry data, and taught me more about data leakage and honest evaluation than any lecture. On my own RTX 5070 Ti, I benchmark how quantization trades quality for speed, memory and power. I'm looking for a graduate role in AI and data where rigour matters as much as results.
+> I'm ccy, a Computer Science (Honours) graduate of Monash University Malaysia and now a Full Stack Developer at BizPal by Simplify, working across AWS, React and PostgreSQL. In machine learning I like the part after the demo works: checking that results survive proper validation, and making models cheap enough to run. My final-year project fused protein language model embeddings with mass-spectrometry data and taught me more about honest evaluation than any lecture. On my own RTX 5070 Ti, I benchmark what quantization costs. From 2028, I plan to start a PhD in deep learning or reservoir computing.
 
-Quick facts: based in Johor (UTC+8) · BSc Computer Science, Monash University Malaysia (\[add year\]) · research on deep learning with very small proteomic datasets · runs a local AI lab on an RTX 5070 Ti · self-hosts services behind CGNAT.
+Quick facts: based in Johor (UTC+8) · Bachelor of Computer Science (Honours), Monash University Malaysia (2026) · Full Stack Developer at BizPal by Simplify · research on deep learning with very small proteomic datasets · runs a local AI lab on an RTX 5070 Ti · self-hosts services behind CGNAT.
 
 ### Education
 
 | Field | Draft |
 | --- | --- |
 | Institution | Monash University Malaysia |
-| Degree | Bachelor of Computer Science \[confirm exact title and any specialisation\] |
-| Dates | \[add start\] – \[add expected graduation\] |
+| Degree | Bachelor of Computer Science (Honours) |
+| Dates | Oct 2022 – Dec 2026 (graduated 1 Dec 2026) |
 | Grade | WAM \[add, optional\] |
 | Final year project | Multimodal deep learning for small-sample proteomics \[confirm final title\] |
 | Relevant units | \[add up to 6\] |
+
+### Experience
+
+| Organisation | Role | Dates | Place | Resume bullets |
+| --- | --- | --- | --- | --- |
+| BizPal by Simplify | Full Stack Developer | Sep 2026 – present | Johor | AWS infrastructure · React front end · PostgreSQL database and APIs (wording to polish; nothing confidential) |
+
+### Photos for the board (Act III)
+
+Up to six photos, each with a caption and a short story (≤ 40 words): placeholders for now, to be found during development (7 Dec 2026). The photo of home (Johor) carries the origin note. Your own photos only: no other people's faces without their consent, nothing that shows where you live, and no screens showing work or unpublished data. The build re-encodes every photo, which also strips its location metadata.
+
+Suggested set (6 Dec 2026), chosen so each photo is easy to take or find and points somewhere else on the site:
+
+| Photo | Caption idea | Points to |
+| --- | --- | --- |
+| A familiar view near home in Johor: a street, the sea, a hawker stall (not the house) | Home | The origin note |
+| Your mortarboard, gown or certificate on the desk | Graduated, 2026 | Education (the campus in the window) |
+| A favourite study spot on campus | Where the final-year project happened | Cartridge 1 |
+| Your PC, or a terminal mid-benchmark | The lab | The PC; cartridge 2 |
+| Any phone photo of the night sky or the moon | Where it starts | The star in the palms; Act I |
+| The Kuala Lumpur skyline from where you lived | The view | The window; Transition B |
+
+
 
 ### Projects
 
@@ -256,6 +295,8 @@ Quick facts: based in Johor (UTC+8) · BSc Computer Science, Monash University M
 | 5 | Self-hosting behind CGNAT | Lab entry | A public game server from a home connection behind CGNAT, through an Oracle Cloud VPS, a WireGuard tunnel and Cloudflare DNS. | Diagnosed an ISP routing detour with IPv4 and IPv6 traceroutes | A simple network diagram |
 | 6 | Reservoir computing study | Lab entry | From-scratch echo state network, RNN, LSTM and spiking liquid state machine, compared on the Mackey-Glass chaotic series. | Teacher-forced NRMSE: ESN 0.0012, LSTM 0.0116, RNN 0.0369 \[re-run and confirm before publishing\] | Repository link |
 
+Since the restructure every project, lab entries included, is a cartridge in Act IV (6 Dec 2026); `featured` now only sets the order and what the static page and the resume show.
+
 ### Skills (draft groups)
 
 | Group | Skills and their evidence |
@@ -263,19 +304,19 @@ Quick facts: based in Johor (UTC+8) · BSc Computer Science, Monash University M
 | Languages | Python (projects 1, 2, 6) · Dart (3) · TypeScript (4) · SQL \[confirm\] |
 | Machine learning | PyTorch · protein language models (ESM-2) · attention and multimodal fusion · SHAP · leakage-safe cross-validation · ablations and permutation tests · transfer learning |
 | LLM inference | GGUF, AWQ, GPTQ, EXL3, FP8, NF4 · inference engines \[confirm which you used\] · KL-divergence evaluation · latency and VRAM profiling · OpenVINO on an NPU (explored) |
-| Apps and web | Flutter · Firebase (Firestore) · Astro |
-| Infrastructure | Linux · WireGuard · Oracle Cloud · Cloudflare (DNS, proxy, Workers) · Git |
+| Apps and web | Flutter · Firebase (Firestore) · Astro · React (BizPal) · PostgreSQL and APIs (BizPal) |
+| Infrastructure | Linux · WireGuard · Oracle Cloud · Cloudflare (DNS, proxy, Workers) · Git · AWS (BizPal) |
 | Research | IEEE-format paper writing · responding to peer review |
 
-Your storyboard draft names the Act III valves Frontend, Backend and Architecture. Your strongest evidence is in machine learning and inference, so valves such as **Machine Learning**, **LLM Inference**, **Apps and Web** and **Infrastructure** would let every gauge point at a real project.
+Since the restructure the groups are the star map's sectors and every tool is a star (6 Dec 2026): Machine Learning, LLM Inference, Apps and Web, Infrastructure, Research and Languages, so every star can point at a real project. Since 7 Dec 2026 a star's evidence can also be work: React, PostgreSQL and AWS point at BizPal.
 
-### Act IV philosophy (draft)
+### Philosophy (Act III, the bookshelf; draft)
 
-> Before there was silicon or steam, there was only the desire to weave order from the void.
+> \[rewrite\]. v2's closing line, "Before there was silicon or steam, there was only the desire to weave order from the void.", was written for 1350 and no longer fits now that the descent ends in 1999.
 
-&#91;add 60–100 words in your own voice: why you build, what draws you to small-data problems and efficient systems, and what kind of work you want next.\]
+&#91;TBD (7 Dec 2026): 60–100 words in your own voice: why you build, what draws you to small-data problems and efficient systems, and what kind of work you want next.\]
 
-Origin note (draft, ≤ 60 words): \[where you started with computing, and the moment it became more than coursework\].
+Origin note (≤ 60 words, on the photo of home): \[TBD (7 Dec 2026): where you started with computing, and the moment it became more than coursework\].
 
 ### Claims audit before launch
 
@@ -294,13 +335,14 @@ If your current resume still carries the final-year-project paragraph drafted in
 | Full name and preferred name | Yes | Yes | — |
 | Email on your own domain | Yes, obfuscated | Yes | Contactable without exposing your personal inbox |
 | LinkedIn, GitHub | Yes | Yes | Verification |
-| Location | "Johor, Malaysia" | Same | Enough for location fit |
+| Location | "Johor, Malaysia"; the room in Act III is set in Kuala Lumpur, where you studied (city only; the room is illustrative) | "Johor, Malaysia" | Enough for location fit, nothing that pins a home |
 | Phone number | No | Private copy only | Public numbers attract scraping and scam calls |
 | Street address | No | No | Not needed before an offer |
 | IC (MyKad) number | No | No | Identity-theft risk; never required on a resume |
 | Date of birth or age | No | No | Not job-relevant; invites age bias |
 | Race, religion, marital status | No | No | Not job-relevant |
 | Photo | Optional | Optional | Common in Malaysia; one professional headshot if used |
+| Photos on the room's board | Yes, your own | No | They add character; no other people's faces without consent, nothing that locates your home, no work screens; location metadata stripped at build |
 | WAM or grades | Optional | Optional | Include only if it strengthens the application |
 | Salary expectation | No | Only when asked | Discuss it in conversation |
 | Referees | No | "Available on request" | Their details are theirs to share |
@@ -327,19 +369,19 @@ If your current resume still carries the final-year-project paragraph drafted in
 4. **Rest points.** Each act defines snap-free rest positions; ScrollTrigger labels mark them, and keyboard paging moves between them.
 5. **Smooth scroll.** Native scrolling by default. A smoothing library (such as Lenis) is optional and decided in the prototype; it must never break keyboard scrolling or anchors.
 6. **Loading.** Act I's assets load first. Each later scene preloads when the visitor is one scene away, and unmounts heavy parts (WebGL, particles) once two scenes behind.
-7. **Rendering budget per layer:** DOM and CSS for text and UI; SVG for line art, gauges and constellations; canvas or WebGL only for particles, shatter and steam.
+7. **Rendering budget per layer:** DOM and CSS for text and UI; SVG for line art and gauges; the one shared three.js canvas for the prologue, the star map, the hologram Earth, the sun and the toon room; canvas for particles and the 1999 grid.
 8. **Reduced motion.** `prefers-reduced-motion` swaps the master timeline for a simple version: acts stacked vertically, transitions replaced by 300 ms crossfades, no scrubbing.
 
 ```ts
-// scenes/registry.ts — vh ranges from the scroll map
+// scenes/registry.ts — vh ranges from the scroll map (scene ids proposed for the restructure)
 export const SCENES = [
-  { id: 'act-2099',     from: 0,   to: 150,  load: () => import('./act-2099') },
-  { id: 'shatter',      from: 150, to: 250,  load: () => import('./t-shatter') },
-  { id: 'act-1999',     from: 250, to: 500,  load: () => import('./act-1999') },
-  { id: 'power-loss',   from: 500, to: 600,  load: () => import('./t-power-loss') },
-  { id: 'act-1888',     from: 600, to: 800,  load: () => import('./act-1888') },
-  { id: 'rust-to-gold', from: 800, to: 900,  load: () => import('./t-rust-to-gold') },
-  { id: 'act-1350',     from: 900, to: 1100, load: () => import('./act-1350') },
+  { id: 'act-2999',    from: 0,   to: 150,  load: () => import('./act-2999') },
+  { id: 'contraction', from: 150, to: 250,  load: () => import('./t-contraction') },
+  { id: 'act-2099',    from: 250, to: 400,  load: () => import('./act-2099') },
+  { id: 'noon',        from: 400, to: 500,  load: () => import('./t-noon') },
+  { id: 'act-now',     from: 500, to: 650,  load: () => import('./act-now') },
+  { id: 'boot',        from: 650, to: 750,  load: () => import('./t-boot') },
+  { id: 'act-1999',    from: 750, to: 1100, load: () => import('./act-1999') },
 ] as const;
 ```
 
@@ -349,10 +391,10 @@ Fixed to the right edge in every era; it shows progress through time, lets visit
 
 | Era | Form | Progress shown as | Morph out (during the next transition) |
 | --- | --- | --- | --- |
-| 2099 | A thin laser reticle with a year readout (2099.00) | A light point sliding down a hairline | The hairline fractures into pixels |
-| 1999 | A chunky pixel scrollbar with arrow buttons | A bevelled thumb; the year counts down in a bitmap font | Pixels fuse into a toothed brass rack |
-| 1888 | A vertical brass rack-and-pinion | A pinion gear rolling down the rack; a mechanical year counter | The rack curls into a ring and turns to gold |
-| 1350 | An astrological astrolabe dial | The dial's pointer rotating through the zodiac; the year in illuminated numerals | — (the end) |
+| 2999 | A star-chart hairline with fine ticks and a year readout (2999.00) | A small star sliding down the hairline | The ticks go out from the bottom up, like the systems in Transition A |
+| 2099 | A segmented neon bar with a glitching readout | Magenta segments filling downward | The segments white out with the rest of the screen in Transition B |
+| Now | A plain modern hairline; the readout shows today's date | A dot sliding down | The line bulges with the CRT and becomes the pixel scrollbar in Transition C |
+| 1999 | A chunky pixel scrollbar with arrow buttons (as built) | A bevelled thumb; the year counts down in a bitmap font | — (the end) |
 
 It is a single component with four skins; its morph is part of each transition's timeline. It is a real `<nav>` with four labelled links plus the resume link, keyboard-operable, with visible focus in every skin.
 
@@ -360,48 +402,171 @@ It is a single component with four skins; its morph is part of each transition's
 
 All text comes from the content records. The static mobile page, `/resume` and the descent render from the same data, and a test checks that every featured record appears in each.
 
-## Act I · 2099 · The Ethereal Singularity
+## Act I · 2999 · The Stellar Frontier
 
-**An immaculate obsidian canvas where interface has almost disappeared: frosted titanium glass, iridescent light, and motion so refined it feels anticipatory.** It is the first impression, so it must load fastest and feel calmest.
+**A realistic night sky that becomes the map of a galaxy humanity has colonised: every skill is a charted star, and every route runs back to one starting star.** It follows the prologue directly and reuses its star, so it must load fast and stay calm.
 
 ### Palette (dark only)
 
-| Token | Hex | Used for | Contrast |
+| Token | Hex | Used for | Contrast on #04060B |
 | --- | --- | --- | --- |
-| `--bg` obsidian | #07090D | Canvas | — |
-| `--glass` titanium | #161B24 at 70% with backdrop blur | Floating cards | — |
-| `--text` | #ECEFF5 | Body and headings | 17.3:1 (15.0:1 on glass) |
-| `--muted` | #9AA3B5 | Labels, metadata | 7.9:1 |
-| `--iris` | #9FE7F5 | Accents, HUD, focus ring | 14.4:1 |
-| Iridescence | Shifting gradient of cyan, violet and pale gold | Light refraction on glass edges only | Never behind text |
+| `--bg` deep space | #04060B | Sky | — |
+| `--glass` | #0D1724 at 88% | Star cards | — |
+| `--text` | #EAF6FB | Greeting, card text | 18.4:1 (16.7:1 on glass) |
+| `--muted` | #9DB4C0 | Labels, sector names, name tags | 9.4:1 (8.5:1 on glass) |
+| `--iris` | #9FE7F5 | Routes, rings, links, focus ring | 14.7:1 (13.3:1 on glass) |
+| `--sol` | #FFD27A | Sol, the home star; never body text | 14.2:1 |
 
 ### Type
 
-Space Grotesk for display, Inter for text, JetBrains Mono for the HUD readout (all OFL).
+Space Grotesk for display, Inter for text, JetBrains Mono for the HUD and name tags (all OFL, already installed for v2's 2099).
 
 ### Scene
 
-- **Entry (0 vh):** the time-machine prologue (see its section). When the visitor scrolls instead of holding, the light spreads into a soft ambient gradient that follows the cursor with a slow lag (about 600 ms).
-- **Greeting:** "I build systems at the edge of thought. Welcome to the quiet future." fades in word by word, crisp, no blur or bounce. Name and headline settle beneath.
-- **Identity cards (100 vh rest):** 3–4 frosted glass cards (Now, Focus, Status, Based) float at different depths and lean magnetically toward the cursor (≤ 8 px, spring easing).
-- **HUD ring:** a thin ring in the corner reads `2099.00` and ticks down to `2098.97` as scrolling begins, the first hint that time is moving backwards.
-- **Decay hint (120–150 vh):** tiny pixel artefacts and faint scanlines bleed into the edges of the glass, foreshadowing Act II.
+- **Entry (0–20 vh):** the prologue. Scrolling lifts the star out of the palms; the arms sink into the dark; the star becomes Sol among the stars.
+- **Night sky:** thousands of stars at three depths, a faint galactic band and thin nebula dust. It drifts slowly (about 120 s a sweep) with parallax between the depths, and every star twinkles like the held star, on the 8 s breath. Background stars are never interactive.
+- **Greeting (40 vh rest):** name, greeting and headline resolve word by word over a soft dark vignette, once per visit.
+- **Star map (100 vh rest):** the sky tilts back into a map. Sol sits at the centre, soft territory rings show how far humanity reached, and routes run out from Sol through the charted systems. One sector per skill group; **one star per tool**, its size and brightness set by its tier. A few landmark stars carry a permanent label and a full card; every other tool star is unlabelled but still shows its name when hovered or focused. A small HUD corner counts what is charted.
+- **Easy to extend:** a tool's position comes from its sector and a hash of its id, so adding a tool to `skills.yaml` adds a star without moving any other; `landmark: true` gives it a label and a card.
+- **Exit (120–150 vh):** the map pulls out ahead of Transition A.
 
 ### Hero interaction
 
-The magnetic cards and cursor light. Hovering a card sharpens it and dims the rest; clicking "Status" opens a small glass sheet with availability and the resume link.
+The star cards. Hovering or focusing an unlabelled star shows a small name tag (name and tier); a landmark star opens a glass card with its sector, name, tier, when it was first used and the projects that prove it, each linking straight to its cartridge in 1999. The card stays open while the pointer moves onto it. Keyboard: Tab moves between sectors, arrow keys between the stars of a sector, Enter opens a card, Escape closes it. Touch: tap opens, tap elsewhere closes.
 
 ### Motion
 
-150–400 ms, `cubic-bezier(0.2, 0.8, 0.2, 1)`; springs for magnetic movement. Nothing loops faster than 8 s.
+Ambient drift and twinkle, nothing faster than 8 s; the tilt into the map and the routes are scrubbed; cards open in 300 ms, `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+
+### Rendering
+
+Realistic, in the shared three.js canvas: points at three depths, the prologue star's glare shader on the brightest stars and on Sol, thin lines for routes and rings. Lo-fi fallback: a 2D canvas field and an SVG map, with the same name tags and cards (DOM).
 
 ### Avoid
 
-Text on moving gradients; generic AI-startup purple glow; heavy WebGL on first load (the light can be CSS gradients or a small canvas).
+Labelling every star; starship or franchise sci-fi iconography; text over the bright galactic band without the vignette.
 
-## Act II · 1999 · The Cybernet Grid
+## Act II · 2099 · The Neon Atlas
 
-**A cyber deck jacked into a neon data frontier: phosphor green on black, CRT curvature, dithered bitmaps, bevelled windows and a glowing terminal.** This is the projects act, so it is the longest and the most substantive.
+**A hologram Earth spinning inside a cyberpunk HUD, with windows pointing in from places on the globe.** It is the near future, so it carries what comes next: from a Full Stack Developer role at BizPal by Simplify now to a PhD at Monash University Malaysia in 2028.
+
+### Palette
+
+| Token | Hex | Used for | Contrast on #0B0614 |
+| --- | --- | --- | --- |
+| `--bg` | #0B0614 | Background | — |
+| `--panel` | #140A22 at 94% | Windows | — |
+| `--text` | #F2EAFF | Window text | 17.1:1 (16.4:1 on panels) |
+| `--muted` | #C9B8E8 | Labels, coordinates | 11.0:1 (10.5:1) |
+| `--magenta` | #FF3DF0 | Title bars, coastlines, HUD corners; large text only | 6.8:1 (6.5:1) |
+| `--cyan` | #3DF2FF | Globe lines, leader lines, links, focus ring | 14.6:1 (14.0:1) |
+
+Long text uses `--text` on panels, never neon.
+
+### Type
+
+Chakra Petch for HUD tags and window titles (OFL; proposed), Inter for window text, JetBrains Mono for coordinates.
+
+### Scene
+
+- **Arrival (250 vh):** the hologram Earth from Transition A's scan, centred and tilted, Southeast Asia turning into view.
+- **Earth (280 vh rest):** it spins (one turn in about 40 s, and scrolling adds to the turn) inside a HUD: corner brackets, a title tag (THE NEON ATLAS // 2099), coordinates, a signal readout, faint scanlines, city lights on the night side.
+- **Windows (340 vh rest):** as their anchors turn into view, windows unfold, each tied by a leader line to a point on the globe: cut corners, a coded title bar, a neon border. Windows whose anchors go round the far side fold away.
+- **Exit (380–400 vh):** the windows fold, and the globe turns to face Kuala Lumpur and brightens.
+
+### Content (chosen 6 Dec 2026: what comes next)
+
+**What comes next**, because this is the near-future act: the path from where you are now to where you are heading. The descent then reads: what you can do (2999), where you are heading (2099), who you are now (Now), what you have built (1999).
+
+| Window | Anchored to | Shows |
+| --- | --- | --- |
+| Now | Johor | Full Stack Developer at BizPal by Simplify, since Sep 2026 |
+| Next | Monash University Malaysia, Bandar Sunway | A PhD from early 2028 (planned), in deep learning or reservoir computing; it links to the final-year project and the reservoir computing study in 1999 |
+| The path | A glowing arc that leaps from Johor up to the campus, marked 2028 | Drawn between the two windows as the globe turns |
+| Focus | Kuala Lumpur | Deep learning research: small-data ML, efficient LLM inference, reservoir computing |
+| Research | The paper's venue, once it is submitted | The paper's status, exactly as it stands |
+| Languages | Malaysia | Mandarin (native) · English (professional) · Malay (basic) |
+
+An "Open to" window was considered and dropped (6 Dec 2026): you are not seeking collaborations while working outside research, so deep learning research sits in Focus instead.
+
+### Hero interaction
+
+The windows. Hovering or focusing a window or its anchor stops the spin (it eases to a stop in 400 ms and resumes 1 s after the pointer leaves) and expands the window, while the others dim. Escape collapses it. Tab moves through the windows in order.
+
+### Motion
+
+The spin; windows unfold in 300 ms; scanlines drift; at most one small glitch flicker per 8 s, never more than three flashes a second.
+
+### Rendering
+
+A realistic hologram in the shared three.js canvas: a sphere with a line shader (latitudes, longitudes, coastlines), additive glow and scanlines; the windows are DOM on leader lines projected from the globe. Lo-fi fallback: an SVG globe with the same windows.
+
+### Avoid
+
+Neon for long text; imitating any game's or film's HUD; constant glitching; company logos on the map.
+
+## Act III · Now · The Spatial Continuum
+
+**One bedroom in Kuala Lumpur at noon, during university, built in toon-shaded 3D in the look of the prologue's arms: a desk and a PC under a window, a bookshelf, and outside, the campus with the city skyline beyond.** Identity, education and everything personal are objects in the room.
+
+### Palette
+
+Room colours are flat toon tones (two per surface, with dark edge lines) and never sit behind body text; text lives on cards.
+
+| Token | Hex | Used for | Contrast |
+| --- | --- | --- | --- |
+| `--wall` / `--floor` | #EFE3CF / #C8A982 | Room tones | — |
+| `--line` | #3B3026 | Toon edge lines, labels on the wall | 10.1:1 on the wall |
+| `--sun` | #FFF2B3 | The sunbeam | — |
+| `--card` | #FFFFFF | Object cards | — |
+| `--ink` | #1A1A1A | Card text | 17.4:1 |
+| `--muted` | #5A5048 | Card labels | 7.8:1 |
+| `--link` | #8A5A00 | Card links | 5.9:1 |
+| `--amber` | #FFC857 | Object rings, a card's accent bar; never text | — |
+
+### Type
+
+Inter only: the present day gets the plainest type.
+
+### Scene
+
+- **Arrival (500 vh):** Transition B's pull-back settles in the room.
+- **The room (520 vh rest):** a window on the back wall with the campus up close and the Kuala Lumpur skyline beyond, the sun beside the twin towers; a desk under it with a monitor, a PC tower, a keyboard, a notebook, a phone, a mug and a printed resume; a student card on a lanyard hanging from the monitor; a bookshelf to the right; a photo board on the wall beside the window, a wall of pinned photos, one of them home; the edge of the bed in front; noon light falling in a hard-edged patch on the floor. A quiet corner label: NOW · KUALA LUMPUR · 12:04.
+- **Objects:** small amber rings mark the objects that hold information (table below).
+- **Exit (630–650 vh):** the camera turns to the PC, ahead of Transition C.
+
+| Object | Opens | Content |
+| --- | --- | --- |
+| The window: the campus | Education | Monash University Malaysia, degree, dates, final-year project, relevant units |
+| Student card on a lanyard (a keepsake now) | Identity | Name; headline: Computer Science graduate, Monash University Malaysia (2026), Full Stack Developer at BizPal by Simplify; from Johor, studied in Kuala Lumpur; pitch |
+| Notebook | About | The About text (≤ 100 words) |
+| The photo board: a wall of pinned photos | Origin, and more | Each photo opens its own card: the photo of home holds the origin note (≤ 60 words); the others a caption and a short story (≤ 40 words) [add photos] |
+| The PC | The lab | The GPU and what runs on it; links to those projects' cartridges |
+| The bookshelf | Philosophy | The closing line and 60–100 words [rewrite]; optionally three books |
+| The phone | Contact links | Email (obfuscated, as now), GitHub, LinkedIn |
+| The printed resume | Resume | `/resume` and the PDF |
+
+The campus is drawn as a stylised campus and named in text only: no crest, logo or real signage. The real campus is in Bandar Sunway, about 20 km from the twin towers, so the view takes the licence of a high floor near campus with the towers on the horizon. The room is illustrative, not your real room.
+
+### Hero interaction
+
+The objects. Hovering or focusing an object shows its label, then its card (300 ms), and the room dims a little around it. Tab cycles the objects in reading order, Enter opens, Escape closes; touch: tap. Card links travel to the cartridges in 1999.
+
+### Motion
+
+Ambient only, nothing faster than 8 s: dust drifts in the sunbeam, the curtains sway, the monitor runs a slow screensaver (the star map in miniature).
+
+### Rendering
+
+Toon-shaded 3D in the shared three.js canvas (decided 6 Dec 2026), with the arms' toon materials: two flat tones per surface and a dark edge line of constant screen width. Being 3D, Transition B's pull-back through the window and Transition C's push into the monitor are real camera moves. The room is modelled in code from simple shapes wherever it can be (walls, desk, shelves, books, the photo board), with CC0 models for the rest (the PC, the monitor, the bed), credited in the colophon; the campus and the near city are low-poly toon blocks, and the far skyline is a flat toon backdrop. The photos on the board are small textures. Lo-fi fallback: a still toon drawing of the room with the same objects as DOM hotspots.
+
+### Avoid
+
+Brand logos on the PC, monitor or phone; the university's crest; clutter; photo-real textures on the room itself; text on the room's tones; other people's faces on the board without their consent; any photo that locates your home.
+
+## Act IV · 1999 · The Silicon Mirage
+
+**A cyber deck jacked into a neon data frontier: phosphor green on black, CRT curvature, dithered bitmaps, bevelled windows and a glowing terminal.** It is the projects act and now the last one, so it is the longest and the most substantive, and the descent ends here, at the contact window.
 
 ### Palette
 
@@ -424,15 +589,16 @@ VT323 for the terminal, Pixelify Sans for window titles and labels, a clean sans
 
 ### Scene
 
-- **Arrival (250 vh):** a wireframe grid horizon recedes to a vanishing point; data packets streak along neon highways.
-- **Cartridge rack:** each featured project is a labelled cartridge in a rack. Scrolling slides the next cartridge forward; its rest point inserts it into the deck and opens a bevelled window (title bar with minimise, maximise and close glyphs, dithered borders).
-- **Project window:** summary, role, period, status, tags, the highlight metric with its source, and buttons: Open case study, Code, Paper.
-- **CLI console (rest point after the projects):** a terminal where visitors can type or click suggested commands: `ls projects`, `run cartridge_02.exe`, `stats quantization`, `help`. Output comes from the content data and types out at a readable speed.
-- **Exit hint (480–500 vh):** the picture starts to flicker as if losing power.
+- **Arrival (750 vh):** Transition C's boot screen; the green scanline rolls once and the wireframe grid horizon draws in under it; data packets streak along neon highways.
+- **Cartridge rack:** every project is a labelled cartridge: the four featured projects and the two lab entries, six in all. Scrolling slides the next cartridge forward; its rest point inserts it into the deck and opens a bevelled window (title bar with minimise, maximise and close glyphs, dithered borders).
+- **Project window:** summary, role, period, status, tags, the highlight metric with its source, and buttons: Open case study, Code, Paper. An ARCH tab draws the project's architecture, where it has one, as a 1999 flowchart: its stages in order, boxes and arrows in phosphor (the content of v2's 1888 architecture plate).
+- **CLI console (rest point after the projects):** a terminal where visitors can type or click suggested commands: `ls projects`, `run cartridge_02.exe`, `stats quantization`, `arch 01`, `mail`, `help`. Output comes from the content data and types out at a readable speed.
+- **The last window (1,050 vh):** the last project window closes, and the mail window opens.
+- **Contact (1,080 vh, the final rest point):** a 1999 mail-client window: To (ccy, the address protected as now), From, Subject, Message, the Turnstile check and Send, with a status bar. On send, a modem handshake plays in the status bar (visual only, no sound), then MESSAGE SENT. Under it: the resume (PDF and `/resume`), GitHub and LinkedIn. It posts to the existing contact Worker.
 
 ### Hero interaction
 
-The CLI console. It needs suggested-command chips for people who will not type, real keyboard input for people who will, and a visible "Skip" so it never traps the scroll.
+The CLI console. It needs suggested-command chips for people who will not type, real keyboard input for people who will, and a visible "Skip" so it never traps the scroll. The mail window must be a normal, accessible form: real labels, clear errors in the status bar and next to the field, a sensible Tab order, and a working fallback when animation is off.
 
 ### Motion
 
@@ -442,117 +608,34 @@ Snappy, 0–150 ms UI; `steps()` for sprite and cursor blinks (≤ 2 blinks per 
 
 Body text in pixel fonts; neon text on neon; operating-system logos or names; constant glitch effects that make the content hard to read.
 
-## Act III · 1888 · The Engine of Tomorrow
-
-**A towering analytical engine: cast-iron plates, patina-bronze rivets, meshing differential gears, mercury pressure gauges and venting steam.** It carries your skills and how you build systems, so every gauge points at real evidence.
-
-### Palette
-
-Contrast against soot (#1C1410), with leather (#2E211A) in brackets (computed for v1, unchanged).
-
-| Token | Hex | Used for | Contrast |
-| --- | --- | --- | --- |
-| `--bg` soot | #1C1410 | Engine room | — |
-| `--surface` leather | #2E211A | Plates and panels | — |
-| `--text` parchment | #EFE2C8 | Body text | 14.2:1 (12.1:1) |
-| `--muted` aged brass | #BFA88A | Labels | 7.9:1 (6.8:1) |
-| `--brass` | #D9B25F | Headings, gauge rims, primary controls | 9.1:1 (7.8:1) |
-| `--verdigris` | #7FC4B0 | Links, patina accents | 9.0:1 (7.7:1) |
-| `--copper` | #C2703D | Pipes, large text | 4.9:1 |
-| `--gaslight` | #F2C14E | Focus ring | 10.8:1 |
-
-### Type
-
-Playfair Display SC for engraved headings, Old Standard TT for text, Special Elite for gauge labels and tickets (OFL or Apache 2.0).
-
-### Scene
-
-- **Arrival (600 vh):** a puff of particle steam clears to reveal the engine wall; a large flywheel spins up with the scroll.
-- **Valves:** each skill category is a steam valve or lever on the control panel. Turning one (click or Enter) drives a linked gear train that rotates a drum, revealing that category's tools on engraved brass tags.
-- **Gauges:** each tool's proficiency is a dial gauge whose needle jitters, then settles into a labelled zone (Daily, Comfortable, Familiar). Hovering a gauge vents a small steam tooltip listing the projects that prove it.
-- **Architecture plate:** one engraved schematic of a system you built (for example the quantization benchmark harness or the fusion model), with pipes standing in for data flow.
-- **Engine details:** steam vents on the pipework puff now and then, each on its own slow cycle; a relief valve on the control panel hisses each time a valve opens; a throttle lever beside the gear train leans forward as the visitor scrolls faster and eases back to idle at rest. Added 5 Nov 2026. They stay on the wall and the panel, never over text.
-- **Exit hint (780–800 vh):** rust begins to creep in from the rivets.
-
-### Hero interaction
-
-The valve-and-gear selector. Gears are generated as true involute profiles, so they mesh convincingly when one valve drives several wheels.
-
-### Motion
-
-Mechanical: 200–500 ms, `steps()` for ratchets, slight overshoot on needle settles; gear speed tied to scroll velocity while scrolling, idling slowly at rest.
-
-### Avoid
-
-Brown-on-brown text; gears on every element; percentage bars dressed as gauges.
-
-## Act IV · 1350 · The Grand Magisterium
-
-**Deep celestial indigo, hand-made parchment and gold leaf: the universe as alchemists hoped to master it.** The descent ends here, on why you build and on the portal for getting in touch.
-
-### Palette
-
-| Token | Hex | Used for | Contrast |
-| --- | --- | --- | --- |
-| `--bg` celestial indigo | #10163A | Night sky | — |
-| `--star` | #E9E4D4 | Text on the sky | 13.8:1 |
-| `--muted` | #A9B0D6 | Labels, constellation names | 8.2:1 |
-| `--gold` | #D9B45A | Illumination, circle lines, headings | 8.9:1 |
-| `--rune` | #F5D98B | Lit runes, focus ring | 12.7:1 |
-| `--parchment` | #F4EAD5 | Philosophy page and resume scroll | — |
-| `--ink` | #2B1D14 | Text on parchment | 13.6:1 |
-| `--rubric` | #7A1F14 | Initials and headings on parchment | 8.6:1 |
-
-### Type
-
-Cinzel for display, EB Garamond for text, UnifrakturMaguntia once for an initial (all OFL).
-
-### Scene
-
-- **Arrival (900 vh):** stars ignite across the indigo; constellation lines draw themselves and bend gently toward the cursor.
-- **Philosophy (rest point):** a parchment leaf with a gold-leaf illuminated border unrolls. The closing line, "Before there was silicon or steam, there was only the desire to weave order from the void.", is inked letter by letter, followed by your 60–100 words and the origin note.
-- **The contact portal (final rest point):** an alchemical transmutation circle drawn in gold. Its inner rings hold the form fields (name, email, message); hovering or focusing a field lights the rune beside it. The outer ring holds email, LinkedIn, GitHub and "Unfurl the resume" (opens `/resume` and offers the PDF).
-- **Submit:** the circle spins up and the message is "sealed" with a flash of golden embers and a wax-seal stamp; a plain confirmation line follows.
-
-### Hero interaction
-
-The transmutation circle. It must still be a normal, accessible form: real labels, clear error messages, keyboard order following the rings, and a working fallback when animation is off.
-
-### Motion
-
-Slow and ceremonial: 400–900 ms, ease-out; ink and line drawing via SVG stroke animation; embers as a short particle burst (≤ 1.2 s).
-
-### Avoid
-
-Blackletter in paragraphs; gold for body text; careless use of symbols with real religious meaning; franchise magic iconography.
-
 ## Transitions
 
-**The three transitions are the signature of the site: each one physically breaks the newer world down into the material of the older one, scrubbed by scroll in both directions.** Each takes about 100 vh and has four stages, so it can be storyboarded in three frames and built in parts.
+**The three transitions are still the signature of the site: each one zooms from one world into the next through a single point of light, scrubbed by scroll in both directions.** Each takes 100 vh and has four stages, so it can be storyboarded in three or four frames and built in parts. The point of light is also where the time machine's travel cuts in.
 
-| Transition | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Main technique |
+| Transition | Stage 1 | Stage 2 (the point of light) | Stage 3 | Stage 4 | Main technique |
 | --- | --- | --- | --- | --- | --- |
-| A · Shatter (2099 → 1999) | Hairline cracks spread from the HUD ring | Glass panes split into shards that fall and spin | Behind them, RGB phosphor dots glow up; a green scanline rolls down with a low hum | The screen bulges into CRT curvature and the grid horizon fades in | WebGL or canvas for shards (Voronoi pieces of a snapshot of Act I); CSS for scanline and curvature |
-| B · Power loss (1999 → 1888) | The picture flickers and loses colour | It collapses to a bright horizontal line, then a dot | The neon grid lines reappear thick and solid, turning into brass wire and copper pipe | A gear meshes in; steam vents over the cut | SVG paths morphing from grid lines to pipe outlines; CSS for the collapse |
-| C · Rust to gold (1888 → 1350) | Rust blooms from the rivets across the plates | The metal glows warm amber as if heated | Plates flatten and soften into parchment with gold-leaf edges | Gears unroll into the astrolabe rings and the stars ignite | Noise-masked dissolve (shader or SVG turbulence mask); SVG morph for gears to rings |
+| A · Contraction (2999 → 2099) | The map pulls out; from the rim inward, systems wink out ring by ring and the routes retract | One star left, Sol, and a beat of stillness (about 10 vh) | The camera dives past the planets' orbits to the third | A scan line sweeps the planet: real Earth above it, hologram below | three.js: the star map's points fading by ring, a camera dolly, a shader mask for the scan |
+| B · Noon (2099 → Now) | The camera pushes into the hologram over Kuala Lumpur; its lines brighten to white | The white contracts into the noon sun (the prologue star's shader) | Pulling back: the sun beside the twin towers, the campus below, a window frame and a curtain sliding in | The camera keeps pulling back into the room and settles | An exposure ramp in the hologram shader; the star shader for the sun; a real camera pull-back through the toon 3D room's window |
+| C · Boot (Now → 1999) | The camera pushes over the desk into the monitor | The flat glass bulges into a CRT; the picture is a dot, then a line, then opens | A boot screen types with the scroll | The green scanline rolls once and the grid horizon draws in | A 3D camera push into the monitor, then Shatter's last stage (CRT curvature, scanline) and v2's power-off collapse played in reverse, in CSS and canvas |
 
 ### Shared rules
 
 - Scrubbed both ways: scrolling up rebuilds the newer world.
 - No content is shown during a transition, so nothing has to be read mid-effect.
 - The timeline gauge morphs within each transition (see the scroll engine section).
+- Brightness never jumps: Transition B's white-out ramps with the scroll, never as a flash.
 - Reduced motion: a 300 ms crossfade replaces each transition.
-- Sound hooks (parked): hum, power-down, rust creak; muted by default if music is ever added.
+- Sound hooks (parked): a low hum, a rising whoosh, a CRT power-on whine; muted by default if music is ever added.
 
 ## Resume mode
 
 **The resume is generated, never hand-maintained: `/resume` renders the content data as a one-page, ATS-friendly layout, and CI prints it to `resume.pdf` and serialises it to `resume.json`.** Change a YAML line, push, and all three update.
 
-In v2 the resume is reached from the 1350 contact portal ("Unfurl the resume"), from the timeline gauge's resume link in every act, from the skip link, and from the static mobile page. The pipeline below is unchanged.
+The resume is reached from the printed resume on the desk in the room (Act III), from the links under the 1999 mail window, from the timeline gauge's resume link in every act, from the skip link, and from the static mobile page. The pipeline below is unchanged.
 
 ### The `/resume` page
 
-- A plain, neutral layout; it may borrow the 1350 parchment as a light frame on screen, but prints in black on white.
+- A plain, neutral layout that prints in black on white.
 - One column with standard headings in this order: Summary, Education, Projects, Research, Experience, Skills, Awards. Empty sections drop out.
 - A4 (the Malaysian standard), one page, 15–18 mm margins, 10–11 pt body text.
 - Content is chosen by each record's `resume.include` flag and its `resume.bullets` (at most 3 lines), so the PDF can be tighter than the site.
@@ -602,7 +685,7 @@ A schema error or any failed check stops the deploy, so the live site, the PDF a
 | Runtime | Node LTS as Astro's install docs require (22 or newer at the time of writing) | — |
 | Language | TypeScript, strict | Typed content and era registry |
 | Styling | Vanilla CSS: custom properties, cascade layers, native nesting | Four very different skins fight utility classes; tokens plus layers keep them apart |
-| Interactivity | GSAP with ScrollTrigger for the master timeline; vanilla TypeScript scene modules; SVG for line art; canvas or a small WebGL layer (for example OGL or three.js) only for shatter, steam, embers and particles | GSAP is the standard for pinned, scrubbed storytelling scroll and is now free to use, plugins included; WebGL stays optional and lazily loaded |
+| Interactivity | GSAP with ScrollTrigger for the master timeline; vanilla TypeScript scene modules; SVG for line art; three.js in one shared canvas for the prologue, the star map, the hologram Earth, the sun and the toon room; canvas for particles and the 1999 grid | GSAP is the standard for pinned, scrubbed storytelling scroll and is now free to use, plugins included; WebGL stays optional and lazily loaded |
 | Content | Content collections: YAML for structured data, MDX for case studies, Zod schemas | The build fails on missing or over-long fields |
 | Charts | Hand-rolled SVG or bitmap-style canvas from the benchmark CSV, inside the 1999 project windows | Full control over four looks without a heavy chart library |
 | Testing | Vitest; Playwright (end-to-end, per-era screenshots, content parity); axe-core; Lighthouse CI | Each era is tested like a product |
@@ -623,10 +706,10 @@ portfolio/
 │  ├─ data/benchmark.csv         # quantization results for project visuals and the CLI
 │  ├─ scenes/
 │  │  ├─ registry.ts              # vh ranges from the scroll map
-│  │  ├─ act-2099/ act-1999/ act-1888/ act-1350/   # scene.ts, scene.css, assets/
-│  │  └─ t-shatter/ t-power-loss/ t-rust-to-gold/
+│  │  ├─ act-2999/ act-2099/ act-now/ act-1999/     # scene.ts, scene.css, assets/ (ids proposed)
+│  │  └─ t-contraction/ t-noon/ t-boot/
 │  ├─ engine/                    # master timeline, pinning, preloading, reduced-motion swap
-│  ├─ components/                # TimelineGauge, ProjectWindow, Cli, Gauge, Valve, TransmutationForm …
+│  ├─ components/                # TimelineGauge, StarMap, GlobeWindow, RoomObject, ProjectWindow, Cli, MailWindow …
 │  ├─ layouts/                   # Descent, Mobile, CaseStudy, Resume
 │  ├─ pages/                     # index, projects/[slug], resume, resume.json.ts, colophon, 404, api/contact.ts
 │  └─ styles/                    # reset, tokens per act, base, print
@@ -679,7 +762,7 @@ const projects = defineCollection({
 - Keep the Minecraft DNS records exactly as they are (DNS-only, plus the SRV record); the portfolio's Worker route does not touch them.
 - Do not serve the site from home (behind CGNAT) or from the Oracle VPS. Cloudflare's edge is free, faster and needs no maintenance; the VPS stays dedicated to the game server.
 - Headers: a strict Content-Security-Policy (Astro 6 can generate the hashes), `Referrer-Policy`, `Permissions-Policy`, and HSTS through Cloudflare.
-- The 1350 contact portal posts to a Worker route (`/api/contact`) protected by Cloudflare Turnstile, which forwards the message to your inbox and stores nothing. Rate-limit it and validate every field on the server.
+- The 1999 mail window posts to a Worker route (`/api/contact`) protected by Cloudflare Turnstile, which forwards the message to your inbox and stores nothing. Rate-limit it and validate every field on the server.
 
 ## Quality bar
 
@@ -703,9 +786,9 @@ Reference laptop: integrated graphics, 1080p, 60 Hz. Also test once on a high-re
 
 - **Reduced motion:** a complete version with stacked acts and crossfades; tested as its own mode.
 - **Readable at rest:** text ≥ 4.5:1 against what is actually behind it at each rest point (palettes list the ratios); interface parts ≥ 3:1.
-- **Keyboard:** gauge, cartridges, CLI, valves and the contact form all work without a mouse, with visible focus in every act. Paging moves between rest points.
+- **Keyboard:** the gauge, the star map, the globe's windows, the room's objects, cartridges, the CLI and the contact form all work without a mouse, with visible focus in every act. Paging moves between rest points.
 - **Screen readers:** the descent's DOM holds real headings and text in order; decorative layers are `aria-hidden`; each act is a landmark region.
-- **Flashing:** nothing flashes more than three times a second, including the CRT effects and the power-loss flicker.
+- **Flashing:** nothing flashes more than three times a second, including the CRT effects, the hologram's glitches and Transition B's white-out (scrubbed, never sudden).
 - **Escape hatch:** the skip-to-resume link and the gauge's resume link always work.
 
 ### Devices and browsers
@@ -714,12 +797,12 @@ Reference laptop: integrated graphics, 1080p, 60 Hz. Also test once on a high-re
 | --- | --- |
 | Desktop and laptop, Chrome or Edge, last two versions | The full descent |
 | Desktop Safari 18+ and Firefox, last two versions | The full descent; test each transition, since WebGL and blending differ |
-| Phones and narrow windows (under about 900 px wide, or touch-only) | For now, the static page: name, greeting, project cards, skills list, contact and resume. Under consideration: a mobile version driven by the time machine and its loading screen, with a lighter version of each act |
+| Phones and narrow windows (under about 900 px wide, or touch-only) | For now, the static page: name, greeting, project cards, skills list, contact and resume. Under consideration: a mobile version driven by the time machine and its travel, with a lighter version of each act |
 | No WebGL | Transitions fall back to their CSS or SVG versions |
 
 ### SEO and sharing
 
-Unique titles and descriptions, sitemap, Person structured data from the resume data, and an Open Graph image showing the four eras as a strip from 2099 to 1350.
+Unique titles and descriptions, sitemap, Person structured data from the resume data, and an Open Graph image showing the four eras as a strip from 2999 to 1999.
 
 ## Development plan
 
@@ -773,6 +856,8 @@ Rust-to-gold transition, constellations, the philosophy parchment, the transmuta
 - [ ] Readable at every rest point; keyboard and reduced-motion versions complete.
 - [ ] No flashing above three per second.
 
+M3–M5 were built for version 2 (1999, 1888, 1350). The restructure keeps M3's 1999 act and Shatter's CRT stage and removes the rest (see R below).
+
 ### Hi-fi art pass (required, scheduled later)
 
 **Everything built so far is lo-fi on purpose: vector shapes, CSS gradients and a 2D canvas, good enough to prove the motion and the pacing. Each entity must later be replaced with real textures and, wherever it is possible within the budgets, a 3D render.** Decided 5 Nov 2026; the timing is still to be set.
@@ -786,41 +871,21 @@ Rust-to-gold transition, constellations, the philosophy parchment, the transmuta
 
 | Entity | Where | Lo-fi now | Hi-fi target |
 | --- | --- | --- | --- |
-| Palms holding the light | Prologue (P1–P2) | SVG outline, radial-gradient light clipped to the palms | 3D-rendered hands with real skin texture, lit only by the light. **3D hands done 16 Nov 2026**: the WebXR generic hand models (MIT, 190 KB the pair), posed in code as cupped palms and lit by one lamp in the charge colour. **Restyled the same day at the owner's request: anime cel shading instead of realistic skin** (three flat bands with a near-black shadow, an ink outline, a crisp rim of the light's colour on the lit edges, and a fade into the page's background so the wrists are never seen). This replaces the "real skin texture" target. **Reworked 26 Nov 2026 at the owner's request** (darker; the cut-off at the wrists showed): the model is now VRoid's CC0 base figure cut down to both arms (`scripts/extract-arms.ts`, 48 KB gzipped), posed in code with the palms cupped side by side and seen from above, so the arms run back into the dark instead of ending. The shading follows MMD: two flat tones from a hard ramp, a dark edge line of constant screen width, no rim, and the same fade into the page. **The light is a star-like point in the middle of the palms, with its own realistic shader** (reworked 27 Nov 2026 at the owner's request; the arms keep the toon one): a white-hot core, a glare falling off as 1/r², a soft glow and diffraction spikes, computed in high dynamic range, compressed so the core burns white while the glow keeps the era's colour, and added to the page as light adds. It twinkles: it dims and brightens on the 8 s breath with a faint quicker scintillation, and its lamp follows, so the palms dim and brighten with it. It is the hold's only feedback in hi-fi, by the owner's choice: it brightens on hover or focus, grows through the hold, throws embers while charging, and flares at each era, in each era's colour. The drawn light, hint ring, ripple and three-segment charge ring are hidden while the 3D shows and remain as the lo-fi fallback (and for reduced motion). The particle surge stays. |
-| The light and its halo | Prologue, I-1 | Layered radial gradients | Real bloom and volumetric glow |
+| Arms and the held star | Prologue (P1–P4) | SVG outline, radial-gradient light clipped to the palms | 3D-rendered hands with real skin texture, lit only by the light. **3D hands done 16 Nov 2026**: the WebXR generic hand models (MIT, 190 KB the pair), posed in code as cupped palms and lit by one lamp in the charge colour. **Restyled the same day at the owner's request: anime cel shading instead of realistic skin** (three flat bands with a near-black shadow, an ink outline, a crisp rim of the light's colour on the lit edges, and a fade into the page's background so the wrists are never seen). This replaces the "real skin texture" target. **Reworked 26 Nov 2026 at the owner's request** (darker; the cut-off at the wrists showed): the model is now VRoid's CC0 base figure cut down to both arms (`scripts/extract-arms.ts`, 48 KB gzipped), posed in code with the palms cupped side by side and seen from above, so the arms run back into the dark instead of ending. The shading follows MMD: two flat tones from a hard ramp, a dark edge line of constant screen width, no rim, and the same fade into the page. **The light is a star-like point in the middle of the palms, with its own realistic shader** (reworked 27 Nov 2026 at the owner's request; the arms keep the toon one): a white-hot core, a glare falling off as 1/r², a soft glow and diffraction spikes, computed in high dynamic range, compressed so the core burns white while the glow keeps the era's colour, and added to the page as light adds. It twinkles: it dims and brightens on the 8 s breath with a faint quicker scintillation, and its lamp follows, so the palms dim and brighten with it. It is the hold's only feedback in hi-fi, by the owner's choice: it brightens on hover or focus, grows through the hold, throws embers while charging, and flares at each era, in each era's colour. The drawn light, hint ring, ripple and three-segment charge ring are hidden while the 3D shows and remain as the lo-fi fallback (and for reduced motion). The particle surge stays. |
 | Particle surge | Prologue (P2) | 2D canvas streaks | Textured, depth-sorted particles in the shared WebGL context |
-| Constellation loading screen | P3–P4 | SVG stars and line paths | Textured star field with depth and glow; the sign forming in 3D |
-| Ambient light and cursor glow | Act I (I-1 to I-3) | CSS radial gradients | Real light falloff across the glass |
-| Glass identity cards | Act I (I-3) | Backdrop blur and a gradient edge | Real frosted-glass texture with refraction and iridescent edge light |
-| HUD ring | Act I | SVG strokes | Rendered holographic ring |
-| Decay artefacts and scanlines | Act I (I-4) | SVG squares and a CSS gradient | Textured pixel noise and CRT scanlines |
-| Glass shatter | Transition A (A-1, A-2) | A painted stand-in for Act I's last frame on a 2D canvas; straight Voronoi cracks; flat shards | A real snapshot of Act I broken into thick glass shards with refraction, edge highlights and jagged cracks |
-| Phosphor dots | Transition A (A-2) | CSS radial-gradient triads | Rendered RGB phosphor mask with bloom |
-| CRT bulge and scanline | Transition A (A-3), Act II | Rounded black surround, vignette and CSS scanlines | Real barrel distortion of the picture (shader), glass reflection, rolling scanline glow |
-| Grid horizon and data highways | Transition A (A-3), Act II (II-1) | A flat CSS floor in perspective with gradient lines and packets | Rendered neon grid with glow, a horizon sun or skyline, light streaks along the highways |
-| Cartridge rack | Act II (II-1, II-2) | CSS blocks with an amber label | 3D-rendered cartridges with plastic texture, printed labels and an insert animation into the deck |
-| Bevelled windows | Act II (II-2 to II-5) | CSS bevels, a checkerboard dither border | Pixel-accurate 1999 window chrome as bitmaps, with true dithering |
-| Console glow and flicker | Act II (II-4, II-5) | CSS text-shadow and an overlay | Phosphor persistence and bloom on the terminal text |
-| CRT power-off | Transition B (B-1, B-2) | CSS desaturate, squash and a glowing line | Rendered picture collapse with phosphor afterglow and a fading dot |
-| Pipes from grid lines | Transition B (B-3), Act III | SVG strokes morphing from straight lines into right-angled pipe | Modelled copper pipework with flanges, valves, rivets and patina |
-| Steam | Transition B (B-3), Act III (III-1) | Radial-gradient puffs | Volumetric steam, or a pre-rendered steam sequence |
-| Gears and flywheel | Transition B, Act III | True involute outlines, flat fills | Machined brass with bevels, wear and specular light. **Flywheel and pinion done 15 Nov 2026** (live three.js: extruded involute profiles in aged brass, a gaslight that follows the cursor, rust at the end; shared with Transition C). Still flat: the control panel's train and Transition B's pair. |
-| Engine wall | Act III | CSS plate seams and rivet dots | Cast-iron plate texture with bronze rivets and soot |
-| Valve wheels | Act III (III-3) | SVG wheel, CSS ratchet turn | 3D-rendered hand-wheels with a turn animation |
-| Dial gauges | Act III (III-2, III-3) | SVG face, zones and needle | Glass-fronted gauges with engraved faces and reflections |
-| Steam tooltip | Act III | A rounded parchment box | A real puff of steam that carries the text |
-| Architecture plate | Act III (III-4) | Leather panel, ticket boxes, CSS pipe stubs | An engraved brass schematic plate |
-| Rust | Act III (III-4) | Radial gradients at the corners | Rust textures growing from each rivet |
-| Steam vents | Act III | SVG nozzles on the pipes, radial-gradient puffs | Brass vent fittings with real jets of steam |
-| Relief valve | Act III (control panel) | SVG valve, a puff on each valve change | A rendered safety valve with a sharp steam jet |
-| Throttle lever | Act III (control panel) | SVG lever on a notched quadrant | A 3D-rendered lever with a ratcheting quadrant |
-| Rust, heat, parchment and burn | Transition C | A 320 × 180 canvas of value noise, scaled up softly | A shader dissolve at full resolution with real rust, heat-glow and paper textures |
-| Gears to astrolabe rings | Transition C | Gear fades while SVG rings settle | A true morph of the wheel's rim into engraved astrolabe rings |
-| Night sky and constellations | Act IV | SVG star dots and gold line paths (the three era signs) | A painted star field with depth, glow and twinkle |
-| Parchment leaf | Act IV (IV-2) | CSS gradients and a double gold border, clip-path unroll | Real vellum texture, illuminated gold-leaf border, a 3D unrolling scroll |
-| Transmutation circle | Act IV (IV-3) | SVG rings, ticks and invented marks, stroke drawing | Gold-leaf engraving with a light sweep and depth |
-| Embers and wax seal | Act IV (IV-4) | CSS dots and an SVG seal | Particle embers with heat shimmer; a rendered wax seal pressing in |
-| Timeline gauge skins | Everywhere (right edge) | CSS and SVG: hairline and light, dithered scrollbar, rack and involute pinion, astrolabe | Rendered skins for each era with true morphs between them (pixels fusing into a toothed rack, the rack curling into a ring) |
+| Night sky and star map | Act I, Transition A (A-1, A-2) | Not built yet | Realistic: thousands of points at three depths, the prologue star's glare on the brightest stars and Sol, thin lines for routes and rings. Lo-fi fallback: a 2D canvas field and an SVG map |
+| Hologram Earth and its windows | Transition A (A-3), Act II | Not built yet | A sphere with a line shader (latitudes, longitudes, coastlines), additive glow and scanlines; DOM windows on projected leader lines. Lo-fi fallback: an SVG globe |
+| White-out and the noon sun | Transition B (B-1, B-2) | Not built yet | An exposure ramp in the hologram shader; the sun drawn with the prologue star's shader |
+| Kuala Lumpur, the campus and the room | Transition B (B-3, B-4), Act III | Not built yet | Toon-shaded 3D (two flat tones and dark edge lines, as on the arms): the room modelled in code or from CC0 models, the campus and near city as low-poly blocks, the far skyline a toon backdrop, the board's photos as small textures |
+| CRT bulge and scanline | Transition C, Act IV | Rounded black surround, vignette and CSS scanlines (built for Shatter's last stage) | Real barrel distortion of the picture (shader), glass reflection, rolling scanline glow |
+| CRT power-on | Transition C (C-2) | Built as v2's power-off (CSS squash and a glowing line), to be played in reverse | A rendered dot, line and picture with phosphor afterglow |
+| Grid horizon and data highways | Transition C (C-3), Act IV (IV-1) | A canvas grid in perspective with gradient lines and packets | Rendered neon grid with glow, a horizon sun or skyline, light streaks along the highways |
+| Cartridge rack | Act IV (IV-1, IV-2) | CSS blocks with an amber label | 3D-rendered cartridges with plastic texture, printed labels and an insert animation into the deck |
+| Bevelled windows | Act IV (IV-2 to IV-7) | CSS bevels, a checkerboard dither border | Pixel-accurate 1999 window chrome as bitmaps, with true dithering |
+| Console glow and flicker | Act IV (IV-4, IV-5) | CSS text-shadow and an overlay | Phosphor persistence and bloom on the terminal text |
+| Timeline gauge skins | Everywhere (right edge) | v2's hairline and the 1999 pixel scrollbar built; the 2999, 2099 and Now skins not yet | Rendered skins for each era with true morphs between them |
+
+Removed with the restructure (27 Nov 2026), and so dropped from this register: the constellation loading screen; v2's Act I glass entities (ambient light, glass cards, HUD ring, decay artefacts); the glass shatter and the phosphor dots; the pipes, steam, gears and flywheel (the flywheel and pinion were done in live three.js on 15 Nov 2026), engine wall, valve wheels, dial gauges, steam tooltip, architecture plate (its content moves to Act IV's architecture tab), rust, steam vents, relief valve and throttle lever; the rust-to-gold dissolve and the gears-to-astrolabe morph; the 1350 night sky, parchment, transmutation circle, embers and wax seal.
 
 ### M6 · Continuity and performance (4–6 days)
 
@@ -832,6 +897,90 @@ The timeline gauge's four skins and its morphs, preloading and unloading, a full
   - **Deferred (15 Nov 2026):** further optimisation waits; the hi-fi art pass starts first. The budget still applies to everything the art pass adds, so this check must pass before launch.
 - [x] Every third-party asset is credited with its licence: `/colophon`, generated from `src/content/colophon.yaml`, with font names, licences and copyright lines read from the installed packages; a test fails if a font is installed but not credited.
 - Loading follows rule 6 of the scroll engine: a scene goes live (its fonts load) one scene ahead and dormant (not rendered, canvases released) two or more scenes away.
+
+### R · Restructure (version 3, decided 27 Nov 2026, settled 6–7 Dec 2026)
+
+**The descent becomes 2999 → 2099 → Now → 1999. It reuses the prologue, the scroll engine, the 3D stage, the 1999 act, Shatter's CRT stage, the contact Worker and the resume pipeline; 1888, 1350 and three transitions are removed (kept in git history at `0081b2d`).** Planned on 7 Dec 2026: about 31–47 focused days, or roughly 10–16 weeks at three focused days a week.
+
+**Order:** the content first, then a grey box of the whole new descent, then the acts in scroll order. Each act is built in two layers: the DOM layer first (content, keyboard, reduced motion, the lo-fi fallback), then the 3D layer. `npm run verify` stays green at the end of every phase, and each phase lands on its own branch (`phase/R2` and so on) for you to commit. Working with a coding agent: one phase at a time, with this spec, the phase's storyboard frames and its gate.
+
+**What carries over:**
+
+| Area | Kept as it is | Kept, but moved or reshaped | Removed |
+| --- | --- | --- | --- |
+| Prologue | The arms, the star, the particle surge, the charging (`hands3d`, `spark3d`, `anime-skin`, `arm-pose`, `palms`, `particles`) | Moves from `scenes/act-2099/` to `scenes/prologue/`; the charge steps become 2099, Now, 1999 | The loading screen: `TimeMachineLoading.astro`, `signs.ts`, `MIN_LOADING_MS` |
+| Engine | The master timeline, `stage3d`, `three-kit`, the frame recorder, scroll markers, `keys`, `navigation`, stacked mode | The registry's scenes and ranges, deep links, Home and End, the gauge's years | — |
+| Acts | v2's 1999 act: grid, cartridges, windows, CLI, console | Becomes Act IV at 750–1,100 vh: six cartridges, the ARCH tab, the mail window | v2's 2099 glass act, the 1888 act, the 1350 act |
+| Transitions | Shatter's CRT curvature and scanline, power loss's collapse | Both move into the new Boot transition | Shatter's shards and Voronoi cracks, power loss's pipes, rust to gold |
+| Contact | `worker/`, the form's client code, Turnstile | From the 1350 portal into the 1999 mail window | The transmutation circle |
+| Content | Projects, publications, architecture, colophon, philosophy | Eras, profile, education and skills reshaped; new experience, next and photos records | The identity cards |
+| Fonts | Inter, Space Grotesk, JetBrains Mono, VT323, Pixelify Sans, Noto Sans | Chakra Petch added for Act II, if kept | Playfair Display SC, Old Standard TT, Special Elite, Cinzel, EB Garamond, UnifrakturMaguntia |
+
+#### R1 · Storyboard v2 and this spec (27 Nov–7 Dec 2026, done)
+
+Finished on 7 Dec 2026, when planning the build began; still open: the photos (placeholders), the philosophy text and the origin note (TBD).
+
+#### R2 · Content and data (2–3 days)
+
+Built on 7 Dec 2026 on `phase/R2`. The eras record moved to R3: the time machine, the gauge and the registry read it, so it changes with them.
+
+- `profile.yaml`: display name ccy, the new headline and pitch, home (Johor) and where you studied (Kuala Lumpur); `cards`, `availability` and `targetRoles` give way to the identity fields.
+- `education.yaml`: Bachelor of Computer Science (Honours), Oct 2022 – Dec 2026.
+- New `experience.yaml`: BizPal by Simplify, Full Stack Developer, Sep 2026 – present, Johor, three bullets. It feeds the resume's Experience section and `resume.json`'s `work`.
+- New `next.yaml`: Act II's windows (Now, Next, Focus, Research, Languages), each with a place (name, latitude, longitude), and the 2028 path between Johor and the campus.
+- `skills.yaml`: sectors and tools with tier, evidence (projects or work), first used and `landmark`; React, PostgreSQL and AWS added with BizPal as their evidence.
+- New `photos.yaml`: the board's photos (image, caption, story), placeholders for now; philosophy and the origin note stay placeholders.
+- `/resume` keeps to one page with the Experience entry by using the spec's lower bounds: 10 pt text, 15 mm margins.
+- **No placeholder reaches production.** In a production build, an object, card or photo whose content is still a placeholder is not shown (its ring is hidden); development builds show the placeholder. The existing placeholder test covers the new records.
+- Gate: every schema validates; `/resume`, `resume.json` and the static page show the new profile, education and BizPal entry; verify passes.
+
+#### R3 · Grey box of the new descent (3–5 days)
+
+- `registry.ts`: the seven scenes at their new ranges, with their beats, rest points and anchors from the scroll map; `SceneId` and `EraId` updated.
+- `eras.yaml` (moved here from R2): the four eras (2999, 2099, Now, 1999) with titles, dreams, anchors (`#stars`, `#earth`, `#room`, `#works`), charge colours and the chosen quotes; `sign` leaves the schema.
+- `descent.astro` and the act components: `Act2999`, `Act2099` (new), `ActNow`, `Act1999` (moved), and `TransitionContraction`, `TransitionNoon`, `TransitionBoot`, each with grey boxes for its beats.
+- Remove the 1888 and 1350 acts and the three transitions with their CSS, components (`Gear`, `Steam`, `TransitionShatter`, `TransitionPowerLoss`, `TransitionRustToGold`, `Act1888`, `Act1350`, `TimeMachineLoading`), tests (`act-1888`, `gear`, `pipes`, `train`, `rust-to-gold`, `shards`, `voronoi`), fonts and colophon entries. Shatter's CRT stage and power loss's collapse are kept aside for the Boot transition.
+- The prologue moves into `scenes/prologue/`; Act I (`act-2999`) owns it, as v2's Act I did.
+- The travel replaces the loading screen: release, the light alone, the match cut to the destination transition's light (about 190, 440 and 700 vh), the quote, the self-scroll to the act's first rest; any scroll or key interrupts it, Escape before the cut returns to the prologue, keys 2–4 start it, reduced motion crossfades. The travel's targets and timings are pure functions with unit tests.
+- Home and End jump to 2999 and 1999; the deep links `#stars`, `#earth`, `#room`, `#works` and `#contact`; the gauge's four years with one interim skin.
+- Stacked mode (reduced motion) and the static mobile page follow the new order; the scroll-map, gauge, navigation, frame-recorder, time-machine and build-output tests are updated.
+- Gate (as M1's): the whole new descent scrolls both ways as labelled boxes, the travel lands on every act, and any pacing change goes back into the scroll map.
+
+#### R4 · Act I · The Stellar Frontier and Transition A (6–9 days)
+
+- DOM layer: the greeting; every tool star a focusable button in sector order; name tags and landmark cards; Tab and arrow-key navigation; a still map for reduced motion; a 2D canvas fallback.
+- Star positions: a pure function of a tool's sector and a hash of its id, unit-tested so that adding a tool moves no other star.
+- 3D layer: the night sky (three.js points at three depths, the drift, the twinkle shared with the prologue's star), the star rising out of the palms into Sol, the tilt into the map, routes and rings.
+- Transition A: the rings fading from the rim, Sol alone, the dive past the orbits, the scan into the hologram (a shader mask).
+- Gate: M3–M5's gate (frames match, 60 fps both ways, within the size budget, readable at rest, keyboard and reduced motion complete, no flashing).
+
+#### R5 · Act II · The Neon Atlas and Transition B (6–9 days)
+
+- Coastlines: a low-resolution public-domain data set (Natural Earth, 1:110m), simplified at build time into line segments and credited in the colophon. Downloading it needs your OK.
+- The hologram globe: a line shader with additive glow and scanlines, a glitch at most once per 8 s; DOM windows on leader lines projected from latitude and longitude; the 2028 path; the spin, and hover or focus to stop it. Reduced motion: a still globe with every window open.
+- Transition B: the exposure ramp to white (scrubbed), the sun (the prologue star's shader), the camera pulling back through the window into the room. It shares R6's room, so it uses a stand-in room until R6 lands.
+- Gate: as R4.
+
+#### R6 · Act III · The Spatial Continuum and Transition C (7–10 days)
+
+- The room in toon-shaded 3D: walls, desk, shelves, books and the photo board built from simple shapes in code; CC0 models for the PC, the monitor and the bed (each download needs your OK, each is credited); the arms' toon materials and edge lines; the campus and the near city as low-poly blocks, the far skyline as a toon backdrop; noon light.
+- The objects: DOM hotspots projected from their 3D positions, and their cards (identity, education, about, origin and the photos, the lab, philosophy, contact links, resume); a sensible Tab order; a still render for reduced motion.
+- The photos: small textures, placeholders until you find them.
+- Transition C: the camera push into the monitor, the CRT bulge and scanline (from Shatter), the power-on (power loss's collapse in reverse), the boot text typing with the scroll, the grid drawing in.
+- Gate: as R4.
+
+#### R7 · Act IV · The Silicon Mirage (3–5 days)
+
+- Every project a cartridge (six); the ARCH tab drawing `architecture.yaml` as a 1999 flowchart; the CLI's `arch` and `mail` commands; the last window opening the mail window.
+- The mail window: the contact form moved from the 1350 portal (same Worker, Turnstile and validation), the modem-handshake status line, and the resume and links beneath it.
+- Gate: as R4, plus a test message through the Worker in development.
+
+#### R8 · Gauge skins, continuity and performance (4–6 days)
+
+- The 2999, 2099 and Now gauge skins, and the morphs between all four.
+- Preloading and unloading for the new scenes; the one shared canvas handed between the prologue, Act I, Transition A, Act II, Transition B and the room.
+- The full-descent frame trace: M6's budget, failing since 15 Nov 2026, must pass. The art register, the colophon and the licences brought up to date.
+- Then M7, as written below.
 
 ### M7 · QA and launch (2–3 days)
 
@@ -875,12 +1024,12 @@ Cross-browser pass, screen-reader and keyboard pass, final proofreading, then th
 - [ ] A test email to your domain address reaches your inbox.
 - [ ] Web Analytics records a visit.
 - [ ] The preview card looks right in LinkedIn's Post Inspector and in a messaging app.
-- [ ] A test message through the contact portal arrives, and Turnstile blocks a scripted submit.
+- [ ] A test message through the contact window arrives, and Turnstile blocks a scripted submit.
 - [ ] The sitemap is submitted to Google Search Console.
 - [ ] `resume.pdf` downloads with your name in the filename, and the private PDF is nowhere on the site.
 - [ ] The repository is public (if you choose), its README explains how to update content, and the secrets scan is clean.
 - [ ] The link is on LinkedIn, your GitHub profile README, your email signature and the PDF itself.
-- [ ] A launch post is written, with a short screen recording of the full descent from 2099 to 1350.
+- [ ] A launch post is written, with a short screen recording of the full descent from 2999 to 1999.
 
 ## Risks and mitigations
 
@@ -891,33 +1040,41 @@ Cross-browser pass, screen-reader and keyboard pass, final proofreading, then th
 | Scope: the descent never finishes | High | High | Storyboard and prototype gates; one act per milestone; static page live from M2; each transition has a simpler CSS/SVG version to fall back on |
 | Recruiters open the link on a phone and see only the static page | High | High | Make the static page genuinely good, with a short screen recording of the descent embedded; note that the full experience is on desktop |
 | Frame drops on ordinary laptops | High | Medium | Reference-laptop testing every milestone; one WebGL context; unload scenes; prefer transforms and opacity |
-| Content buried in effects; visitors leave before Act II | Medium | High | Rest points where everything is static and readable; skip-to-resume link; projects reachable from the gauge |
+| Projects now sit at the end of the descent, and visitors may leave before them | Medium | High | The time machine reaches 1999 in one hold or with key 4; star and room cards link straight to cartridges; the gauge's 1999 link; rest points where everything is static and readable; skip-to-resume |
 | Scroll-jacking feels sluggish or traps the user | Medium | Medium | Native scroll by default; no forced snapping; scrolling up always works; tested with trackpad, wheel and keyboard |
 | Accessibility gaps in heavy scenes | Medium | Medium | Reduced-motion mode as a full version; real DOM text behind every scene; axe at every rest point |
 | Contact form abuse | Low | High | Turnstile, server-side validation, rate limit, no storage |
 | Asset licensing | Medium | Low | Original art; OFL or Apache fonts; MIT or similar libraries; a licence register |
+| The restructure throws away built work (1888, 1350, three transitions, the 3D flywheel) | Certain | Medium | Reuse what carries over (prologue, scroll engine, gauge, 1999 act, CRT stage, contact Worker, resume); the removed work stays in git at `0081b2d` |
+| The new 3D scenes (star map, globe, sun, the toon room) break a frame budget that already fails | High | High | One shared canvas; points and line shaders rather than heavy meshes; lo-fi fallbacks; M6's trace at every R milestone |
 
 ## Decisions
 
-**All v2 choices are settled (3 Nov 2026); the loading-screen style and the prologue details were settled in the storyboard on 4 Nov 2026.**
+**Version 3's choices were settled on 6 Dec 2026, on top of version 2's (3–4 Nov 2026).**
 
 | Topic | Decision |
 | --- | --- |
 | Display name | **ccy** on the site (full name Chong Chi Yang on `/resume` and the PDF); online handles cccy and Axious |
-| Landing | Time-machine prologue: a light held in cupped palms; hold to skip eras (1.5 s per era), scroll to descend |
-| Loading screen | Constellation shift, always at least 5 s, with a quote for each destination era |
+| Eras and names | 2999 The Stellar Frontier → 2099 The Neon Atlas → Now The Spatial Continuum → 1999 The Silicon Mirage (6 Dec 2026) |
+| Landing | Time-machine prologue as built: a star held in cupped palms; hold to travel (1.5 s per era: 2099, Now, 1999), scroll to descend |
+| Travel | No loading screen: a match cut on the light into the destination's incoming transition, then a self-scroll to its first rest point; quotes: Sagan (2099), Minkowski (Now), Barlow (1999) (6 Dec 2026) |
+| Rendering | Realistic for the futuristic eras; toon-shaded 3D for the room and the city outside it; lo-fi CRT for 1999 (6 Dec 2026) |
+| Skills | Act I's star map: one sector per skill group, one star per tool; landmark stars labelled, with cards; the rest show their names on hover; positions come from the data, so adding a tool adds a star (6 Dec 2026) |
+| Identity and education | Objects in the room (Act III): the campus outside the window for education, a student card for identity, the origin note on the photo of home among a board of photos (6 Dec 2026) |
+| Act II content | What comes next: Full Stack Developer at BizPal by Simplify (Johor, since Sep 2026), a PhD at Monash University Malaysia from early 2028 in deep learning or reservoir computing, focus, research, languages; no "Open to" window (6 Dec 2026) |
+| Location | Home is Johor, where you now work; the room is in Kuala Lumpur, where you studied (6 Dec 2026) |
+| Projects | Every project is a cartridge in Act IV, lab entries included (6 Dec 2026) |
+| Charge colours | Iris → neon magenta → noon amber → phosphor (6 Dec 2026) |
+| Contact | The 1999 mail window at the end of the descent, plus links, through the existing Worker with Turnstile (6 Dec 2026) |
 | Mobile | Static page for v1; the time-machine mobile version stays a later idea |
 | Storyboard tool | Figma |
-| Act III valves | Machine Learning, LLM Inference, Apps and Web, Infrastructure; revisit during development |
-| Act II projects | Research paper, quantization benchmark, Recovery Companion, this site |
 | CLI | Free typing plus suggested-command chips |
-| Contact | Form in the transmutation circle plus links, through a Worker with Turnstile |
 | Smooth scroll | Native scrolling for now |
 | Visual fidelity | Lo-fi first (vector, CSS, 2D canvas); a later art pass replaces existing entities with real textures and 3D renders where possible, keeping the lo-fi art as the fallback (5 Nov 2026) |
-| WebGL | Live three.js for the hi-fi art pass (decided 15 Nov 2026): one shared canvas that the scene on screen claims, loaded only when a 3D scene is one scene away, with the lo-fi art kept as the fallback. Models that cannot be built in code (the hands) come from free-licence sources, credited in the colophon |
+| WebGL | Live three.js for the hi-fi art pass (decided 15 Nov 2026): one shared canvas that the scene on screen claims, loaded only when a 3D scene is one scene away, with the lo-fi art kept as the fallback. Models that cannot be built in code (the arms) come from free-licence sources, credited in the colophon |
 | Collaborators | Not named on the site; project windows link to the existing repository that credits both supervisors |
 
-- [x] **Loading-screen style:** constellation shift (decided 4 Nov 2026 in the storyboard).
+- [ ] **Still open:** the photos for the board (placeholders until they are found during development; a suggested set is in the content inventory); the philosophy text and the origin note (TBD); a read-through of the rewritten About (7 Dec 2026).
 
 ## Parked for later
 
@@ -929,11 +1086,11 @@ Cross-browser pass, screen-reader and keyboard pass, final proofreading, then th
 - Muted by default, with one sound toggle on the dial; the choice is remembered.
 - A track loads only after the visitor turns sound on: a seamless 30–90 s loop of about 1 MB (OGG or MP3).
 - Switching eras crossfades the tracks (a Web Audio gain node per track, about 800 ms).
-- Sources, as discussed earlier: make the 1999 chiptune yourself in BeepBox and the Flow ambient track in LMMS or BandLab; license the Magical and Steampunk tracks (CC0 from OpenGameArt, or CC BY from Incompetech with credit). Every track goes into the licence register.
+- Sources: make the 1999 chiptune yourself in BeepBox; ambient tracks for the star map and the hologram Earth in LMMS or BandLab, or licensed (CC0 from OpenGameArt, or CC BY from Incompetech with credit); a quiet room tone for Now. Every track goes into the licence register.
 
 ### Other extras
 
-- Per-era interface sounds (quill scratch, valve hiss, click, soft chime), under the same rules as music.
+- Per-era interface sounds (a soft star chime, a hologram blip, a desk click, a CRT relay click), under the same rules as music.
 - A real visitor counter and guestbook for 1999, on a Worker with D1 or KV. A guestbook needs moderation.
 - Lab notes: short MDX write-ups of experiments.
 - Bahasa Melayu and Chinese versions.
@@ -946,11 +1103,11 @@ Start this table in M1 and keep it current; the colophon page is generated from 
 
 | Asset | Era | Source | Licence | Credit or notice |
 | --- | --- | --- | --- | --- |
-| Cinzel, EB Garamond, UnifrakturMaguntia | Act IV · 1350 | Google Fonts | SIL OFL 1.1 | Keep the licence file |
-| Playfair Display SC, Old Standard TT | Act III · 1888 | Google Fonts | SIL OFL 1.1 | Keep the licence file |
-| Special Elite | Act III · 1888 | Google Fonts | Apache 2.0 | Keep the licence file |
-| Pixelify Sans, VT323 | Act II · 1999 | Google Fonts | SIL OFL 1.1 | Keep the licence file |
-| Inter, Space Grotesk, JetBrains Mono | Act I · 2099 | Google Fonts | SIL OFL 1.1 | Keep the licence file |
+| Inter, Space Grotesk, JetBrains Mono | Acts I–III (2999, 2099, Now) | Google Fonts | SIL OFL 1.1 | Keep the licence file |
+| Chakra Petch (proposed) | Act II · 2099 | Google Fonts | SIL OFL 1.1 | Keep the licence file |
+| Pixelify Sans, VT323, Noto Sans | Act IV · 1999 | Google Fonts | SIL OFL 1.1 | Keep the licence file |
+| VRoid base model (the arms) | Prologue | OpenGameArt | CC0 1.0 | Credit optional; credited in the colophon |
+| Removed with 1888 and 1350 | — | — | — | Playfair Display SC, Old Standard TT, Special Elite, Cinzel, EB Garamond, UnifrakturMaguntia leave the register when their acts are removed |
 | GSAP and ScrollTrigger | All | npm | GSAP's own standard licence (free, commercial use included) | Re-read the licence when installing |
 | Sprites, icons, ornaments, gears | All | Original | Yours | — |
 
