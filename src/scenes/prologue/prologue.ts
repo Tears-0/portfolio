@@ -71,6 +71,8 @@ export function createPrologue3D(): Prologue3D {
     };
     gsap.ticker.add(frame);
     frame(); // show them at once, without waiting for the next tick
+    // The same stage draws the room later: it gets ready now, while nothing is scrolling.
+    void import('../room/driver').then(({ roomDriver }) => roomDriver.preload());
     const undoResize = held.onResize(() => {
       if (held.holds(slot)) made.layout();
     });

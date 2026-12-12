@@ -38,11 +38,21 @@ const BOOT = [
     decoding="async"
     data-tc-still
   />
-  <div class="tc-screen" data-tc-screen>
+  <div class="tc-screen" data-tc-screen data-rehearse>
     <div class="tc-picture" data-tc-picture>
       <GridHorizon />
-      <pre class="tc-boot" data-tc-boot data-text={BOOT.join('\n')}></pre>
+      <div class="tc-blind" data-tc-blind></div>
+      <div class="tc-boot" data-tc-boot>
+        {BOOT.map((line) => (
+          <p data-tc-row={line.length}>
+            {line}
+            <span class="tc-cover" />
+          </p>
+        ))}
+      </div>
       <div class="tc-scanline" data-tc-scanline></div>
+      <div class="tc-shutter" data-tc-shutter="top"></div>
+      <div class="tc-shutter" data-tc-shutter="bottom"></div>
     </div>
     <div class="tc-line" data-tc-line></div>
     <div class="tc-dot" data-tc-dot></div>

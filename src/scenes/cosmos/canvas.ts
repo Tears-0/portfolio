@@ -1,3 +1,4 @@
+import { hairline } from '../../engine/hairline';
 import { RINGS, OUTER, hash32, unit, winkOut, type Route, type Star } from '../act-2999/starmap';
 import { twinkle } from '../prologue/spark3d';
 import { decodeGeography, type Geography, type Position } from './atlas';
@@ -322,7 +323,7 @@ export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
     const frame = mapFrame(width, height);
     const at = (u: number, v: number) => tiltPoint(u, v, frame, map.tilt, map.pull);
     ctx.globalCompositeOperation = 'lighter';
-    ctx.lineWidth = 1;
+    ctx.lineWidth = hairline(1 / dpr);
 
     // The territory rings, darkening from the rim inward as the contraction goes.
     for (const r of RINGS) {
@@ -414,7 +415,7 @@ export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
       },
       geo,
       seconds,
-      height,
+      { width, height },
     );
   }
 
@@ -427,7 +428,7 @@ export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
     const show = smooth(progress / 0.15) * (1 - smooth((progress - 0.6) / 0.15));
     if (show > 0.002) {
       ctx.globalCompositeOperation = 'lighter';
-      ctx.lineWidth = 1;
+      ctx.lineWidth = hairline(1 / dpr);
       ORBITS.forEach((_, k) => {
         ctx.strokeStyle = `rgba(159,231,245,${((k === EARTH ? 0.42 : 0.24) * show).toFixed(3)})`;
         ctx.beginPath();
@@ -559,7 +560,7 @@ export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
         if (view.dive !== undefined) drawDive(view.dive, view.earth, view.seconds);
         else if (view.sol)
           drawGlare(solSprite(), view.sol.x, view.sol.y, view.sol.size, view.sol.alpha);
-        if (view.globe) hologram.draw(view.globe, geo, view.seconds, height, places);
+        if (view.globe) hologram.draw(view.globe, geo, view.seconds, { width, height }, places);
       }
       if (view.noon) noon.draw(view.noon, width, height, ctx.getTransform());
     },

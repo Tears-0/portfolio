@@ -75,12 +75,15 @@ const quotes = eras.flatMap((era) => (era.quote ? [{ era: era.year, ...era.quote
           </li>
         ))}
       </ul>
+      <p>
+        The fonts' licences and three.js's, in full: <a href="/licences.txt">licences.txt</a>.
+      </p>
     </section>
 
     {quotes.length > 0 && (
       <section aria-labelledby="quotes-title">
         <h2 id="quotes-title">Quotations</h2>
-        <p>The time machine's loading screen quotes, one for each era it travels to:</p>
+        <p>The time machine shows one for each era it travels to:</p>
         <ul class="credits">
           {quotes.map((q) => (
             <li>

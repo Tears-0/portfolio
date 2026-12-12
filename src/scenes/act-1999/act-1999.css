@@ -151,9 +151,22 @@
     background: linear-gradient(to bottom, #263028, #161d18);
     border: 2px solid;
     border-color: #3d4a40 var(--a2-lo) var(--a2-lo) #3d4a40;
-    transition:
-      translate 150ms var(--a2-ease),
-      box-shadow 150ms var(--a2-ease);
+    transition: translate 150ms var(--a2-ease);
+    will-change: translate;
+  }
+
+  /* The glow of the cartridge in use: painted once, and faded in. */
+  .a2-cart::after {
+    position: absolute;
+    inset: -2px;
+    box-shadow:
+      0 0 0 1px var(--a2-amber),
+      0 0 18px rgb(255 176 0 / 30%);
+    opacity: 0;
+    transition: opacity 150ms var(--a2-ease);
+    content: '';
+    pointer-events: none;
+    will-change: opacity;
   }
 
   .a2-cart-label {
@@ -177,17 +190,15 @@
       0.3rem 100% no-repeat;
   }
 
-  .a2-cart:hover,
-  .a2-cart:focus-visible,
-  [data-active='1'] .a2-cart[data-cart='1'],
-  [data-active='2'] .a2-cart[data-cart='2'],
-  [data-active='3'] .a2-cart[data-cart='3'],
-  [data-active='4'] .a2-cart[data-cart='4'],
-  [data-active='5'] .a2-cart[data-cart='5'],
-  [data-active='6'] .a2-cart[data-cart='6'] {
-    box-shadow:
-      0 0 0 1px var(--a2-amber),
-      0 0 18px rgb(255 176 0 / 30%);
+  .a2-cart:hover::after,
+  .a2-cart:focus-visible::after,
+  [data-active='1'] .a2-cart[data-cart='1']::after,
+  [data-active='2'] .a2-cart[data-cart='2']::after,
+  [data-active='3'] .a2-cart[data-cart='3']::after,
+  [data-active='4'] .a2-cart[data-cart='4']::after,
+  [data-active='5'] .a2-cart[data-cart='5']::after,
+  [data-active='6'] .a2-cart[data-cart='6']::after {
+    opacity: 1;
   }
 
   [data-active='1'] .a2-cart[data-cart='1'],
@@ -209,6 +220,10 @@
   }
 
   /* ── Bevelled windows ──────────────────────────────────────────────────── */
+
+  html[data-mode='descent'] :is(.a2-window, .a2-rack) {
+    will-change: transform;
+  }
 
   .a2-window {
     width: min(44rem, 100%);
@@ -828,15 +843,17 @@
     display: block;
     height: 1.3rem;
     padding: 2px;
+    overflow: hidden;
     background: var(--a2-term-bg);
     border: 2px solid;
     border-color: var(--a2-lo) var(--a2-hi) var(--a2-hi) var(--a2-lo);
   }
 
-  /* Twelve blocks, the same as the steps the scroll fills them in (scene.ts). */
+  /* Twelve blocks, sliding in a block at a time as the scroll fills the bar (scene.ts). */
   .a2-load > span {
     display: block;
     height: 100%;
+    will-change: transform;
     background: repeating-linear-gradient(
       90deg,
       var(--a2-phosphor) 0 calc(100% / 12 - 3px),

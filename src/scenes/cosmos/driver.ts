@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
+import { atRest, frames } from '../../engine/rehearse';
 import { chartRoutes, chartStars, type SectorInput, type Tier } from '../act-2999/starmap';
-import { decodeGeography, type Atlas } from './atlas';
+import { decodeGeography, type Atlas, type Geography } from './atlas';
 import { createCosmos, type Chart, type Cosmos, type CosmosView } from './canvas';
 import { stepTurn, type TurnState } from './globe';
 import type { Place, Places } from './hologram';
@@ -39,9 +40,13 @@ let held = 0;
 let releasedAt = Number.NEGATIVE_INFINITY;
 let lastTick = 0;
 let atlasRequested = false;
+let geography: Geography | undefined;
+/** Past this the visitor has reached what is being rehearsed. */
+const REHEARSE_UNTIL = 100;
 /** From this vh on, something opaque covers the canvas (the 3D room): nothing is drawn. */
 let coverFrom = Number.POSITIVE_INFINITY;
-const listeners = new Set<(view: CosmosView, box: StageBox) => void>();
+type FrameListener = (view: CosmosView, box: StageBox, ctx: CanvasRenderingContext2D) => void;
+const listeners = new Set<FrameListener>();
 /** Holding stops the turn over 400 ms; it resumes 1 s after the last hold lets go. */
 const STOP_MS = 400;
 const RESUME_AFTER_MS = 1000;
@@ -105,17 +110,59 @@ function placesFromDom(): Places | undefined {
 }
 
 /** Natural Earth's coast and land, fetched once the page is idle (about 8 KB gzipped). */
-function loadAtlas() {
+async function loadAtlas() {
   if (atlasRequested) return;
   atlasRequested = true;
-  import('../../data/atlas.json')
+  await import('../../data/atlas.json')
     .then((mod) => {
-      cosmos?.setGeography(decodeGeography((mod.default ?? mod) as Atlas));
+      geography = decodeGeography((mod.default ?? mod) as Atlas);
+      cosmos?.setGeography(geography);
       drawnVh = Number.NaN;
     })
     .catch(() => {
       atlasRequested = false; // the graticule alone stands in; try again on the next wake
     });
+}
+
+/**
+ * The moments (vh) whose first frame would otherwise stop, for up to 120 ms, while the browser
+ * builds the shaders for a kind of drawing it has not done yet: the map, the dive, the planet,
+ * the scan, the hologram, the push into it, the white and the noon.
+ */
+const REHEARSED = [20, 110, 165, 205, 225, 236, 244, 252, 330, 396, 412, 426, 434, 446];
+
+/** Draws each of them once, small and all but invisible, while the visitor rests on Act I. */
+async function rehearse() {
+  const corner = document.createElement('div');
+  const size = { width: 320, height: 180 };
+  Object.assign(corner.style, {
+    position: 'fixed',
+    bottom: '0',
+    left: '0',
+    width: `${size.width}px`,
+    height: `${size.height}px`,
+    opacity: '0.01',
+    pointerEvents: 'none',
+  });
+  corner.setAttribute('aria-hidden', 'true');
+  const scratch = document.createElement('canvas');
+  corner.append(scratch);
+  document.body.append(corner);
+  const small = createCosmos(scratch, chartFromDom());
+  const places = placesFromDom();
+  if (places) small.setPlaces(places);
+  if (geography) small.setGeography(geography);
+  const ctx = scratch.getContext('2d')!;
+  for (const at of REHEARSED) {
+    await atRest();
+    if (vh >= REHEARSE_UNTIL) break;
+    const view = cosmosView(at, 0, size, turn);
+    if (!view) continue;
+    small.draw(view);
+    ctx.fillText('0', 4, 12); // as Act II's readout
+    await frames(3);
+  }
+  corner.remove();
 }
 
 function init(): boolean {
@@ -168,7 +215,8 @@ function frame() {
   canvas.hidden = blank;
   if (view) {
     cosmos.draw(view);
-    for (const listen of listeners) listen(view, box);
+    const ctx = canvas.getContext('2d')!;
+    for (const listen of listeners) listen(view, box, ctx);
   }
 }
 
@@ -193,11 +241,12 @@ export const cosmosDriver = {
         cosmos?.warm();
         drawnVh = Number.NaN;
         idle(() => {
-          loadAtlas();
+          const loaded = loadAtlas();
           cosmos?.warmPlanet();
+          void loaded.then(() => idle(() => void rehearse(), 4000));
         }, 4000);
       }, 1500);
-    } else loadAtlas();
+    } else void loadAtlas();
   },
   sleep(owner: string) {
     awake.delete(owner);
@@ -226,8 +275,11 @@ export const cosmosDriver = {
       if (!held) releasedAt = performance.now();
     }
   },
-  /** Called with every frame drawn, so DOM placed on the hologram (Act II's windows) follows it. */
-  onFrame(listen: (view: CosmosView, box: StageBox) => void): () => void {
+  /**
+   * Called with every frame drawn, so DOM placed on the hologram (Act II's windows) follows it.
+   * A listener may draw over the frame with the context it is given, in CSS px.
+   */
+  onFrame(listen: FrameListener): () => void {
     listeners.add(listen);
     return () => listeners.delete(listen);
   },

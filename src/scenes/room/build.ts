@@ -1,10 +1,9 @@
 import type { Stage3D } from '../../engine/stage3d';
 import type * as Kit from '../../engine/three-kit';
-import { glareSprite } from '../cosmos/glare';
+import { glarePixels, linearHex } from '../cosmos/glare';
 import { seeded } from '../cosmos/sky';
 import { sunSize, type Shot } from './camera';
 import {
-  LIGHT,
   PALETTE,
   SCREEN,
   SHADE,
@@ -13,6 +12,7 @@ import {
   SOLIDS,
   SUN,
   facesOf,
+  isLit,
   linear,
   skyAt,
   type Solid,
@@ -31,6 +31,8 @@ export interface Room3D {
   render(shot: Shot, seconds: number, screen: number): void;
   /** The canvas changed size. */
   layout(): void;
+  /** Compiles and uploads everything while the page is idle, before the room first shows. */
+  warm(): Promise<void>;
 }
 
 /** The edge line's width, CSS px. */
@@ -42,15 +44,20 @@ interface Buffers {
   colour: number[];
 }
 
-/** Appends a solid's faces as triangles: face normals for the shading, or corner normals for the edge. */
+/**
+ * Appends a solid's faces as triangles: each in its flat tone, or with its corner normals for the
+ * edge. The sun never moves, so the tones are worked out here once and no light is: a lit shader
+ * takes integrated graphics about 300 ms to prepare, in one stall (R8's trace, 12 Dec 2026).
+ */
 function append(into: Buffers, solid: Solid, edge: boolean) {
-  const colour = linear(solid.colour);
+  const full = linear(solid.colour);
   for (const face of facesOf(solid)) {
+    const colour = isLit(face.normal) ? full : full.map((c) => c * SHADE);
     for (let i = 1; i + 1 < face.points.length; i++) {
       for (const k of [0, i, i + 1]) {
         into.position.push(...face.points[k]!);
-        into.normal.push(...(edge ? face.corners[k]! : face.normal));
-        into.colour.push(...colour);
+        if (edge) into.normal.push(...face.corners[k]!);
+        else into.colour.push(...colour);
       }
     }
   }
@@ -59,61 +66,90 @@ function append(into: Buffers, solid: Solid, edge: boolean) {
 function geometry(kit: typeof Kit, buffers: Buffers): Kit.BufferGeometry {
   const g = new kit.BufferGeometry();
   g.setAttribute('position', new kit.BufferAttribute(new Float32Array(buffers.position), 3));
-  g.setAttribute('normal', new kit.BufferAttribute(new Float32Array(buffers.normal), 3));
-  g.setAttribute('color', new kit.BufferAttribute(new Float32Array(buffers.colour), 3));
+  for (const [name, list] of [
+    ['normal', buffers.normal],
+    ['color', buffers.colour],
+  ] as const)
+    if (list.length) g.setAttribute(name, new kit.BufferAttribute(new Float32Array(list), 3));
   return g;
 }
 
 const empty = (): Buffers => ({ position: [], normal: [], colour: [] });
 
-/** The screensaver: the star map in miniature, turning once a minute. */
+/**
+ * The screensaver: the star map in miniature, its rings turning (the innermost once a minute). The
+ * rings are a still picture and the stars are points that turn as groups: redrawing the picture
+ * and sending it to the graphics card, as this did at first, stalled integrated graphics for 30 ms
+ * five times a second (R8's trace, 12 Dec 2026).
+ */
 function screensaver(kit: typeof Kit) {
+  const [w, h] = [320, 182];
   const canvas = document.createElement('canvas');
-  canvas.width = 320;
-  canvas.height = 182;
-  const ctx = canvas.getContext('2d')!;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  ctx.fillStyle = PALETTE.screen;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(159,231,245,0.22)';
+  ctx.lineWidth = 1;
+  for (let r = 1; r <= 4; r++) {
+    ctx.beginPath();
+    ctx.ellipse(w / 2, h / 2, r * 30, r * 13, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#ffd27a';
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, 3.5, 0, Math.PI * 2);
+  ctx.fill();
   const texture = new kit.CanvasTexture(canvas);
   texture.colorSpace = kit.SRGBColorSpace;
+  const picture = new kit.MeshBasicMaterial({ map: texture, toneMapped: false });
+  const group = new kit.Group();
+  group.add(new kit.Mesh(new kit.PlaneGeometry(SCREEN.width, SCREEN.height), picture));
+
   const random = seeded(2999);
   const stars = Array.from({ length: 46 }, () => ({
     ring: 1 + Math.floor(random() * 4),
     angle: random() * Math.PI * 2,
     size: random() < 0.15 ? 2 : 1,
   }));
-  let drawnAt = -1;
+  const px = SCREEN.width / w;
+  const white = new kit.Color('#cfeefe');
+  const materials = [1, 2].map(
+    (size) =>
+      new kit.PointsMaterial({
+        color: white,
+        size: size * px * 2,
+        transparent: true,
+        toneMapped: false,
+      }),
+  );
+  // Each ring is a circle of stars, turned and then flattened into its ellipse by its parent.
+  const rings = [1, 2, 3, 4].map((ring) => {
+    const flat = new kit.Group();
+    flat.scale.set(ring * 30 * px, ring * 13 * px, 1);
+    flat.position.z = 0.0015; // just off the glass
+    const turning = new kit.Group();
+    materials.forEach((material, i) => {
+      const at = stars
+        .filter((s) => s.ring === ring && s.size === i + 1)
+        .flatMap((s) => [Math.cos(s.angle), -Math.sin(s.angle), 0]);
+      if (!at.length) return;
+      const g = new kit.BufferGeometry();
+      g.setAttribute('position', new kit.BufferAttribute(new Float32Array(at), 3));
+      turning.add(new kit.Points(g, material));
+    });
+    flat.add(turning);
+    group.add(flat);
+    return turning;
+  });
+
   return {
-    texture,
-    draw(seconds: number) {
-      if (seconds - drawnAt < 0.2) return;
-      drawnAt = seconds;
-      const { width: w, height: h } = canvas;
-      ctx.fillStyle = PALETTE.screen;
-      ctx.fillRect(0, 0, w, h);
-      const cx = w / 2;
-      const cy = h / 2;
-      const turn = (seconds / 60) * Math.PI * 2;
-      ctx.strokeStyle = 'rgba(159,231,245,0.22)';
-      ctx.lineWidth = 1;
-      for (let r = 1; r <= 4; r++) {
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, r * 30, r * 13, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.fillStyle = '#ffd27a';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#cfeefe';
-      for (const s of stars) {
-        const a = s.angle + turn / s.ring;
-        ctx.fillRect(
-          cx + Math.cos(a) * s.ring * 30,
-          cy + Math.sin(a) * s.ring * 13,
-          s.size,
-          s.size,
-        );
-      }
-      texture.needsUpdate = true;
+    group,
+    draw(seconds: number, brightness: number) {
+      rings.forEach((ring, i) => (ring.rotation.z = -((seconds / 60) * Math.PI * 2) / (i + 1)));
+      picture.color.setScalar(brightness);
+      for (const material of materials) material.color.copy(white).multiplyScalar(brightness);
     },
   };
 }
@@ -123,21 +159,8 @@ export function createRoom3D(stage: Stage3D): Room3D {
   const scene = new kit.Scene();
   const camera = new kit.PerspectiveCamera(50, 1, 0.03, 9000);
 
-  // Two flat tones: a face is lit when it turns toward the light, and its shadow is the lit tone
-  // times SHADE. With the toon ramp's dark step at 0, ambient light gives the shadow tone and the
-  // sun adds the rest (three.js divides both by pi, so they are scaled up by it).
-  const ramp = new kit.DataTexture(new Uint8Array([0, 255]), 2, 1, kit.RedFormat);
-  ramp.minFilter = kit.NearestFilter;
-  ramp.magFilter = kit.NearestFilter;
-  ramp.generateMipmaps = false;
-  ramp.needsUpdate = true;
-  scene.add(new kit.AmbientLight(0xffffff, SHADE * Math.PI));
-  const sun = new kit.DirectionalLight(0xffffff, (1 - SHADE) * Math.PI);
-  sun.position.set(LIGHT[0], LIGHT[1], LIGHT[2]);
-  scene.add(sun);
-
-  const toon = new kit.MeshToonMaterial({ vertexColors: true, gradientMap: ramp });
-  toon.toneMapped = false;
+  // The two flat tones are in the vertex colours already (append).
+  const toon = new kit.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 
   // The edge: the solids again, from inside, pushed out on screen along their corner normals.
   const resolution = { value: new kit.Vector2(1, 1) };
@@ -154,7 +177,7 @@ export function createRoom3D(stage: Stage3D): Room3D {
       .replace(
         '#include <project_vertex>',
         `#include <project_vertex>
-  vec2 edgeOut = (projectionMatrix * vec4(normalize(normalMatrix * objectNormal), 0.0)).xy;
+  vec2 edgeOut = (projectionMatrix * vec4(normalize(normalMatrix * normal), 0.0)).xy;
   edgeOut = length(edgeOut) > 0.0 ? normalize(edgeOut) : vec2(0.0);
   gl_Position.xy += edgeOut * gl_Position.w * uEdge * 2.0 / uResolution;`,
       );
@@ -206,10 +229,8 @@ export function createRoom3D(stage: Stage3D): Room3D {
 
   // The monitor's screen.
   const saver = screensaver(kit);
-  const screenMaterial = new kit.MeshBasicMaterial({ map: saver.texture, toneMapped: false });
-  const screen = new kit.Mesh(new kit.PlaneGeometry(SCREEN.width, SCREEN.height), screenMaterial);
-  screen.position.set(SCREEN.at[0], SCREEN.at[1], SCREEN.at[2]);
-  scene.add(screen);
+  saver.group.position.set(SCREEN.at[0], SCREEN.at[1], SCREEN.at[2]);
+  scene.add(saver.group);
 
   // Dust drifting in the beam, slowly.
   const random = seeded(500);
@@ -265,8 +286,16 @@ export function createRoom3D(stage: Stage3D): Room3D {
   scene.add(skyMesh);
 
   // The sun: the prologue star's glare, added as light adds, always facing the camera.
-  const glare = new kit.CanvasTexture(glareSprite(256, '#fff2d2', 1.25, 0.13));
+  const glare = new kit.DataTexture(
+    new Uint8Array(glarePixels(256, linearHex('#fff2d2'), 1.25, 0.13)),
+    256,
+    256,
+  );
+  glare.magFilter = kit.LinearFilter;
+  glare.minFilter = kit.LinearMipmapLinearFilter;
+  glare.generateMipmaps = true;
   glare.colorSpace = kit.SRGBColorSpace;
+  glare.needsUpdate = true;
   const sunMesh = new kit.Mesh(
     new kit.PlaneGeometry(1, 1),
     new kit.MeshBasicMaterial({
@@ -286,6 +315,7 @@ export function createRoom3D(stage: Stage3D): Room3D {
 
   const target = new kit.Vector3();
   return {
+    warm: () => stage.warm(scene, camera),
     layout() {
       const { width, height } = stage.size();
       if (!width || !height) return;
@@ -308,8 +338,7 @@ export function createRoom3D(stage: Stage3D): Room3D {
         0.06 * Math.sin((seconds / 13) * Math.PI * 2),
         0,
       );
-      saver.draw(seconds);
-      screenMaterial.color.setScalar(brightness);
+      saver.draw(seconds, brightness);
       stage.render(scene, camera);
     },
   };

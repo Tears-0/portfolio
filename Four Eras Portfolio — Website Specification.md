@@ -368,8 +368,8 @@ If your current resume still carries the final-year-project paragraph drafted in
 3. **Scrub vs trigger.** Transitions and ambient motion are scrubbed (they follow the scroll, both directions). Small flourishes (a cartridge click, a gauge settle) are triggered once per visit when their rest point is reached.
 4. **Rest points.** Each act defines snap-free rest positions; ScrollTrigger labels mark them, and keyboard paging moves between them.
 5. **Smooth scroll.** Native scrolling by default. A smoothing library (such as Lenis) is optional and decided in the prototype; it must never break keyboard scrolling or anchors.
-6. **Loading.** Act I's assets load first. Each later scene preloads when the visitor is one scene away, and unmounts heavy parts (WebGL, particles) once two scenes behind.
-7. **Rendering budget per layer:** DOM and CSS for text and UI; SVG for line art and gauges; the one shared three.js canvas for the prologue, the star map, the hologram Earth, the sun and the toon room; canvas for particles and the 1999 grid.
+6. **Loading.** Act I's assets load first. Each later scene preloads when the visitor is one scene away, and unmounts heavy parts (WebGL, particles) once two scenes behind. One exception since R8: the room's code (about 8 KB; three.js is already there for the prologue) loads and compiles its shaders while the visitor rests on the prologue, because doing it one scene ahead stopped the scroll for up to half a second.
+7. **Rendering budget per layer:** DOM and CSS for text and UI; SVG for line art; the one shared three.js canvas for the prologue and the toon room; one 2D canvas for the star map, the hologram Earth and the sun; canvas for particles and the 1999 grid. Things are painted once and then only moved or faded; what must change every frame goes into a canvas that is redrawn anyway.
 8. **Reduced motion.** `prefers-reduced-motion` swaps the master timeline for a simple version: acts stacked vertically, transitions replaced by 300 ms crossfades, no scrubbing.
 
 ```ts
@@ -393,10 +393,10 @@ Fixed to the right edge in every era; it shows progress through time, lets visit
 | --- | --- | --- | --- |
 | 2999 | A star-chart hairline with fine ticks and a year readout (2999.00) | A small star sliding down the hairline | The ticks go out from the bottom up, like the systems in Transition A |
 | 2099 | A segmented neon bar with a glitching readout | Magenta segments filling downward | The segments white out with the rest of the screen in Transition B |
-| Now | A plain modern hairline; the readout shows today's date | A dot sliding down | The line bulges with the CRT and becomes the pixel scrollbar in Transition C |
+| Now | A plain modern hairline on a white card; the readout shows today's date | A dot sliding down | The line bulges with the CRT and becomes the pixel scrollbar in Transition C |
 | 1999 | A chunky pixel scrollbar with arrow buttons (as built) | A bevelled thumb; the year counts down in a bitmap font | — (the end) |
 
-It is a single component with four skins; its morph is part of each transition's timeline. It is a real `<nav>` with four labelled links plus the resume link, keyboard-operable, with visible focus in every skin.
+It is a single component with four skins; its morph is part of each transition's timeline. It is a real `<nav>` with four labelled links plus the resume link, keyboard-operable, with visible focus in every skin. Built in R8.
 
 ### Data and parity
 
@@ -776,7 +776,7 @@ const projects = defineCollection({
 | Act I visible (Largest Contentful Paint) | ≤ 2.0 s on a typical connection | Lighthouse CI |
 | Cumulative Layout Shift | ≤ 0.05 | Lighthouse CI |
 | Initial download before Act I is interactive | ≤ 400 KB compressed (HTML, CSS, fonts, GSAP, engine) | Size check in CI |
-| Each later scene (code and assets) | ≤ 600 KB compressed, preloaded one scene ahead | Size check |
+| Each later scene (code and assets) | ≤ 600 KB compressed, preloaded one scene ahead (the room earlier: rule 6) | Size check |
 | WebGL | One shared context; nothing running for scenes two or more away; pauses when the tab is hidden | Code review, trace |
 | Static mobile page | ≤ 150 KB, Lighthouse mobile ≥ 95 | Lighthouse CI |
 
@@ -883,7 +883,7 @@ M3–M5 were built for version 2 (1999, 1888, 1350). The restructure keeps M3's 
 | Cartridge rack | Act IV (IV-1, IV-2) | CSS blocks with an amber label | 3D-rendered cartridges with plastic texture, printed labels and an insert animation into the deck |
 | Bevelled windows | Act IV (IV-2 to IV-7) | CSS bevels, a checkerboard dither border | Pixel-accurate 1999 window chrome as bitmaps, with true dithering |
 | Console glow and flicker | Act IV (IV-4, IV-5) | CSS text-shadow and an overlay | Phosphor persistence and bloom on the terminal text |
-| Timeline gauge skins | Everywhere (right edge) | v2's hairline and the 1999 pixel scrollbar built; the 2999, 2099 and Now skins not yet | Rendered skins for each era with true morphs between them |
+| Timeline gauge skins | Everywhere (right edge) | **Built 12 Dec 2026 (R8) in DOM and CSS**: the star chart's hairline, ticks and star; the segmented neon bar with its glitching readout; the plain hairline and dot on a white card, with today's date; the pixel scrollbar. Each morphs into the next inside its transition, both ways | Rendered skins for each era with true morphs between them |
 
 Removed with the restructure (27 Nov 2026), and so dropped from this register: the constellation loading screen; v2's Act I glass entities (ambient light, glass cards, HUD ring, decay artefacts); the glass shatter and the phosphor dots; the pipes, steam, gears and flywheel (the flywheel and pinion were done in live three.js on 15 Nov 2026), engine wall, valve wheels, dial gauges, steam tooltip, architecture plate (its content moves to Act IV's architecture tab), rust, steam vents, relief valve and throttle lever; the rust-to-gold dissolve and the gears-to-astrolabe morph; the 1350 night sky, parchment, transmutation circle, embers and wax seal.
 
@@ -895,7 +895,8 @@ The timeline gauge's four skins and its morphs, preloading and unloading, a full
   - **Measured 12 Nov 2026 (first run):** 1,008 frames, worst 173.5 ms (power loss), p95 53.4 ms, 49 fps, 100 frames over 33 ms. Cause found: paint, not script. Fixed that day: the 1999 grid moved from a 7,200 px CSS 3D plane to a canvas, the CRT shadows and steam layers shrunk, canvas sizes cut.
   - **Measured 15 Nov 2026 (after those fixes):** 710 frames, worst 106.6 ms (shatter), p95 40.0 ms, 54 fps, 54 frames over 33 ms. By scene (frames · p95 · worst · over): power loss 39 · 80.0 · 80.0 · 16; Act II 111 · 40.0 · 66.8 · 13; Act IV 216 · 26.7 · 53.4 · 8; shatter 30 · 66.7 · 106.6 · 7; Act I 134 · 26.7 · 66.7 · 4; rust to gold 65 · 26.8 · 66.8 · 3; Act III 115 · 26.7 · 53.4 · 3. Better, but still failing: the 1999 scenes (shatter, Act II, power loss) remain the worst.
   - **Deferred (15 Nov 2026):** further optimisation waits; the hi-fi art pass starts first. The budget still applies to everything the art pass adds, so this check must pass before launch.
-- [x] Every third-party asset is credited with its licence: `/colophon`, generated from `src/content/colophon.yaml`, with font names, licences and copyright lines read from the installed packages; a test fails if a font is installed but not credited.
+  - **Measured 12 Dec 2026 (R8, `npm run trace`):** 1080p at 60 Hz, 45 s down and 45 s up, headless Chromium on the development machine. On its integrated Intel graphics: 5,407 frames, 59 fps, p95 16.8 ms, worst 149.9 ms, **40 frames over 33 ms** (71 before R8; repeat runs gave 36 and 43); an empty page on the same chip gave 8. On its RTX 5070 Ti: 60 fps, worst 33.4 ms, 4 frames over, each a single missed refresh. **Not passed:** the reference laptop has not been measured, and the integrated chip still fails.
+- [x] Every third-party asset is credited with its licence: `/colophon`, generated from `src/content/colophon.yaml`, with font names, licences and copyright lines read from the installed packages; a test fails if a font is installed but not credited. Since R8 the full licence texts of the fonts and three.js are served at `/licences.txt`, read from the installed packages, because the build strips the notices from the scripts.
 - Loading follows rule 6 of the scroll engine: a scene goes live (its fonts load) one scene ahead and dormant (not rendered, canvases released) two or more scenes away.
 
 ### R · Restructure (version 3, decided 27 Nov 2026, settled 6–7 Dec 2026)
@@ -1040,6 +1041,20 @@ The plan:
 - Gate: as R4, plus a test message through the Worker in development.
 
 #### R8 · Gauge skins, continuity and performance (4–6 days)
+
+Built on 12 Dec 2026 on `phase/R8`. The frame budget is the one item not met. What was built, and where it differs from the plan below:
+
+- **The gauge has its four skins and three morphs**, following the table in the scroll engine section. The ticks go out from the bottom up over 150–180 vh; the segments come in over 240–250 as the HUD arrives, and white out over 404–428 with the screen; the white card and hairline come in with the daylight over 424–442; from 682 the card fades as the monitor goes dark, the line bulges and, at 698–706, becomes the pixel scrollbar. Type, colours and the focus ring change at 245, 430 and 687 vh. The Now skin gained a white card, because its labels could not be read over the room. The readout's digits sit on reels that slide, so counting down paints nothing new.
+- **Continuity:** one WebGL canvas is handed from the prologue to the room and back; the star map, the Earth and the sun share the 2D canvas. The room's code and shaders are prepared while the visitor rests on the prologue (see rule 6). The later scenes' slow first paints are rehearsed there too, all but invisibly and only while nobody is scrolling.
+- **What made frames slow**, all found with `npm run trace` (new): shaders compiled at first use (30–450 ms each, now rehearsed); polygon `clip-path` edges and clip wipes (now masks, shutters and scaling); text, lines and glows repainted every frame (now drawn in the canvases, or painted once and moved). Painted tiles in one descent fell from 6,677 to 435.
+- **What is left:** on the integrated Intel chip about 40 of 5,400 frames still pass 33 ms, nearly all 33–83 ms, with one of 100–350 ms in most runs, usually near 11 vh, where the prologue's 3D stops and starts. No script runs in them: the graphics driver is waiting, mostly where something new comes on screen, and Act IV, with its windows, has the most. From a cold start it is 46 frames, and with the processor at half speed 54. The fast card has 4. The numbers are under M6.
+- **Act IV's windows** open and close by unfolding in four steps instead of a wipe, and the mail form's bot check loads when a field is first focused, not when the form comes into view: its frame stalled the end of the descent, and visitors who only pass by are no longer checked at all.
+- **Fixed on the way:** the 1999 data packets left their highways near the bottom edge; two missing spaces in the star map's and the atlas's captions.
+- **The register, the colophon and the licences** are up to date; `/licences.txt` is new.
+- **Size:** 277 KB compressed by the load event (budget 400 KB), then 282 KB while the prologue is on screen, most of it three.js (149 KB) and the arms (102 KB).
+- **Checked:** every skin and morph, the focus ring in each skin, the stacked page at phone width and with reduced motion, and the bot check loading on focus. **Not verified yet:** the reference laptop, and the pause in a hidden tab, which rests on the browser's own rule that hidden pages get no animation frames.
+
+The plan:
 
 - The 2999, 2099 and Now gauge skins, and the morphs between all four.
 - Preloading and unloading for the new scenes; the one shared canvas handed between the prologue, Act I, Transition A, Act II, Transition B and the room.

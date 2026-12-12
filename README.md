@@ -5,10 +5,11 @@ ccy's portfolio: one long desktop scroll that descends from 2999 through 2099 an
 [the spec](Four%20Eras%20Portfolio%20—%20Website%20Specification.md); the motion is drawn in the
 [storyboard](https://www.figma.com/design/xIS9BkotXQYD09nHclLayh).
 
-**Status: the restructured descent is being built (R7 of R8).** Every act and transition is in
-place; the prologue, the star map, the hologram Earth and the room are live 3D (three.js), with
-lo-fi art as the fallback wherever 3D cannot run. Still open: the gauge's skins and the frame
-budget (R8), hi-fi Blender models after that, and deploying (parked until the art is done).
+**Status: the restructured descent is being built (R8 of R8).** Every act, transition and
+gauge skin is in place. The prologue and the room are live 3D (three.js) and the star map and the
+hologram Earth are drawn on a canvas, with still art as the fallback. Still open: the frame
+budget on integrated graphics (see the spec, R8), hi-fi Blender models, then M7's checks and
+deploying (parked until the art is done).
 
 ## Pages
 
@@ -21,6 +22,7 @@ budget (R8), hi-fi Blender models after that, and deploying (parked until the ar
 | `/Chong-Chi-Yang-Resume.pdf` | Printed from `/resume` by `npm run pdf`                                        |
 | `/resume.json`               | The same resume in the [JSON Resume](https://jsonresume.org/schema) schema     |
 | `/colophon`                  | How it was built, and every asset with its licence                             |
+| `/licences.txt`              | The fonts' and three.js's licences in full, read from the installed packages   |
 | `/404`                       | "Lost in time"                                                                 |
 
 ## Run it
@@ -42,22 +44,35 @@ covers the private resume with your phone number (`npm run pdf:private`).
 
 ## Trying the descent
 
-| Control                 | What it does                                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| Scroll                  | Scrubs the descent, both ways                                                                        |
-| Page Down / Space       | Next rest point (Shift+Space or Page Up: previous)                                                   |
-| Home / End              | The prologue / the mail window                                                                       |
-| Hold the light          | Time machine: each 1.5 s goes one era back, through the 5 s loading screen; release sooner to cancel |
-| 2–4 (in the prologue)   | Jump straight to 2099, Now or 1999; Esc cancels                                                      |
-| Gauge links, `#works` … | Deep links: `#stars`, `#earth`, `#room`, `#works`, `#contact`, and a 1999 window: `#project-<slug>`  |
-| The 1999 console        | Type or press a chip (`help` lists commands); ↑/↓ history, Esc leaves it, Page Up/Down still page    |
-| A window's ✕ or Skip    | On to the next rest point                                                                            |
-| INFO / ARCH             | A 1999 window's tabs, where its project has an architecture; ←/→ switch them                         |
-| `?at=100`               | Open the descent at any map vh, for reviewing a moment                                               |
-| <code>`</code>          | Show or hide the scroll markers (remembered)                                                         |
-| P (markers showing)     | Record frame times: press, scroll the descent, press again for the worst frame and any over 33 ms    |
-| ▲ ▼ (1999 gauge)        | The pixel scrollbar's arrows step to the previous or next rest point                                 |
-| `?mode=stacked`         | Force the stacked version (what reduced motion and phones get)                                       |
+| Control                 | What it does                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| Scroll                  | Scrubs the descent, both ways                                                                       |
+| Page Down / Space       | Next rest point (Shift+Space or Page Up: previous)                                                  |
+| Home / End              | The prologue / the mail window                                                                      |
+| Hold the light          | Time machine: each 1.5 s goes one era back; release sooner to cancel                                |
+| 2–4 (in the prologue)   | Jump straight to 2099, Now or 1999; Esc cancels                                                     |
+| Gauge links, `#works` … | Deep links: `#stars`, `#earth`, `#room`, `#works`, `#contact`, and a 1999 window: `#project-<slug>` |
+| The 1999 console        | Type or press a chip (`help` lists commands); ↑/↓ history, Esc leaves it, Page Up/Down still page   |
+| A window's ✕ or Skip    | On to the next rest point                                                                           |
+| INFO / ARCH             | A 1999 window's tabs, where its project has an architecture; ←/→ switch them                        |
+| `?at=100`               | Open the descent at any map vh, for reviewing a moment                                              |
+| <code>`</code>          | Show or hide the scroll markers (remembered)                                                        |
+| P (markers showing)     | Record frame times: press, scroll the descent, press again for the worst frame and any over 33 ms   |
+| ▲ ▼ (1999 gauge)        | The pixel scrollbar's arrows step to the previous or next rest point                                |
+| `?mode=stacked`         | Force the stacked version (what reduced motion and phones get)                                      |
+
+## Measuring frames
+
+```bash
+npm run build
+npm run trace
+```
+
+`npm run trace` scrolls the built descent down and back up in a headless browser on the
+integrated graphics card, and lists every frame over 33 ms by scene. `-- --gpu=high` uses the fast
+card, `-- --cpu=2` halves the processor, `-- --control` measures an empty page, and
+`-- --shots=<folder> --at=245,430` saves pictures instead. The other options are at the top of
+`scripts/trace-descent.ts`. It stands in for the reference laptop; it does not replace it.
 
 ## Where things live
 
@@ -84,13 +99,14 @@ covers the private resume with your phone number (`npm run pdf:private`).
   slot while it is on screen; three.js loads only when a 3D scene is one scene away.
 - `src/assets/models/`: 3D models from outside (the prologue's arms, cut from VRoid's CC0 base
   figure by `scripts/extract-arms.ts`). Every outside asset also gets a line in `colophon.yaml`,
-  and, where its licence asks for one, its licence notice in `public/licences/`.
+  and, for a package whose licence must travel with it, a `notice` there (see `/licences.txt`).
 - `src/content/colophon.yaml`: the colophon's text and the asset and licence register. Add a
   line here for every new font, library, sound or image; a test fails if a font is missing.
 - `src/data/benchmark.csv`: the quantization results (one row per format, each with its source).
   The 1999 window's chart, the case study and the console's `stats quantization` read it; until
   it has rows they say the results are pending.
-- `scripts/`: printing the resume PDF and checking it.
+- `scripts/`: printing the resume PDF and checking it, building the coastline data, and the frame
+  trace below.
 
 ## Updating content
 

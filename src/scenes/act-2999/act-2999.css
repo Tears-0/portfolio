@@ -309,6 +309,9 @@
     translate: -50% -50%;
     transform: perspective(calc(var(--map-r, 360) * 3px)) rotateX(var(--tilt, 0rad))
       scale(var(--pull, 1));
+
+    /* Painted once and moved as a picture: without this every label repaints on every frame. */
+    will-change: transform, opacity;
   }
 
   .i-chart.is-charted .i-chart-svg {

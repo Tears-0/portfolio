@@ -245,20 +245,16 @@
     outline-offset: 3px;
   }
 
-  /* The cut-corner frame: a cyan edge, and the panel 1px inside it. */
+  /* The cut-corner frame: a cyan edge, and the panel 1px inside it. The corners are cut by
+     gradients across the box (--cut: how far a corner's cut is from it, along the diagonal): a
+     polygon clip-path stalled one paint in five on integrated graphics. */
   .ii-window::before,
   .ii-window::after {
+    --cut: calc(var(--ii-cut) * 0.7071);
+
     position: absolute;
     inset: 0;
     content: '';
-    clip-path: polygon(
-      var(--ii-cut) 0,
-      100% 0,
-      100% calc(100% - var(--ii-cut)),
-      calc(100% - var(--ii-cut)) 100%,
-      0 100%,
-      0 var(--ii-cut)
-    );
   }
 
   .ii-window::before {
@@ -268,18 +264,21 @@
       rgb(61 242 255 / 45%) 60%,
       var(--ii-magenta)
     );
+    mask-image: linear-gradient(
+      135deg,
+      transparent calc(var(--cut) - 0.4px),
+      #000 calc(var(--cut) + 0.4px) calc(100% - var(--cut) - 0.4px),
+      transparent calc(100% - var(--cut) + 0.4px)
+    );
   }
 
   .ii-window::after {
     inset: 1px;
-    background: var(--ii-panel);
-    clip-path: polygon(
-      calc(var(--ii-cut) - 0.6px) 0,
-      100% 0,
-      100% calc(100% - var(--ii-cut) + 0.6px),
-      calc(100% - var(--ii-cut) + 0.6px) 100%,
-      0 100%,
-      0 calc(var(--ii-cut) - 0.6px)
+    background: linear-gradient(
+      135deg,
+      transparent calc(var(--cut) - 0.8px),
+      var(--ii-panel) var(--cut) calc(100% - var(--cut)),
+      transparent calc(100% - var(--cut) + 0.8px)
     );
   }
 
@@ -296,14 +295,17 @@
     gap: 1rem;
     margin: 0;
     padding: 0.3rem 0.75rem 0.3rem calc(var(--ii-cut) + 0.4rem);
-    background: var(--ii-magenta);
+    background: linear-gradient(
+      135deg,
+      transparent calc(var(--ii-cut) * 0.7071 - 0.4px),
+      var(--ii-magenta) calc(var(--ii-cut) * 0.7071 + 0.4px)
+    );
     color: var(--ii-bg);
     font-family: var(--ii-hud);
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    clip-path: polygon(var(--ii-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--ii-cut));
   }
 
   .ii-code {
@@ -356,10 +358,6 @@
     gap: 0.3rem;
   }
 
-  .ii-leaders {
-    display: none;
-  }
-
   .ii-path {
     margin: 0;
     color: var(--ii-muted);
@@ -386,23 +384,6 @@
   html[data-mode='descent'] [data-scene='act-2099'] [data-beat='windows'] {
     display: block;
     padding: 0;
-  }
-
-  html[data-mode='descent'] .ii-leaders {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .ii-leaders polyline {
-    fill: none;
-    stroke: var(--ii-cyan);
-    stroke-width: 1;
-    stroke-opacity: 0.8;
   }
 
   html[data-mode='descent'] .ii-windows {
@@ -510,6 +491,7 @@
     transform: translate(var(--x, -100px), var(--y, -100px)) translate(-50%, -125%);
     transition: opacity 300ms ease;
     pointer-events: none;
+    will-change: transform;
   }
 
   html[data-mode='descent'] .ii-path.is-shown {
