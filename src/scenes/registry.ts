@@ -37,6 +37,11 @@ export interface SceneDef {
    * the noon sun, the CRT's power-on dot). The time machine's travel cuts in here.
    */
   light?: number;
+  /**
+   * The scene's last frame is the next scene's first: its layer stays opaque while the next
+   * fades in over it, instead of the two crossfading through black.
+   */
+  seamless?: boolean;
   beats: readonly Beat[];
   load: () => Promise<{ default: SceneModule }>;
 }
@@ -201,6 +206,7 @@ export const SCENES: readonly SceneDef[] = [
     from: 650,
     to: 750,
     light: 700,
+    seamless: true,
     load: () => import('./t-boot/scene'),
     beats: [
       { id: 'monitor', frames: 'C-1', label: 'Into the monitor', from: 650, to: 690 },

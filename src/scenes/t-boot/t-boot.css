@@ -1,0 +1,130 @@
+/* Transition C · Boot. Until 686 vh the layer is see-through over the 3D room's push into the
+   monitor; then the CRT: a black screen whose surround (rounded corners, vignette, scanlines)
+   settles from a bulge, a power-on dot, a line, the picture, the boot text, one green scanline
+   and the grid horizon. The surround is Act IV's own (.a2-crt), so 750 vh cannot be seen. */
+@layer reset, tokens, base, layout, components, prototype, scenes;
+
+@layer scenes {
+  [data-scene='boot'] :is(.gb-tag, .gb-progress, .gb-decor) {
+    display: none;
+  }
+
+  html.has-room[data-mode='descent'] [data-scene='boot'] {
+    background: transparent;
+  }
+
+  .tc-still,
+  .tc-screen {
+    display: none;
+  }
+
+  /* Where 3D cannot run: the still room, pushed toward its monitor (scene.ts sets the origin). */
+  html[data-mode='descent'] .tc-still {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: var(--ox, 50%) var(--oy, 50%);
+  }
+
+  html.has-room[data-mode='descent'] .tc-still {
+    display: none;
+  }
+
+  html[data-mode='descent'] .tc-screen {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    background: #000;
+    opacity: 0;
+  }
+
+  .tc-picture {
+    position: absolute;
+    inset: 0;
+    background: #05080a;
+    clip-path: inset(50% 0 50% 0);
+  }
+
+  .tc-picture .grid-horizon {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .tc-boot {
+    position: absolute;
+    top: 14vh;
+    left: 50%;
+    width: min(44rem, 80vw);
+    margin: 0;
+    color: #39ff7a;
+    font-family: 'VT323', ui-monospace, monospace;
+    font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+    line-height: 1.35;
+    white-space: pre-wrap;
+    text-shadow: 0 0 0.5rem rgb(57 255 122 / 45%);
+    translate: -50% 0;
+  }
+
+  .tc-scanline {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 18vh;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(57 255 122 / 10%) 60%,
+      rgb(200 255 217 / 38%) 96%,
+      transparent
+    );
+    visibility: hidden;
+  }
+
+  /* The power-on: a dot, then a bright line across the screen. */
+  .tc-line {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 3px;
+    margin-top: -1.5px;
+    background: #eafff0;
+    box-shadow:
+      0 0 18px 6px rgb(200 255 217 / 70%),
+      0 0 60px 20px rgb(57 255 122 / 35%);
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  .tc-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 1rem 0.3rem rgb(200 255 217 / 85%),
+      0 0 3rem 1rem rgb(57 255 122 / 40%);
+    opacity: 0;
+    translate: -50% -50%;
+  }
+
+  /* The CRT, as Act IV draws it: it arrives bulging (scaled up, corners off screen) and settles. */
+  .tc-crt {
+    position: absolute;
+    inset: 1.2vmin;
+    border-radius: 3vmin / 4.5vmin;
+    background:
+      radial-gradient(120% 95% at 50% 50%, transparent 62%, rgb(0 0 0 / 55%) 100%),
+      repeating-linear-gradient(to bottom, rgb(0 0 0 / 22%) 0 1px, transparent 1px 3px);
+
+    /* Just enough black to cover the margin and the rounded corners; a larger spread makes
+       a layer far bigger than the screen. */
+    box-shadow: 0 0 0 8vmin #000;
+    opacity: 0;
+  }
+}

@@ -39,7 +39,9 @@ export const cameraDistance = (height: number, fov: number): number =>
 /** 3D runs only in the descent, with motion allowed. (WebGL itself is tested on first use.) */
 export const wants3D = (): boolean =>
   document.documentElement.dataset.mode === 'descent' &&
-  !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+  // The dev server's ?no3d plays the descent's lo-fi path (no WebGL), for checking it.
+  !(import.meta.env.DEV && new URLSearchParams(location.search).has('no3d'));
 
 let pending: Promise<Stage3D | null> | undefined;
 

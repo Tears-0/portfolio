@@ -53,7 +53,9 @@ export function createMaster(track: HTMLElement, stage: HTMLElement): Master {
       { autoAlpha: 1, duration: first ? 0.01 : LAYER_FADE },
       0,
     );
-    if (!last) slot.to(layer, { autoAlpha: 0, duration: LAYER_FADE }, length - LAYER_FADE);
+    // A seamless scene holds until the next layer (drawn above it) has faded in, then hides.
+    if (!last && scene.seamless) slot.set(layer, { autoAlpha: 0 }, length + LAYER_FADE);
+    else if (!last) slot.to(layer, { autoAlpha: 0, duration: LAYER_FADE }, length - LAYER_FADE);
     master.add(slot, scene.from);
     slots.set(scene.id, { slot, ctx: { layer, scene } });
   });

@@ -6,6 +6,15 @@ ccy:
   greeting: I build systems at the edge of thought. Welcome to the quiet future.
   headline: Computer Science (Honours) graduate, Monash University Malaysia · Full Stack Developer at BizPal by Simplify · deep learning research
   pitch: I build ML systems that hold up under scrutiny, from small-sample biology to running LLMs on consumer GPUs.
+  # The notebook in the room (Act III). Drafted 7 Dec 2026 (spec, About); awaiting your read-through.
+  about: >-
+    I'm ccy, a Computer Science (Honours) graduate of Monash University Malaysia and now a Full
+    Stack Developer at BizPal by Simplify, working across AWS, React and PostgreSQL. In machine
+    learning I like the part after the demo works: checking that results survive proper
+    validation, and making models cheap enough to run. My final-year project fused protein
+    language model embeddings with mass-spectrometry data and taught me more about honest
+    evaluation than any lecture. On my own RTX 5070 Ti, I benchmark what quantization costs. From
+    2028, I plan to start a PhD in deep learning or reservoir computing.
   location: Johor, Malaysia (UTC+8)
   place: { region: Johor, countryCode: MY } # for resume.json and search engines
   home: Johor
