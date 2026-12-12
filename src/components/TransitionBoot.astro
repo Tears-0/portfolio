@@ -1,36 +1,51 @@
 ---
-// Transition C · Boot (Now → 1999): into the PC's monitor, which becomes a CRT and powers
-// on from a dot, then boots to the grid. Grey box (R3) until R6.
-// Decorative only: hidden from assistive technology, and stacked mode leaves transitions out.
-// Its light (the dot) is where the time machine's travel cuts in.
-import '../scenes/greybox.css';
+// Transition C · Boot (Now → 1999): the camera pushes over the desk into the monitor (the 3D
+// room, scenes/room), then its glass bulges into a CRT; the picture powers on from a dot (where
+// the time machine's travel cuts in, 700 vh), then a line, then opens; a boot screen types with
+// the scroll; the green scanline rolls once and the grid horizon draws in, exactly as Act IV
+// begins. Decorative only: hidden from assistive technology, and stacked mode leaves
+// transitions out. Where 3D cannot run, the still drawing of the room zooms to the monitor.
+import '../scenes/t-boot/t-boot.css';
 import type { SceneDef } from '../scenes/registry';
-import Beat from './Beat.astro';
+import { STILL } from '../scenes/room/still';
+import GridHorizon from './GridHorizon.astro';
 import SceneLayer from './SceneLayer.astro';
 
 interface Props {
   scene: SceneDef;
 }
 const { scene } = Astro.props;
+
+// The boot screen: plain machine talk, no operating system's name.
+const BOOT = [
+  'CYBERGRID BIOS v1.999',
+  'CPU 233 MHz ............ OK',
+  'MEMORY 65536K .......... OK',
+  'CARTRIDGE BAY .......... 6 FOUND',
+  'MOUNT /works ........... OK',
+  'JACKING IN',
+];
 ---
 
 <SceneLayer scene={scene}>
-  <Beat scene="boot" beat="monitor">
-    <div class="gb-decor">
-      <p class="gb-decor-label">Into the monitor</p>
+  <img
+    class="tc-still"
+    src="/art/room.svg"
+    alt=""
+    width={STILL.width}
+    height={STILL.height}
+    loading="lazy"
+    decoding="async"
+    data-tc-still
+  />
+  <div class="tc-screen" data-tc-screen>
+    <div class="tc-picture" data-tc-picture>
+      <GridHorizon />
+      <pre class="tc-boot" data-tc-boot data-text={BOOT.join('\n')}></pre>
+      <div class="tc-scanline" data-tc-scanline></div>
     </div>
-  </Beat>
-
-  <Beat scene="boot" beat="power-on">
-    <div class="gbx-light"></div>
-    <div class="gb-decor">
-      <p class="gb-decor-label">The screen becomes a CRT and powers on from a dot</p>
-    </div>
-  </Beat>
-
-  <Beat scene="boot" beat="boot">
-    <div class="gb-decor">
-      <p class="gb-decor-label">Boot to the grid</p>
-    </div>
-  </Beat>
+    <div class="tc-line" data-tc-line></div>
+    <div class="tc-dot" data-tc-dot></div>
+    <div class="tc-crt" data-tc-crt></div>
+  </div>
 </SceneLayer>

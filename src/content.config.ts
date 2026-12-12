@@ -44,6 +44,8 @@ const profile = defineCollection({
     greeting: maxWords(14),
     headline: z.string(),
     pitch: z.string(),
+    /** The About (at most 100 words): the notebook on the desk in the room (Act III). */
+    about: maxWords(100).optional(),
     location: z.string(),
     place: z.object({ region: z.string(), countryCode: z.string().length(2) }),
     /** Where you are from, and where you studied: the student card in the room (Act III). */

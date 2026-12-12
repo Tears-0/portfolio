@@ -39,6 +39,8 @@ let held = 0;
 let releasedAt = Number.NEGATIVE_INFINITY;
 let lastTick = 0;
 let atlasRequested = false;
+/** From this vh on, something opaque covers the canvas (the 3D room): nothing is drawn. */
+let coverFrom = Number.POSITIVE_INFINITY;
 const listeners = new Set<(view: CosmosView, box: StageBox) => void>();
 /** Holding stops the turn over 400 ms; it resumes 1 s after the last hold lets go. */
 const STOP_MS = 400;
@@ -158,7 +160,7 @@ function frame() {
   if (vh === drawnVh && (blank || still || now - drawnAt < IDLE_FRAME)) return;
   // Sol must start where the held star is: follow the light while the prologue still shows.
   if (vh < 16 && vh !== drawnVh) measure();
-  const view = cosmosView(vh, now / 1000, box, turn);
+  const view = vh >= coverFrom ? null : cosmosView(vh, now / 1000, box, turn);
   drawnVh = vh;
   drawnAt = now;
   blank = view === null;
@@ -202,6 +204,11 @@ export const cosmosDriver = {
     if (awake.size) return;
     gsap.ticker.remove(frame);
     if (canvas) canvas.hidden = true;
+    drawnVh = Number.NaN;
+  },
+  /** From `from` vh on the 3D room covers the canvas, so it stops drawing (null: it does not). */
+  cover(from: number | null) {
+    coverFrom = from ?? Number.POSITIVE_INFINITY;
     drawnVh = Number.NaN;
   },
   /** False where 2D canvas cannot run: the SVG map and CSS light show instead. */

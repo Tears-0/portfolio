@@ -202,6 +202,30 @@ describe('the built site', () => {
     expect(read('colophon.html')).toMatch(/Chakra Petch/);
   });
 
+  it('puts Act III’s objects on the room, each ring opening its own card, with a still room', () => {
+    const html = read('descent.html');
+    expect(html).toContain('data-room-slot');
+    expect(html).toContain('src="/art/room.svg"');
+    const objects = [
+      ...html.matchAll(
+        /data-object="([a-z0-9-]+)" data-anchor="(-?[\d.]+) (-?[\d.]+) (-?[\d.]+)"/g,
+      ),
+    ];
+    const ids = objects.map((m) => m[1]);
+    expect(ids).toEqual(expect.arrayContaining(['campus', 'resume', 'card', 'phone', 'pc']));
+    for (const id of ids) {
+      expect(html).toContain(`aria-controls="room-${id}"`);
+      expect(html).toContain(`id="room-${id}"`);
+    }
+    // Photos show only once they have an image and a story; none do yet.
+    expect(ids.some((id) => id!.startsWith('photo-'))).toBe(false);
+    // The contact card keeps the email obfuscated, like every other page.
+    expect(html).not.toMatch(/[\w.+-]+@cccy\.im/);
+    const svg = read('art/room.svg');
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg.length).toBeLessThan(120_000);
+  });
+
   it('puts every project in a cartridge and ends the descent on the mail window', () => {
     const html = read('descent.html');
     const count = readdirSync('src/content/projects').filter((f) => f.endsWith('.md')).length;

@@ -1,12 +1,23 @@
 ---
-// Act III · Now · The Spatial Continuum. One person, one room, one PC: the room in Kuala Lumpur
-// during university, at noon. The campus in the window holds education, the student card the
-// identity, the bookshelf the philosophy and the photo board the origin. Grey box (R3) until
-// R6 builds the toon-shaded room.
+// Act III · Now · The Spatial Continuum. One bedroom in Kuala Lumpur at noon, during university:
+// the toon 3D room (scenes/room) behind this layer, and here its objects. Each object that holds
+// something is a marker (an amber ring, projected onto the room every frame) and a card: the
+// campus through the window is education, the student card identity, the notebook the About,
+// the photos on the board their stories (the home photo the origin note), the PC the lab, the
+// bookshelf the philosophy, the phone the contact links, the printed resume the resume.
+// The stacked page and reduced motion get the still drawing of the room and every card open.
 import type { CollectionEntry } from 'astro:content';
-import '../../scenes/greybox.css';
-import { RESUME_PDF, getEducation, getIdentityFacts, getPhotos } from '../../lib/content';
+import '../../scenes/act-now/act-now.css';
+import {
+  RESUME_PDF,
+  getEducation,
+  getIdentityFacts,
+  getPhotos,
+  getProjects,
+} from '../../lib/content';
 import { SHOW_DRAFTS, hasPlaceholder, publishText } from '../../lib/placeholder';
+import { OBJECTS, photoAnchor, type V3 } from '../../scenes/room/model';
+import { STILL } from '../../scenes/room/still';
 import type { SceneDef } from '../../scenes/registry';
 import Beat from '../Beat.astro';
 import Email from '../Email.astro';
@@ -19,101 +30,206 @@ interface Props {
 }
 const { scene, profile, philosophy } = Astro.props;
 
-const [education, facts, photos] = await Promise.all([
+const [education, facts, photos, projects] = await Promise.all([
   getEducation(),
   getIdentityFacts(),
   getPhotos(),
+  getProjects(),
 ]);
 const body = publishText(philosophy.body);
 const origin = publishText(philosophy.origin);
-// A photo shows once it has its image and its story; drafts show in the dev server only.
-const board = photos.flatMap((p) => {
-  const story = publishText(p.data.story);
-  return SHOW_DRAFTS || (p.data.image && story) ? [{ ...p.data, id: p.id, story }] : [];
-});
+const about = publishText(profile.about ?? '');
+// A photo shows once it has its image and its story; drafts show in the dev server only. Each
+// takes the next pin on the board.
+const board = photos
+  .flatMap((p) => {
+    const story = publishText(p.data.story);
+    return SHOW_DRAFTS || (p.data.image && story) ? [{ ...p.data, id: p.id, story }] : [];
+  })
+  .slice(0, 6);
+// The lab: what runs on the PC, linked to its cartridges in 1999.
+const LAB = ['quantization-benchmark', 'cgnat-self-hosting'];
+const lab = LAB.flatMap((id) => projects.filter((p) => p.id === id));
+
+const anchorOf = (id: string): V3 | undefined => OBJECTS.find((o) => o.id === id)?.anchor;
+const at = (v: V3 | undefined) => (v ? v.map((n) => n.toFixed(3)).join(' ') : undefined);
+
+interface Item {
+  id: string;
+  label: string;
+  title: string;
+  anchor: V3 | undefined;
+}
+// Reading order: the window, the desk from left to right, then the wall.
+const items: Item[] = [
+  { id: 'campus', label: 'The campus', title: 'Education', anchor: anchorOf('campus') },
+  ...(about
+    ? [{ id: 'notebook', label: 'Notebook', title: 'About', anchor: anchorOf('notebook') }]
+    : []),
+  { id: 'resume', label: 'Printed resume', title: 'Resume', anchor: anchorOf('resume') },
+  { id: 'card', label: 'Student card', title: profile.name, anchor: anchorOf('card') },
+  { id: 'phone', label: 'Phone', title: 'Contact', anchor: anchorOf('phone') },
+  { id: 'pc', label: 'The PC', title: 'The lab', anchor: anchorOf('pc') },
+  ...board.map((photo, n) => ({
+    id: `photo-${photo.id}`,
+    label: `Photo: ${photo.caption}`,
+    title: photo.caption,
+    anchor: photoAnchor(n),
+  })),
+  ...(body
+    ? [{ id: 'shelf', label: 'Bookshelf', title: 'Philosophy', anchor: anchorOf('shelf') }]
+    : []),
+];
+const photoOf = (id: string) => board.find((p) => `photo-${p.id}` === id);
 ---
 
 <SceneLayer scene={scene} anchor="room" heading="Now · The Spatial Continuum">
+  <img
+    class="iii-still"
+    src="/art/room.svg"
+    alt=""
+    width={STILL.width}
+    height={STILL.height}
+    loading="lazy"
+    decoding="async"
+    data-room-still
+  />
+  <p class="iii-corner" aria-hidden="true">
+    NOW · KUALA LUMPUR · 12:04
+  </p>
+
   <Beat scene="act-now" beat="room">
-    <div class="gb-decor" aria-hidden="true">
-      <p class="gb-decor-label">
-        A room in Kuala Lumpur at noon: the window and the campus, the desk and the PC, the
-        bookshelf, the photo board
-      </p>
-    </div>
+    <p class="iii-lead">A room in Kuala Lumpur at noon. Everything that matters is in here.</p>
   </Beat>
-
   <Beat scene="act-now" beat="desk">
-    <ul class="gbx-cards" aria-label="On the desk and through the window">
-      {education.map(({ data }) => {
-        const project = publishText(data.project);
-        return (
-          <li class="gbx-card" id="education">
-            <p class="gbx-label">The window · the campus</p>
-            <h3>{data.degree}</h3>
-            <p>{data.institution}</p>
-            <p>
-              {data.start} – {data.end}
-            </p>
-            {project && (
-              <p class:list={{ draft: hasPlaceholder(project) }}>Final-year project: {project}</p>
-            )}
-          </li>
-        );
-      })}
-      <li class="gbx-card" id="identity">
-        <p class="gbx-label">The student card</p>
-        <h3>{profile.name}</h3>
-        <dl>
-          {facts.map((fact) => (
-            <div>
-              <dt class="gbx-place">{fact.label}</dt>
-              <dd class:list={{ draft: hasPlaceholder(fact.value) }}>{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p class="gbx-place">
-          {profile.languages.map((l) => `${l.name} (${l.level})`).join(' · ')}
-        </p>
-      </li>
-      <li class="gbx-card">
-        <p class="gbx-label">The PC</p>
-        <p>The works are inside: six cartridges in 1999.</p>
-        <p class="gbx-links">
-          <a href="#works">Into the PC</a>
-          <a href="/resume">View resume</a>
-          <a href={RESUME_PDF} download>
-            Download PDF
-          </a>
-          <Email email={profile.links.email} />
-          {profile.links.github && <a href={profile.links.github}>GitHub</a>}
-          {profile.links.linkedin && <a href={profile.links.linkedin}>LinkedIn</a>}
-        </p>
-      </li>
-    </ul>
+    <p class="iii-lead">The desk: the lab, the campus through the window, the student card.</p>
+  </Beat>
+  <Beat scene="act-now" beat="wall">
+    <p class="iii-lead">The wall: the photo board and the bookshelf.</p>
   </Beat>
 
-  <Beat scene="act-now" beat="wall">
-    <ul class="gbx-cards" aria-label="The bookshelf and the photo board">
-      {body && (
-        <li class="gbx-card" id="philosophy">
-          <p class="gbx-label">The bookshelf</p>
-          <p class:list={{ draft: hasPlaceholder(body) }}>{body}</p>
-        </li>
-      )}
-      {board.map((photo) => (
-        <li class="gbx-card" id={`photo-${photo.id}`}>
-          <p class="gbx-label">Photo board</p>
-          <h3>{photo.caption}</h3>
-          {photo.story && <p class:list={{ draft: hasPlaceholder(photo.story) }}>{photo.story}</p>}
-          {photo.origin && origin && <p class:list={{ draft: hasPlaceholder(origin) }}>{origin}</p>}
-        </li>
-      ))}
-    </ul>
-    {!body && board.length === 0 && (
-      <div class="gb-decor" aria-hidden="true">
-        <p class="gb-decor-label">The bookshelf and the photo board</p>
-      </div>
-    )}
-  </Beat>
+  <div class="iii-dim" aria-hidden="true" data-room-dim></div>
+  <ul class="iii-objects" aria-label="Objects in the room" data-objects>
+    {items.map((item) => (
+      <li class="iii-object" data-object={item.id} data-anchor={at(item.anchor)}>
+        <button
+          class="iii-marker"
+          type="button"
+          aria-expanded="false"
+          aria-controls={`room-${item.id}`}
+          data-marker
+        >
+          <span class="iii-ring" aria-hidden="true" />
+          <span class="iii-label">{item.label}</span>
+        </button>
+        <section
+          class="iii-card"
+          id={`room-${item.id}`}
+          aria-labelledby={`room-${item.id}-title`}
+          data-card
+        >
+          <p class="iii-card-kicker">{item.label}</p>
+          <h3 id={`room-${item.id}-title`}>{item.title}</h3>
+
+          {item.id === 'campus' &&
+            education.map(({ data }) => {
+              const project = publishText(data.project);
+              return (
+                <>
+                  <p>
+                    {data.degree}, {data.institution}
+                  </p>
+                  <p class="iii-meta">
+                    {data.start} – {data.end}
+                  </p>
+                  {project && (
+                    <p class:list={{ draft: hasPlaceholder(project) }}>
+                      Final-year project: {project}
+                    </p>
+                  )}
+                  {data.units.length > 0 && <p class="iii-meta">{data.units.join(' · ')}</p>}
+                </>
+              );
+            })}
+
+          {item.id === 'notebook' && <p>{about}</p>}
+
+          {item.id === 'resume' && (
+            <p class="iii-links">
+              <a href="/resume">View resume</a>
+              <a href={RESUME_PDF} download>
+                Download PDF
+              </a>
+            </p>
+          )}
+
+          {item.id === 'card' && (
+            <>
+              <p>{profile.headline}</p>
+              <dl class="iii-facts">
+                {facts.map((fact) => (
+                  <div>
+                    <dt>{fact.label}</dt>
+                    <dd class:list={{ draft: hasPlaceholder(fact.value) }}>{fact.value}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>From</dt>
+                  <dd>
+                    {profile.home}; studied in {profile.studied}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Languages</dt>
+                  <dd>{profile.languages.map((l) => `${l.name} (${l.level})`).join(' · ')}</dd>
+                </div>
+              </dl>
+              <p class="iii-meta">{profile.pitch}</p>
+            </>
+          )}
+
+          {item.id === 'phone' && (
+            <p class="iii-links">
+              <Email email={profile.links.email} />
+              {profile.links.github && <a href={profile.links.github}>GitHub</a>}
+              {profile.links.linkedin && <a href={profile.links.linkedin}>LinkedIn</a>}
+            </p>
+          )}
+
+          {item.id === 'pc' && (
+            <>
+              <p>
+                A local AI lab on an RTX 5070 Ti, where the quantization benchmarks run; it also
+                self-hosts services from behind CGNAT.
+              </p>
+              <p class="iii-links">
+                {lab.map((p) => (
+                  <a href={`#project-${p.id}`}>{p.data.title}</a>
+                ))}
+              </p>
+            </>
+          )}
+
+          {item.id.startsWith('photo-') &&
+            (() => {
+              const photo = photoOf(item.id);
+              return (
+                photo && (
+                  <>
+                    {photo.story && (
+                      <p class:list={{ draft: hasPlaceholder(photo.story) }}>{photo.story}</p>
+                    )}
+                    {photo.origin && origin && (
+                      <p class:list={{ draft: hasPlaceholder(origin) }}>{origin}</p>
+                    )}
+                  </>
+                )
+              );
+            })()}
+
+          {item.id === 'shelf' && <p class:list={{ draft: hasPlaceholder(body) }}>{body}</p>}
+        </section>
+      </li>
+    ))}
+  </ul>
 </SceneLayer>

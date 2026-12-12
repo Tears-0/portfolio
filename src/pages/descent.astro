@@ -7,6 +7,7 @@ import Act2099 from '../components/acts/Act2099.astro';
 import Act2999 from '../components/acts/Act2999.astro';
 import ActNow from '../components/acts/ActNow.astro';
 import Cosmos from '../components/Cosmos.astro';
+import Room from '../components/Room.astro';
 import ScrollMarkers from '../components/ScrollMarkers.astro';
 import TimelineGauge from '../components/TimelineGauge.astro';
 import TimeMachineTravel from '../components/TimeMachineTravel.astro';
@@ -50,6 +51,7 @@ const [eras, profile, philosophy, projects, skills, experience] = await Promise.
   <main class="track" data-track data-inert-while-travelling>
     <div class="stage" data-stage>
       <Cosmos />
+      <Room />
       <Act2999
         scene={scene('act-2999')}
         profile={profile}
