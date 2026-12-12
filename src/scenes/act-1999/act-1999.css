@@ -96,7 +96,10 @@
     background:
       radial-gradient(120% 95% at 50% 50%, transparent 62%, rgb(0 0 0 / 55%) 100%),
       repeating-linear-gradient(to bottom, rgb(0 0 0 / 22%) 0 1px, transparent 1px 3px);
-    box-shadow: 0 0 0 100vmax #000;
+
+    /* Just enough black to cover the margin and the rounded corners; a larger spread makes
+       a layer far bigger than the screen. */
+    box-shadow: 0 0 0 8vmin #000;
     opacity: 1;
   }
 

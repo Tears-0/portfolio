@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SCENES, TOTAL_VH, type SceneDef, type SceneId } from '../scenes/registry';
-import type { SceneContext } from '../scenes/types';
+import { SCENES, TOTAL_VH, sceneSteps, type SceneDef, type SceneId } from '../scenes/registry';
+import type { SceneContext, SceneModule } from '../scenes/types';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,7 +13,17 @@ export interface Master {
   ensureLoaded(id: SceneId): Promise<void>;
   /** Loads every scene, nearest to `vh` first. */
   loadAll(vh: number): Promise<void>;
+  /**
+   * Wakes the scenes around `vh` and rests the rest: one scene away a layer goes live (its
+   * fonts load), two or more away it goes dormant (not rendered; heavy parts released).
+   */
+  settle(vh: number): void;
+  /** Development only: renders the descent at `vh` directly, to time each step. */
+  probe(vh: number): void;
 }
+
+/** A scene goes live within this many scenes of the visitor, and dormant beyond it. */
+export const LIVE_WITHIN = 1;
 
 /**
  * One master timeline drives the whole descent: 1 second of timeline = 1 vh of scroll.
@@ -22,7 +32,11 @@ export interface Master {
  */
 export function createMaster(track: HTMLElement, stage: HTMLElement): Master {
   const master = gsap.timeline({ defaults: { ease: 'none' } });
-  const slots = new Map<SceneId, { slot: gsap.core.Timeline; ctx: SceneContext }>();
+  const slots = new Map<
+    SceneId,
+    { slot: gsap.core.Timeline; ctx: SceneContext; mod?: SceneModule; awake?: boolean }
+  >();
+  let lastVh = 0;
   const loading = new Map<SceneId, Promise<void>>();
 
   SCENES.forEach((scene, i) => {
@@ -64,9 +78,11 @@ export function createMaster(track: HTMLElement, stage: HTMLElement): Master {
     if (!pending) {
       const entry = slots.get(id)!;
       pending = entry.ctx.scene.load().then(({ default: mod }) => {
+        entry.mod = mod;
         mod.mount(entry.ctx);
         entry.slot.add(mod.timeline(entry.ctx), 0);
         refresh();
+        settle(lastVh); // a scene that loads while already near wakes straight away
       });
       loading.set(id, pending);
     }
@@ -80,7 +96,28 @@ export function createMaster(track: HTMLElement, stage: HTMLElement): Master {
     for (const scene of byDistance) await ensureLoaded(scene.id);
   }
 
-  return { ensureLoaded, loadAll };
+  function settle(vh: number) {
+    lastVh = vh;
+    for (const [id, entry] of slots) {
+      const { layer } = entry.ctx;
+      const near = sceneSteps(id, vh) <= LIVE_WITHIN;
+      // Live stays on once set: the fonts are loaded by then, and swapping back would flash.
+      if (near) layer.classList.add('is-live');
+      layer.classList.toggle('is-dormant', !near);
+      // A module hears about it once it has loaded: wake when near, sleep when far.
+      if (!entry.mod || near === (entry.awake ?? false)) continue;
+      entry.awake = near;
+      if (near) entry.mod.wake?.(entry.ctx);
+      else entry.mod.sleep?.(entry.ctx);
+    }
+  }
+
+  function probe(vh: number) {
+    settle(vh);
+    master.time(vh);
+  }
+
+  return { ensureLoaded, loadAll, settle, probe };
 }
 
 const distance = (scene: SceneDef, vh: number) =>

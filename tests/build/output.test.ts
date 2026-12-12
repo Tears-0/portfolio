@@ -44,7 +44,14 @@ const isReady = (slug: string) => {
 
 describe('the built site', () => {
   it('has every page the spec lists so far', () => {
-    for (const page of ['index.html', 'resume.html', 'resume.json', '404.html', 'descent.html']) {
+    for (const page of [
+      'index.html',
+      'resume.html',
+      'resume.json',
+      '404.html',
+      'descent.html',
+      'colophon.html',
+    ]) {
       expect(existsSync(join(DIST, page)), page).toBe(true);
     }
   });
@@ -97,6 +104,21 @@ describe('the built site', () => {
       const linked = linking.some((h) => h.includes(`href="/projects/${slug}"`));
       expect(noindex, `${page} noindex`).toBe(!isReady(slug));
       expect(linked, `${page} linked`).toBe(isReady(slug));
+    }
+  });
+
+  it('shows every tool, with its tier, on the static page and on the 1888 gauges', () => {
+    const tools = [
+      ...readFileSync('src/content/skills.yaml', 'utf8').matchAll(
+        /- name: '?(.+?)'?\n\s+tier: (\w+)/g,
+      ),
+    ].map((m) => ({ name: m[1]!, tier: m[2]! }));
+    expect(tools.length).toBeGreaterThan(10);
+    for (const page of ['index.html', 'descent.html']) {
+      const text = decode(read(page)).replace(/\s+/g, ' ');
+      for (const { name, tier } of tools) {
+        expect(text, `${name} on ${page}`).toContain(`${name} ${tier}`);
+      }
     }
   });
 

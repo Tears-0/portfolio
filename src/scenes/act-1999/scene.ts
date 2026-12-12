@@ -1,16 +1,19 @@
 import { addBeatFades, sceneTimeline } from '../beats';
 import type { Beat } from '../registry';
+import { activeStep } from '../steps';
 import type { SceneContext, SceneModule } from '../types';
+import { createGrid, type GridController } from './grid';
 
 /** Positions within Act II, in vh from its start (scroll map and storyboard II-1 to II-5). */
 const RACK_FROM = 8; // II-1: the rack slides in over the grid horizon…
 const RACK_TO = 30; // …in six chunky steps
 const GRID_TRAVEL = 720; // px the grid flies toward the viewer over the whole act…
-const GRID_CELL = 72; // …shown as an offset within one cell, since the lines repeat (grid.css)
+const GRID_CELL = 72; // …shown as an offset within one cell, since the rows repeat (grid.ts)
 const CART_LEAD = 8; // vh before its window opens that a cartridge slides forward
 const WINDOW_OPEN = 6; // vh a window takes to open (or close), in four steps
 const FLICKER_FROM = 220; // II-5 (470 vh): the picture starts to flicker, as if losing power
 const FLICKER_DIM = 0.22; // how dark the picture gets by the end of the act
+const RACK_OUT = 226; // the rack powers down first, gone before the power loss (500 vh)
 
 const CLOSED = 'inset(50% 0% 50% 0%)';
 const OPEN = 'inset(0% 0% 0% 0%)';
@@ -20,15 +23,8 @@ export const gridOffset = (progress: number): number =>
   Math.round(((Math.min(1, Math.max(0, progress)) * GRID_TRAVEL) % GRID_CELL) * 100) / 100;
 
 /** The cartridge (1–4) that is out of the rack at `vh`, or 0 before the first and at the console. */
-export function activeCartridge(vh: number, beats: readonly Beat[]): number {
-  let active = 0;
-  beats.forEach((beat) => {
-    const n = Number(beat.id.match(/^project-(\d+)$/)?.[1]);
-    if (n && vh >= beat.from - CART_LEAD) active = n;
-    if (beat.id === 'console' && vh >= beat.from) active = 0;
-  });
-  return active;
-}
+export const activeCartridge = (vh: number, beats: readonly Beat[]): number =>
+  activeStep(vh, beats, 'project', CART_LEAD, 'console');
 
 /**
  * Act II · 1999. The grid horizon flies toward the viewer for the whole act, the cartridge
@@ -37,10 +33,13 @@ export function activeCartridge(vh: number, beats: readonly Beat[]): number {
  * flicker as if losing power. Every state comes from the scroll position, both directions.
  */
 function actTwo(): SceneModule {
+  let grid: GridController | null = null;
+
   return {
     mount({ layer }: SceneContext) {
-      // The 1999 type swaps in now, while the visitor is still in Act I or the shatter.
-      layer.classList.add('is-live');
+      // (The engine marks the layer is-live one scene ahead, which swaps in the 1999 type.)
+      const canvas = layer.querySelector<HTMLCanvasElement>('[data-grid-canvas]');
+      grid = canvas && createGrid(canvas);
     },
 
     timeline(ctx: SceneContext) {
@@ -51,7 +50,6 @@ function actTwo(): SceneModule {
       addBeatFades(tl, ctx);
 
       // II-1: the rack arrives over the grid horizon.
-      const lines = q('[data-grid-lines]');
       tl.fromTo(
         q('[data-a2-rack]'),
         { x: -280, autoAlpha: 0 },
@@ -82,6 +80,8 @@ function actTwo(): SceneModule {
         );
       }
 
+      tl.to(q('[data-a2-rack]'), { autoAlpha: 0, duration: 16, ease: 'steps(4)' }, RACK_OUT);
+
       // II-5: the picture dims toward the power loss.
       tl.fromTo(
         q('[data-a2-flicker]'),
@@ -94,12 +94,17 @@ function actTwo(): SceneModule {
       tl.eventCallback('onUpdate', () => {
         const local = tl.time();
         // The data frontier streams toward the viewer, a cell at a time (the lines repeat).
-        lines?.style.setProperty('--grid-y', `${gridOffset(local / length)}px`);
+        grid?.render({ offset: gridOffset(local / length) });
+        grid?.play(local > 0 && local < length);
         const active = String(activeCartridge(scene.from + local, scene.beats));
         if (layer.dataset.active !== active) layer.dataset.active = active;
         layer.classList.toggle('is-flickering', local >= FLICKER_FROM && local < length);
       });
       return tl;
+    },
+
+    sleep() {
+      grid?.release();
     },
 
     unmount({ layer }: SceneContext) {

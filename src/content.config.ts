@@ -135,4 +135,52 @@ const publications = defineCollection({
   }),
 });
 
-export const collections = { eras, profile, skills, projects, philosophy, education, publications };
+const architecture = defineCollection({
+  loader: file('src/content/architecture.yaml'),
+  schema: z.object({
+    title: z.string(),
+    project: reference('projects'),
+    caption: maxWords(20),
+    stages: z
+      .array(z.strictObject({ label: z.string().max(28), detail: maxWords(18).optional() }))
+      .min(3)
+      .max(6),
+  }),
+});
+
+const credit = z.discriminatedUnion('kind', [
+  // A font's name, licence and copyright line come from its installed package.
+  z.strictObject({
+    kind: z.literal('font'),
+    package: z.string().startsWith('@fontsource'),
+    use: z.string(),
+  }),
+  z.strictObject({
+    kind: z.enum(['code', 'service', 'art', 'audio']),
+    name: z.string(),
+    use: z.string(),
+    licence: z.string(),
+    url: z.url(),
+  }),
+]);
+
+const colophon = defineCollection({
+  loader: file('src/content/colophon.yaml'),
+  schema: z.object({
+    built: z.array(maxWords(45)).min(1),
+    aiNote: maxWords(40).optional(),
+    credits: z.array(credit).min(1),
+  }),
+});
+
+export const collections = {
+  colophon,
+  eras,
+  profile,
+  skills,
+  projects,
+  philosophy,
+  education,
+  publications,
+  architecture,
+};

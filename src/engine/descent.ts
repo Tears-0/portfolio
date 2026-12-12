@@ -172,6 +172,14 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
       void goTo(vh, { focus: focusAt(vh) });
       return;
     }
+    // The 1999 gauge's arrow buttons step a rest point; focus stays on the arrow for a repeat.
+    const step = (e.target as Element | null)?.closest?.<HTMLElement>('[data-gauge-step]');
+    if (step) {
+      const vh =
+        step.dataset.gaugeStep === 'prev' ? prevRest(vhNow()) : (nextRest(vhNow()) ?? lastRest());
+      void goTo(vh);
+      return;
+    }
     const link = (e.target as Element | null)?.closest?.('a[href^="#"]');
     if (!(link instanceof HTMLAnchorElement)) return;
     const target = hashTarget(link.hash);
@@ -195,6 +203,7 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
     gauge.update(vh);
     markers.update(vh);
     for (const scene of neighbours(vh)) void master.ensureLoaded(scene.id);
+    master.settle(vh);
   };
   ScrollTrigger.create({
     trigger: track,
@@ -231,6 +240,10 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
   }).then(onScroll);
   // Everything else loads while the visitor reads Act I.
   setTimeout(() => void master.loadAll(vhNow()), 1200);
+  // Development only: lets a script scrub the whole descent and time every step.
+  if (import.meta.env.DEV) {
+    Object.assign(window, { __descent: { probe: master.probe, loadAll: master.loadAll } });
+  }
 }
 
 function startStacked({ eras, gauge, markers, reduced }: Shared) {

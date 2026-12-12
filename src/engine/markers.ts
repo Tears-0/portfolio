@@ -1,6 +1,7 @@
 import { REST_POINTS, TOTAL_VH, beatAt, sceneAt } from '../scenes/registry';
-import { nextRest } from './navigation';
+import { BUDGET_MS, createFrameRecorder } from './frames';
 import { isTyping } from './keys';
+import { nextRest } from './navigation';
 
 const STORAGE_KEY = 'four-eras:markers';
 
@@ -8,9 +9,15 @@ export interface Markers {
   update(vh: number): void;
 }
 
-/** On-screen scroll markers for tuning pacing. Toggle with the ` key; the choice is remembered. */
+/**
+ * On-screen scroll markers for tuning pacing. Toggle with the ` key; the choice is remembered.
+ * While they show, P starts and stops the frame recorder (engine/frames.ts).
+ */
 export function createMarkers(panel: HTMLElement): Markers {
   const readout = panel.querySelector<HTMLElement>('[data-markers-readout]');
+  const report = panel.querySelector<HTMLElement>('[data-markers-frames]');
+  let lastVh = 0;
+  const recorder = createFrameRecorder(() => sceneAt(lastVh).id);
   const now = panel.querySelector<HTMLElement>('[data-markers-now]');
   for (const mark of panel.querySelectorAll<HTMLElement>('[data-top]')) {
     mark.style.top = mark.dataset.top ?? '0';
@@ -34,13 +41,34 @@ export function createMarkers(panel: HTMLElement): Markers {
 
   panel.hidden = read() === 'off';
   window.addEventListener('keydown', (e) => {
-    if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
-    panel.hidden = !panel.hidden;
-    write(panel.hidden ? 'off' : 'on');
+    if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+    if (e.key === '`') {
+      panel.hidden = !panel.hidden;
+      write(panel.hidden ? 'off' : 'on');
+      return;
+    }
+    if ((e.key === 'p' || e.key === 'P') && !panel.hidden && report) {
+      if (!recorder.recording) {
+        recorder.start();
+        report.textContent = '● recording frames: scroll the descent, then press P';
+        return;
+      }
+      const s = recorder.stop();
+      const verdict = s.over === 0 ? 'pass' : `${s.over} over ${BUDGET_MS} ms`;
+      const scenes = s.scenes.map(
+        ({ scene, stats: t }) =>
+          `${scene.padEnd(13)}${String(t.frames).padStart(5)} fr  p95 ${t.p95.toFixed(1).padStart(5)}  worst ${t.worst.toFixed(1).padStart(6)}  over ${t.over}`,
+      );
+      report.textContent = [
+        `${s.frames} frames · worst ${s.worst.toFixed(1)} ms (${s.worstIn}) · p95 ${s.p95.toFixed(1)} ms · ${s.fps} fps · ${verdict}`,
+        ...scenes,
+      ].join('\n');
+    }
   });
 
   return {
     update(vh) {
+      lastVh = vh;
       if (now) now.style.setProperty('--at', String(Math.min(1, Math.max(0, vh / TOTAL_VH))));
       if (!readout || panel.hidden) return;
       const scene = sceneAt(vh);

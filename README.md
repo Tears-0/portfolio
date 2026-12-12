@@ -5,11 +5,11 @@ retro-futures, with the resume waiting at the bottom. The full design is in
 [the spec](Four%20Eras%20Portfolio%20—%20Website%20Specification.md); the motion is drawn in the
 [storyboard](https://www.figma.com/design/xIS9BkotXQYD09nHclLayh).
 
-**Status: M3 built, awaiting review.** The static page and the resume are ready to go live;
-the time-machine prologue, Act I (2099), the shatter and Act II (1999) with its console and
-case-study pages are built; Acts III and IV are on their way. The art is lo-fi on
-purpose (vector, CSS, 2D canvas): a later hi-fi pass replaces it with real textures and 3D
-renders where possible (the spec's "Hi-fi art pass" lists every entity).
+**Status: hi-fi art pass under way.** Every act and transition of the descent is built (M0–M6)
+in lo-fi art. The art pass is now replacing pieces with live 3D (three.js): so far the
+prologue's arms and spark, and the 1888 flywheel. The lo-fi art stays as the fallback wherever 3D cannot
+run. Still open: the frame budget (the descent drops frames; optimisation is parked) and
+deploying (parked until the art is done).
 
 ## Pages
 
@@ -21,6 +21,7 @@ renders where possible (the spec's "Hi-fi art pass" lists every entity).
 | `/projects/<slug>`           | A case study per featured project; linked and indexed once its body is written |
 | `/Chong-Chi-Yang-Resume.pdf` | Printed from `/resume` by `npm run pdf`                                        |
 | `/resume.json`               | The same resume in the [JSON Resume](https://jsonresume.org/schema) schema     |
+| `/colophon`                  | How it was built, and every asset with its licence                             |
 | `/404`                       | "Lost in time"                                                                 |
 
 ## Run it
@@ -50,26 +51,44 @@ covers the private resume with your phone number (`npm run pdf:private`).
 | Hold the light          | Time machine: each 1.5 s goes one era back, through the 5 s loading screen; release sooner to cancel |
 | 2–4 (in the prologue)   | Jump straight to 1999, 1888 or 1350; Esc cancels                                                     |
 | Gauge links, `#works` … | Deep links: `#top`, `#works`, `#engine`, `#origin`, `#contact`, and a 1999 window: `#project-<slug>` |
+| The 1888 valves         | Open a skill category (each is a deep link: `#skill-<id>`); hover or focus a gauge for its proof     |
 | The 1999 console        | Type or press a chip (`help` lists commands); ↑/↓ history, Esc leaves it, Page Up/Down still page    |
 | A window's ✕ or Skip    | On to the next rest point                                                                            |
-| `?at=100`               | Open the descent at any vh, for reviewing a moment                                                   |
+| `?at=100`               | Open the descent at any map vh, for reviewing a moment                                               |
 | <code>`</code>          | Show or hide the scroll markers (remembered)                                                         |
+| P (markers showing)     | Record frame times: press, scroll the descent, press again for the worst frame and any over 33 ms    |
+| ▲ ▼ (1999 gauge)        | The pixel scrollbar's arrows step to the previous or next rest point                                 |
 | `?mode=stacked`         | Force the stacked version (what reduced motion and phones get)                                       |
 
 ## Where things live
 
-- `src/scenes/registry.ts`: **the scroll map.** Scenes, beats, rest points and deep links in vh.
+- `src/scenes/registry.ts`: **the scroll map.** Scenes, beats, rest points and deep links in map
+  vh. `SCROLL_PACE` sets how many screen heights of scrolling each map vh takes (2 for now):
+  raise it to slow the whole descent, lower it to speed it up.
   Tune pacing here; the engine, gauge, keyboard paging and markers all read from it.
 - `src/scenes/<scene>/`: one module per act and transition. Built so far: `act-2099/` (scene,
   styles, the palms and constellation geometry), `t-shatter/` (the shard map and choreography)
-  and `act-1999/` (scene, styles, the grid horizon, the console and its commands). The others
-  are grey boxes until their milestone.
+  `act-1999/` (scene, styles, the grid horizon, the console and its commands), `t-power-loss/`,
+  `act-1888/` (scene, styles, the involute gear generator and gear trains, the pipework,
+  steam), `t-rust-to-gold/` (the noise material) and `act-1350/` (scene, styles, the contact
+  portal's controller).
 - `src/engine/`: the master timeline, keyboard and deep links, the gauge, the markers, the time
   machine, its particles and the stacked fallback.
 - `src/content/`: the content records. `content.config.ts` holds their schemas and the spec's
   text limits; the build fails on a missing or over-long field.
 - `src/lib/`: shared readers for the records, the resume builder and the draft rules.
-- `src/pages/`: the static page, the descent, the case studies, the resume and its JSON, the 404.
+- `src/pages/`: the static page, the descent, the case studies, the colophon, the resume and its JSON, the 404.
+- `worker/`: the one Worker, for the contact portal (`/api/contact`): Turnstile, validation, a
+  rate limit and Email Routing. `contact.ts` holds the rules (unit-tested); DEPLOY.md, step 5,
+  sets it up.
+- `src/content/architecture.yaml`: the 1888 architecture plate (a system's stages, in order).
+- `src/engine/stage3d.ts`: the art pass's one shared 3D canvas. A scene claims it into its own
+  slot while it is on screen; three.js loads only when a 3D scene is one scene away.
+- `src/assets/models/`: 3D models from outside (the prologue's arms, cut from VRoid's CC0 base
+  figure by `scripts/extract-arms.ts`). Every outside asset also gets a line in `colophon.yaml`,
+  and, where its licence asks for one, its licence notice in `public/licences/`.
+- `src/content/colophon.yaml`: the colophon's text and the asset and licence register. Add a
+  line here for every new font, library, sound or image; a test fails if a font is missing.
 - `src/data/benchmark.csv`: the quantization results (one row per format, each with its source).
   The 1999 window's chart, the case study and the console's `stats quantization` read it; until
   it has rows they say the results are pending.
