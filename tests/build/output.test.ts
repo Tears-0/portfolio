@@ -178,6 +178,30 @@ describe('the built site', () => {
     expect(html.match(/data-cosmos-canvas/g)?.length).toBe(1);
   });
 
+  it('pins Act II’s windows to places, with the 2028 path and a still globe for the fallback', () => {
+    const html = read('descent.html');
+    const windows = [...html.matchAll(/<article class="ii-window"[^>]*>/g)].map((m) => m[0]);
+    expect(windows.length).toBeGreaterThanOrEqual(4);
+    for (const w of windows) expect(w).toMatch(/tabindex="0"/);
+    // Each placed window carries its anchor, and has a leader line to draw.
+    const placed = [
+      ...html.matchAll(/data-place="([a-z]+)" data-lat="(-?[\d.]+)" data-lon="(-?[\d.]+)"/g),
+    ];
+    expect(placed.map((m) => m[1])).toEqual(expect.arrayContaining(['now', 'next', 'focus']));
+    for (const [, id] of placed) expect(html).toContain(`data-leader="${id}"`);
+    expect(html).toMatch(/data-path-from="now" data-path-to="next" data-path-label="2028"/);
+    // The still globe is a real file with the coast, the graticule and the anchors.
+    expect(html).toContain('src="/art/neon-atlas.svg"');
+    const svg = read('art/neon-atlas.svg');
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg.match(/<path /g)?.length).toBeGreaterThanOrEqual(3);
+    expect(svg.match(/<circle [^>]*r="3.2"/g)?.length).toBe(placed.length);
+    expect(svg.length).toBeLessThan(60_000);
+    // The data behind it is credited.
+    expect(read('colophon.html')).toMatch(/Natural Earth/);
+    expect(read('colophon.html')).toMatch(/Chakra Petch/);
+  });
+
   it('puts every project in a cartridge and ends the descent on the mail window', () => {
     const html = read('descent.html');
     const count = readdirSync('src/content/projects').filter((f) => f.endsWith('.md')).length;

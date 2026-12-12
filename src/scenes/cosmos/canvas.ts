@@ -1,6 +1,10 @@
 import { RINGS, OUTER, hash32, unit, winkOut, type Route, type Star } from '../act-2999/starmap';
 import { twinkle } from '../prologue/spark3d';
+import { decodeGeography, type Geography, type Position } from './atlas';
 import { glareSprite } from './glare';
+import { ARRIVAL_SPIN, TILT } from './globe';
+import { createHologram, type GlobeView, type Places } from './hologram';
+import { createNoon, type NoonView } from './noon';
 import { planetSprite } from './planet';
 import {
   COUNTS,
@@ -25,17 +29,15 @@ import {
   mapFrame,
   orbitPoint,
   project,
-  spherePoint,
   sunOnPlanet,
   tiltPoint,
-  type V3,
 } from './system';
 
 /**
- * The 2D cosmos: one canvas per scene (Act I and Transition A each have their own), drawing
- * the night sky, Sol, the star map, the dive through the solar system and the planet at its
- * end. The same view gives the same pixels in either scene, so the hand-over at 150 vh cannot be
- * seen. Scenes describe what to show (CosmosView); this draws it.
+ * The 2D cosmos: the one canvas behind Act I, Transition A, Act II and Transition B, drawing
+ * the night sky, Sol, the star map, the dive through the solar system, the planet and the
+ * hologram Earth (hologram.ts), and Transition B's white, noon sun and room (noon.ts). Scenes
+ * describe what to show (CosmosView, from views.ts); this draws it.
  */
 
 /** Sol, the home star (--sol). */
@@ -68,6 +70,14 @@ export interface CosmosView {
   /** The planet at the dive's end: the scan's progress (0 real, 1 hologram) and its turn. */
   earth?: { scan: number; spin: number };
   vignette: number;
+  /** 0–1: the 2099 night (Act II's background) laid over the 2999 one. */
+  ground?: number;
+  /** Act II's hologram Earth, and Transition B's push into it. */
+  globe?: GlobeView;
+  /** Transition B from the white on. */
+  noon?: NoonView;
+  /** Nothing in this frame moves with time (Transition B past the white): drawn once. */
+  still?: boolean;
 }
 
 export interface Chart {
@@ -77,6 +87,10 @@ export interface Chart {
 
 export interface Cosmos {
   resize(): void;
+  /** Natural Earth's coast and land, once atlas.json has loaded (until then, the graticule). */
+  setGeography(geo: Geography): void;
+  /** Act II's windows' anchors and the 2028 path. */
+  setPlaces(places: Places): void;
   /** Makes the sprites and bakes the sky now (when the page is idle), not on the first frame. */
   warm(): void;
   /** Shades the planet for the dive's end (the heaviest sprite), also when the page is idle. */
@@ -220,8 +234,43 @@ function bakeTiles(width: number, height: number, dpr: number) {
   return baked;
 }
 
+/**
+ * The land as a lookup for the planet's shader: the rings filled into a small equirectangular
+ * map once, then read back, 0–1 per point.
+ */
+function landLookup(
+  land: readonly Position[][],
+): ((lat: number, lon: number) => number) | undefined {
+  if (!land.length) return undefined;
+  const W = 720;
+  const H = 360;
+  const { ctx } = layer(W, H, 1);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  for (const ring of land) {
+    ring.forEach(([lon, lat], i) => {
+      const x = ((lon + 180) / 360) * W;
+      const y = ((90 - lat) / 180) * H;
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    });
+    ctx.closePath();
+  }
+  ctx.fill('evenodd');
+  const data = ctx.getImageData(0, 0, W, H).data;
+  return (lat, lon) => {
+    const x = Math.min(W - 1, Math.max(0, Math.floor(((lon + 180) / 360) * W)));
+    const y = Math.min(H - 1, Math.max(0, Math.floor(((90 - lat) / 180) * H)));
+    return data[(y * W + x) * 4 + 3]! / 255;
+  };
+}
+
 export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
   const ctx = canvas.getContext('2d', { alpha: true })!;
+  const hologram = createHologram(ctx);
+  const noon = createNoon(ctx);
+  let geo = decodeGeography();
+  let places: Places | undefined;
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -325,10 +374,11 @@ export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
   function planetImage(): HTMLCanvasElement {
     const globe = globeFrame(width, height);
     const size = Math.round(Math.min(globe.radius * dpr, 240)) * 2;
-    const key = `${size}:${globe.radius}:${height}`;
+    const key = `${size}:${globe.radius}:${height}:${geo.land.length}`;
     if (planet?.key !== key) {
       const light = sunOnPlanet(diveCamera(1, globe.radius, height));
-      planet = { key, image: planetSprite(size, light) };
+      const land = landLookup(geo.land);
+      planet = { key, image: planetSprite(size, light, { spin: ARRIVAL_SPIN, tilt: TILT, land }) };
     }
     return planet.image;
   }
@@ -349,59 +399,23 @@ export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
     ctx.fill();
   }
 
-  function drawHologram(x: number, y: number, r: number, spin: number) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,61,240,0.05)';
-    ctx.fill();
-    const tilt = 0.35;
-    const near = new Path2D();
-    const far = new Path2D();
-    const line = (points: V3[]) => {
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1]!;
-        const b = points[i]!;
-        const path = a[2] > 0 && b[2] > 0 ? near : far;
-        path.moveTo(x + a[0] * r, y - a[1] * r);
-        path.lineTo(x + b[0] * r, y - b[1] * r);
-      }
-    };
-    for (let lat = -60; lat <= 60; lat += 20) {
-      const pts: V3[] = [];
-      for (let i = 0; i <= 72; i++) {
-        pts.push(spherePoint((lat * Math.PI) / 180, (i / 72) * Math.PI * 2, spin, tilt));
-      }
-      line(pts);
-    }
-    for (let lon = 0; lon < 360; lon += 20) {
-      const pts: V3[] = [];
-      for (let i = 0; i <= 36; i++) {
-        pts.push(spherePoint(-Math.PI / 2 + (i / 36) * Math.PI, (lon * Math.PI) / 180, spin, tilt));
-      }
-      line(pts);
-    }
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(255,61,240,0.12)';
-    ctx.stroke(far);
-    ctx.strokeStyle = 'rgba(255,61,240,0.6)';
-    ctx.stroke(near);
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.fillStyle = 'rgba(255,61,240,0.05)';
-    for (let sy = y - r; sy < y + r; sy += 3) ctx.fillRect(x - r, sy, r * 2, 1);
-    ctx.restore();
-    const rim = ctx.createRadialGradient(x, y, r * 0.85, x, y, r * 1.06);
-    rim.addColorStop(0, 'rgba(255,61,240,0)');
-    rim.addColorStop(0.8, 'rgba(255,61,240,0.35)');
-    rim.addColorStop(1, 'rgba(255,61,240,0)');
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = rim;
-    ctx.beginPath();
-    ctx.arc(x, y, r * 1.06, 0, Math.PI * 2);
-    ctx.fill();
+  /** The scan's hologram: the same globe as Act II's, without its places. */
+  function drawHologram(x: number, y: number, r: number, spin: number, seconds: number) {
+    hologram.draw(
+      {
+        frame: { cx: x, cy: y, radius: r },
+        spin,
+        tilt: TILT,
+        exposure: 0,
+        places: 0,
+        path: 0,
+        lights: 1,
+        glitch: null,
+      },
+      geo,
+      seconds,
+      height,
+    );
   }
 
   function drawDive(progress: number, earth: CosmosView['earth'], seconds: number) {
@@ -475,7 +489,7 @@ export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
       ctx.beginPath();
       ctx.rect(e.x - r * 1.3, line, r * 2.6, e.y + r * 1.3 - line);
       ctx.clip();
-      drawHologram(e.x, e.y, r, spin);
+      drawHologram(e.x, e.y, r, spin, seconds);
       ctx.restore();
       if (scan < 1) {
         const half = Math.sqrt(Math.max(0, r * r - (line - e.y) ** 2));
@@ -511,10 +525,17 @@ export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
   resize();
   return {
     resize,
+    setGeography(next) {
+      geo = next;
+    },
+    setPlaces(next) {
+      places = next;
+    },
     warm() {
       bakeTiles(width, height, dpr);
       for (const make of [solSprite, mapSprite, landmarkSprite]) make();
       STAR_COLOURS.forEach((_, i) => skySprite(i));
+      noon.warm();
     },
     warmPlanet() {
       planetImage();
@@ -526,12 +547,21 @@ export function createCosmos(canvas: HTMLCanvasElement, chart?: Chart): Cosmos {
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, width, height);
-      drawSky(view);
-      drawVignette(view.vignette);
-      if (view.map) drawMap(view.map, view.seconds);
-      if (view.dive !== undefined) drawDive(view.dive, view.earth, view.seconds);
-      else if (view.sol)
-        drawGlare(solSprite(), view.sol.x, view.sol.y, view.sol.size, view.sol.alpha);
+      // Past the white the noon sky covers everything: nothing under it needs drawing.
+      if (!view.noon || view.noon.contract <= 0) {
+        if (view.ground) {
+          ctx.fillStyle = `rgba(11,6,20,${Math.min(1, view.ground).toFixed(3)})`;
+          ctx.fillRect(0, 0, width, height);
+        }
+        drawSky(view);
+        drawVignette(view.vignette);
+        if (view.map) drawMap(view.map, view.seconds);
+        if (view.dive !== undefined) drawDive(view.dive, view.earth, view.seconds);
+        else if (view.sol)
+          drawGlare(solSprite(), view.sol.x, view.sol.y, view.sol.size, view.sol.alpha);
+        if (view.globe) hologram.draw(view.globe, geo, view.seconds, height, places);
+      }
+      if (view.noon) noon.draw(view.noon, width, height, ctx.getTransform());
     },
   };
 }

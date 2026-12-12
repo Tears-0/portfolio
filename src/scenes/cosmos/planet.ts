@@ -1,15 +1,23 @@
 /**
- * The third planet at the end of the dive (A-3, A-4): a stand-in Earth until R5 brings real
- * coastlines. Deep ocean under banded, wind-torn cloud, polar ice, a soft terminator, a sun
+ * The third planet at the end of the dive (A-3, A-4): deep ocean, Natural Earth's continents
+ * (green to dry tan, ice toward the poles), banded, wind-torn cloud, a soft terminator, a sun
  * glint and blue air at the limb, shaded per pixel once (it does not turn during the scan) and
- * then drawn at any size. No invented continents: until the coastline data lands, the planet is
- * honest ocean and cloud.
+ * then drawn at any size. It is turned exactly as the hologram below the scan line is, so the
+ * coastlines meet across it.
  */
 
 export type V3 = readonly [number, number, number];
 
-/** Earth's axial tilt, radians. */
-const AXIAL_TILT = 0.41;
+/** How the planet is turned (as globe.ts orients the hologram), and where its land is. */
+export interface PlanetGlobe {
+  spin: number;
+  tilt: number;
+  /** 0–1: how much of the point at this latitude and longitude (degrees) is land. */
+  land?: (lat: number, lon: number) => number;
+}
+
+/** Before the turn is known: Earth's axial tilt, leaned toward the viewer. */
+const DEFAULT_GLOBE: PlanetGlobe = { spin: 0, tilt: 0.41 };
 
 function hash3(x: number, y: number, z: number): number {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1440670441)) | 0;
@@ -61,7 +69,11 @@ function smoothstep(a: number, b: number, x: number): number {
  * The planet's disc as RGBA, `size` px square (the disc fills it). `light` points toward Sol in
  * screen space: x right, y up, z toward the viewer.
  */
-export function planetPixels(size: number, light: V3): Uint8ClampedArray {
+export function planetPixels(
+  size: number,
+  light: V3,
+  globe: PlanetGlobe = DEFAULT_GLOBE,
+): Uint8ClampedArray {
   const data = new Uint8ClampedArray(size * size * 4);
   const R = size / 2;
   const len = Math.hypot(...light) || 1;
@@ -69,8 +81,10 @@ export function planetPixels(size: number, light: V3): Uint8ClampedArray {
   // The half vector between the light and the viewer, for the ocean's glint.
   const hl = Math.hypot(lx, ly, lz + 1) || 1;
   const [hx, hy, hz] = [lx / hl, ly / hl, (lz + 1) / hl];
-  const ct = Math.cos(AXIAL_TILT);
-  const st = Math.sin(AXIAL_TILT);
+  const ct = Math.cos(globe.tilt);
+  const st = Math.sin(globe.tilt);
+  const cs = Math.cos(globe.spin);
+  const ss = Math.sin(globe.spin);
   for (let j = 0; j < size; j++) {
     const y = (R - (j + 0.5)) / R;
     for (let i = 0; i < size; i++) {
@@ -78,24 +92,42 @@ export function planetPixels(size: number, light: V3): Uint8ClampedArray {
       const rr = x * x + y * y;
       if (rr > 1) continue;
       const z = Math.sqrt(1 - rr);
-      // The planet's own frame: undo the axial tilt, so cloud bands follow its latitudes.
-      const bx = x * ct + y * st;
-      const by = -x * st + y * ct;
-      const warp = fbm3(bx * 1.6 + 7, by * 1.6, z * 1.6, 2) - 0.5;
-      const c = fbm3(bx * 2.2 + warp * 2.2, by * 6 + warp * 1.6, z * 2.2 + warp, 4);
+      // The planet's own frame (undoing the tilt, then the turn), so the clouds follow its
+      // latitudes and the land is where it is on Earth.
+      const by = y * ct + z * st;
+      const z1 = -y * st + z * ct;
+      const bx = x * cs - z1 * ss;
+      const bz = x * ss + z1 * cs;
+      const warp = fbm3(bx * 1.6 + 7, by * 1.6, bz * 1.6, 2) - 0.5;
+      const c = fbm3(bx * 2.2 + warp * 2.2, by * 6 + warp * 1.6, bz * 2.2 + warp, 4);
       const lat = Math.abs(by);
       // Cloud gathers in bands (the tropics and the stormy mid-latitudes) and thins elsewhere.
       const band = 0.75 + 0.25 * Math.cos(lat * 9);
       const cloud = smoothstep(0.44, 0.7, c * band + 0.06) * 0.92;
-      const ice = smoothstep(0.88, 0.95, lat + 0.03 * (c - 0.5));
+      const land =
+        globe.land?.((Math.asin(by) * 180) / Math.PI, (Math.atan2(bx, bz) * 180) / Math.PI) ?? 0;
+      // Ice: the poles' sea ice, and land from about 65° (Greenland, Antarctica).
+      const ice = Math.max(
+        smoothstep(0.88, 0.95, lat + 0.03 * (c - 0.5)),
+        land * smoothstep(0.86, 0.93, lat + 0.06 * (c - 0.5)),
+      );
       const white = Math.max(cloud, ice);
-      const deep = noise3(bx * 3 + 3, by * 3, z * 3);
-      const ocean = [mix(4, 14, deep), mix(20, 46, deep), mix(48, 96, deep)];
+      const deep = noise3(bx * 3 + 3, by * 3, bz * 3);
+      // Land: green in the wet tropics and high latitudes, dry tan in the subtropical belts.
+      const dry = smoothstep(
+        0.45,
+        0.8,
+        Math.exp(-(((lat - 0.42) / 0.16) ** 2)) + 0.5 * (deep - 0.5),
+      );
+      const ground = [mix(38, 150, dry), mix(70, 124, dry), mix(34, 82, dry)];
+      const sea = [mix(4, 14, deep), mix(20, 46, deep), mix(48, 96, deep)];
+      const ocean = sea.map((v, ch) => mix(v, ground[ch]!, land));
       const ndl = x * lx + y * ly + z * lz;
       const day = smoothstep(-0.14, 0.28, ndl);
       const lit = Math.max(0, ndl) ** 0.8 * 1.05 + 0.06 * day;
       const limb = 0.62 + 0.38 * z;
-      const glint = (1 - white) * day * Math.max(0, x * hx + y * hy + z * hz) ** 160 * 120;
+      const glint =
+        (1 - white) * (1 - land) * day * Math.max(0, x * hx + y * hy + z * hz) ** 160 * 120;
       const air = (1 - z) ** 3 * (0.1 + 0.9 * day) * 0.7;
       const k = (j * size + i) * 4;
       for (let ch = 0; ch < 3; ch++) {
@@ -113,12 +145,12 @@ export function planetPixels(size: number, light: V3): Uint8ClampedArray {
 }
 
 /** The planet rendered into its own canvas, `size` px square. */
-export function planetSprite(size: number, light: V3): HTMLCanvasElement {
+export function planetSprite(size: number, light: V3, globe?: PlanetGlobe): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
   const image = ctx.createImageData(size, size);
-  image.data.set(planetPixels(size, light));
+  image.data.set(planetPixels(size, light, globe));
   ctx.putImageData(image, 0, 0);
   return canvas;
 }
