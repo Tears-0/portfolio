@@ -1,0 +1,36 @@
+---
+// Transition C · Boot (Now → 1999): into the PC's monitor, which becomes a CRT and powers
+// on from a dot, then boots to the grid. Grey box (R3) until R6.
+// Decorative only: hidden from assistive technology, and stacked mode leaves transitions out.
+// Its light (the dot) is where the time machine's travel cuts in.
+import '../scenes/greybox.css';
+import type { SceneDef } from '../scenes/registry';
+import Beat from './Beat.astro';
+import SceneLayer from './SceneLayer.astro';
+
+interface Props {
+  scene: SceneDef;
+}
+const { scene } = Astro.props;
+---
+
+<SceneLayer scene={scene}>
+  <Beat scene="boot" beat="monitor">
+    <div class="gb-decor">
+      <p class="gb-decor-label">Into the monitor</p>
+    </div>
+  </Beat>
+
+  <Beat scene="boot" beat="power-on">
+    <div class="gbx-light"></div>
+    <div class="gb-decor">
+      <p class="gb-decor-label">The screen becomes a CRT and powers on from a dot</p>
+    </div>
+  </Beat>
+
+  <Beat scene="boot" beat="boot">
+    <div class="gb-decor">
+      <p class="gb-decor-label">Boot to the grid</p>
+    </div>
+  </Beat>
+</SceneLayer>

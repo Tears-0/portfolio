@@ -55,24 +55,25 @@
     --gauge-width: 7rem;
   }
 
-  [data-era='2099'] {
-    --era-bg: #07090d;
+  /* The four eras (spec v3): the backgrounds the grey boxes stand on until each act's art pass. */
+  [data-era='2999'] {
+    --era-bg: #04060b;
     --accent: #9fe7f5;
+  }
+
+  [data-era='2099'] {
+    --era-bg: #0b0614;
+    --accent: #ff3df0;
+  }
+
+  [data-era='now'] {
+    --era-bg: #17140e;
+    --accent: #ffc857;
   }
 
   [data-era='1999'] {
     --era-bg: #05080a;
     --accent: #39ff7a;
-  }
-
-  [data-era='1888'] {
-    --era-bg: #1c1410;
-    --accent: #d9b25f;
-  }
-
-  [data-era='1350'] {
-    --era-bg: #10163a;
-    --accent: #f5d98b;
   }
 }
 

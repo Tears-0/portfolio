@@ -1,6 +1,6 @@
 # The bookshelf in the room (Act III) and the static page; the origin note rides on the home
-# photo. TBD (7 Dec 2026): the closing line was written for v2's 1350 and is rewritten later;
-# until R3 removes 1350, v2's Act IV still inks it on the parchment.
+# photo. TBD (7 Dec 2026): the closing line was written for v2's 1350, which R3 removed; only the
+# static page still shows it, until it is rewritten.
 main:
   closingLine: Before there was silicon or steam, there was only the desire to weave order from the void.
   body: '[add 60–100 words in your own voice: why you build, what draws you to small-data problems and efficient systems, and what kind of work you want next]'

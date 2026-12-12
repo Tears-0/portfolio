@@ -5,10 +5,11 @@ import { SCENES } from '../../src/scenes/registry';
 const act = SCENES.find((s) => s.id === 'act-1999')!;
 const rest = (id: string) => act.beats.find((b) => b.id === id)!.rest!;
 
-describe('Act II · 1999', () => {
+describe('Act IV · 1999', () => {
   it('has each cartridge out of the rack at its window’s rest point', () => {
     expect(activeCartridge(act.from, act.beats)).toBe(0);
-    for (const n of [1, 2, 3, 4]) expect(activeCartridge(rest(`project-${n}`), act.beats)).toBe(n);
+    for (const n of [1, 2, 3, 4, 5, 6])
+      expect(activeCartridge(rest(`project-${n}`), act.beats)).toBe(n);
   });
 
   it('puts every cartridge back for the console', () => {

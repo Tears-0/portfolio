@@ -1,6 +1,7 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { identityFacts, type Fact } from './identity';
 import { publishText } from './placeholder';
+import type { EraId } from '../scenes/registry';
 import { RESUME_FILE } from './resume-file';
 
 /**
@@ -72,7 +73,7 @@ export async function getArchitecture(): Promise<CollectionEntry<'architecture'>
 
 export async function getEras() {
   return (await getCollection('eras'))
-    .map((era) => ({ id: era.id as '2099' | '1999' | '1888' | '1350', ...era.data }))
+    .map((era) => ({ id: era.id as EraId, ...era.data }))
     .sort((a, b) => b.year - a.year);
 }
 

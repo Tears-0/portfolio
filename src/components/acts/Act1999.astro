@@ -1,6 +1,7 @@
 ---
-// Act II · 1999 · The Cybernet Grid. A cyber deck jacked into a neon data frontier:
-// phosphor on black, a grid horizon, a cartridge rack, bevelled windows and a console.
+// Act IV · 1999 · The Silicon Mirage. Inside the room's PC: a cyber deck jacked into a neon
+// data frontier. Phosphor on black, a grid horizon, a rack of six cartridges (every project),
+// bevelled windows, a console, and the mail window at the end of the descent.
 import '@fontsource-variable/noto-sans';
 import '@fontsource-variable/pixelify-sans';
 import '@fontsource/vt323';
@@ -8,24 +9,31 @@ import type { CollectionEntry } from 'astro:content';
 import '../../scenes/act-1999/act-1999.css';
 import benchmarkCsv from '../../data/benchmark.csv?raw';
 import { parseBenchmark } from '../../lib/benchmark';
-import { STATUS_LABEL, caseStudyReady, formatPeriod } from '../../lib/content';
+import {
+  RESUME_PDF,
+  STATUS_LABEL,
+  caseStudyReady,
+  formatPeriod,
+  splitEmail,
+} from '../../lib/content';
 import { SHOW_DRAFTS, hasPlaceholder, publishMetric, publishText } from '../../lib/placeholder';
 import { SUGGESTED, runCommand, type CliData } from '../../scenes/act-1999/cli';
 import type { SceneDef } from '../../scenes/registry';
 import BenchmarkChart from '../BenchmarkChart.astro';
 import Beat from '../Beat.astro';
+import Email from '../Email.astro';
 import GridHorizon from '../GridHorizon.astro';
 import SceneLayer from '../SceneLayer.astro';
 
 interface Props {
   scene: SceneDef;
-  /** Featured projects in order; the scroll map has one rest point for each of the first four. */
+  /** Every project in order; the scroll map has one rest point for each of the first six. */
   projects: CollectionEntry<'projects'>[];
   profile: CollectionEntry<'profile'>['data'];
 }
 const { scene, projects, profile } = Astro.props;
 
-const shown = projects.slice(0, 4).map((project, i) => {
+const shown = projects.slice(0, 6).map((project, i) => {
   const beat = scene.beats.find((b) => b.id === `project-${i + 1}`);
   return {
     project,
@@ -62,6 +70,9 @@ const cliData: CliData = {
 const cliJson = JSON.stringify(cliData).replace(/</g, '\\u003c');
 const consoleRest = scene.beats.find((b) => b.id === 'console')?.rest ?? scene.to;
 // What the screen shows before anyone types (and all that shows without JavaScript).
+const mail = splitEmail(profile.links.email);
+// Cloudflare's published always-pass test key unless the build sets the real one (DEPLOY.md).
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 const bootLines = [
   'CYBERGRID DECK v1.999 · type help, or pick a command below',
   '> ls projects',
@@ -69,10 +80,9 @@ const bootLines = [
 ];
 ---
 
-<SceneLayer scene={scene} anchor="works" heading="1999 · Works">
+<SceneLayer scene={scene} anchor="works" heading="1999 · The Silicon Mirage">
   <GridHorizon />
   <div class="a2-crt" aria-hidden="true"></div>
-  <div class="a2-flicker" aria-hidden="true" data-a2-flicker></div>
 
   <nav class="a2-rack" aria-label="Cartridges" data-a2-rack>
     <p class="a2-rack-label" aria-hidden="true">
@@ -240,6 +250,113 @@ const bootLines = [
       <script is:inline type="application/json" id="cli-data" set:html={cliJson} />
     </section>
   </Beat>
+
+  <Beat scene="act-1999" beat="contact" id="contact">
+    <section class="a2-window a2-mail" aria-labelledby="contact-title" data-mail>
+      <header class="a2-titlebar">
+        <h3 class="a2-titlebar-text" id="contact-title" tabindex="-1">
+          mail · write to {profile.displayName}
+        </h3>
+      </header>
+      <div class="a2-pane">
+        <form
+          method="post"
+          action="/api/contact"
+          novalidate
+          aria-describedby="mail-intro"
+          data-mail-form
+          data-sitekey={siteKey}
+        >
+          <p id="mail-intro">All three fields are needed. I reply by email.</p>
+          <div class="a2-field">
+            <label for="mail-name">Name</label>
+            <input
+              id="mail-name"
+              name="name"
+              autocomplete="name"
+              required
+              maxlength="100"
+              aria-describedby="mail-name-error"
+            />
+            <p class="a2-error" id="mail-name-error" hidden></p>
+          </div>
+          <div class="a2-field">
+            <label for="mail-email">Email</label>
+            <input
+              id="mail-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              maxlength="254"
+              aria-describedby="mail-email-error"
+            />
+            <p class="a2-error" id="mail-email-error" hidden></p>
+          </div>
+          <div class="a2-field">
+            <label for="mail-message">Message</label>
+            <textarea
+              id="mail-message"
+              name="message"
+              rows="4"
+              required
+              maxlength="5000"
+              aria-describedby="mail-message-error"
+            ></textarea>
+            <p class="a2-error" id="mail-message-error" hidden></p>
+          </div>
+          <div class="a2-honey" aria-hidden="true">
+            <label>
+              Leave this empty <input name="website" tabindex="-1" autocomplete="off" />
+            </label>
+          </div>
+          <div data-mail-turnstile></div>
+          <p>
+            <button class="a2-btn" type="submit">
+              Send
+            </button>
+          </p>
+          <p class="a2-mail-status" role="status" data-mail-status></p>
+          <noscript>
+            <p>
+              The form needs JavaScript to check that you are not a bot.
+              {mail && ` You can also write to ${mail.user} [at] ${mail.domain}.`}
+            </p>
+          </noscript>
+        </form>
+        <ul class="a2-links" aria-label="Other ways to reach me">
+          {profile.links.email && (
+            <li>
+              <Email email={profile.links.email} />
+            </li>
+          )}
+          {profile.links.linkedin ? (
+            <li>
+              <a href={profile.links.linkedin}>LinkedIn</a>
+            </li>
+          ) : (
+            SHOW_DRAFTS && <li class="draft">LinkedIn [add]</li>
+          )}
+          {profile.links.github ? (
+            <li>
+              <a href={profile.links.github}>GitHub</a>
+            </li>
+          ) : (
+            SHOW_DRAFTS && <li class="draft">GitHub [add]</li>
+          )}
+          <li>
+            <a href="/resume">Resume</a> ·{' '}
+            <a href={RESUME_PDF} download>
+              PDF
+            </a>
+          </li>
+          <li>
+            <a href="/colophon">How this site was built, and credits</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </Beat>
 </SceneLayer>
 
 <script>
@@ -250,5 +367,14 @@ const bootLines = [
       import('../../scenes/act-1999/console').then(({ mountConsole }) => mountConsole(root));
     if ('requestIdleCallback' in window) requestIdleCallback(() => void load(), { timeout: 2500 });
     else setTimeout(() => void load(), 800);
+  }
+
+  // So does the mail window; Turnstile itself waits until the visitor reaches it (mail.ts).
+  const mail = document.querySelector<HTMLElement>('[data-mail]');
+  if (mail) {
+    const load = () =>
+      import('../../scenes/act-1999/mail').then(({ mountMail }) => mountMail(mail));
+    if ('requestIdleCallback' in window) requestIdleCallback(() => void load(), { timeout: 3000 });
+    else setTimeout(() => void load(), 1000);
   }
 </script>

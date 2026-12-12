@@ -936,6 +936,14 @@ Built on 7 Dec 2026 on `phase/R2`. The eras record moved to R3: the time machine
 
 #### R3 · Grey box of the new descent (3–5 days)
 
+Built on 7 Dec 2026 on `phase/R3`. Differences from the plan below:
+
+- Shatter's CRT stage and power loss's collapse live in git history (commit 9069c29, `src/scenes/t-shatter/` and `src/scenes/t-power-loss/`), not as files; R6 restores what it needs from there.
+- The travel's timings: the arms fade for 400 ms, the black comes up for 300 ms before the cut, the quote shows for at least 1.5 s (longer while the destination loads), the overlay fades for 300 ms, and the self-scroll takes 3 s. Any input during the quote hands the page back at the cut; any scroll, touch or key during the self-scroll stops it there.
+- The gauge's interim skins: the laser reticle, tinted with each era's accent, for 2999, 2099 and Now, and the pixel scrollbar for 1999; it morphs only through the boot.
+- Two R7 items came forward, because removing 1350 took the contact portal with it: Act IV already shows all six cartridges, and the mail form now sits in a plain 1999 window at the end of Act IV. R7 still restyles it as a mail client and adds the modem status line.
+- The grey boxes share `src/scenes/greybox.css`; each art pass replaces its own act's.
+
 - `registry.ts`: the seven scenes at their new ranges, with their beats, rest points and anchors from the scroll map; `SceneId` and `EraId` updated.
 - `eras.yaml` (moved here from R2): the four eras (2999, 2099, Now, 1999) with titles, dreams, anchors (`#stars`, `#earth`, `#room`, `#works`), charge colours and the chosen quotes; `sign` leaves the schema.
 - `descent.astro` and the act components: `Act2999`, `Act2099` (new), `ActNow`, `Act1999` (moved), and `TransitionContraction`, `TransitionNoon`, `TransitionBoot`, each with grey boxes for its beats.

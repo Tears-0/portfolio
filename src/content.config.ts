@@ -31,7 +31,7 @@ const eras = defineCollection({
     anchor: z.string(),
     /** Prologue charge colour: particles, light and palms while this era is the target. */
     charge: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
-    sign: z.enum(['circuit', 'gear', 'astrolabe']).optional(),
+    /** Shown under the light while the time machine travels here. */
     quote: quote.optional(),
   }),
 });

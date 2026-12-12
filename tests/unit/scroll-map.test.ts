@@ -21,7 +21,7 @@ describe('scroll map', () => {
     });
   });
 
-  it('alternates acts and transitions, newest era first', () => {
+  it('alternates acts and transitions, furthest future first', () => {
     expect(SCENES.map((s) => s.kind)).toEqual([
       'act',
       'transition',
@@ -32,10 +32,10 @@ describe('scroll map', () => {
       'act',
     ]);
     expect(SCENES.filter((s) => s.kind === 'act').map((s) => s.era)).toEqual([
+      '2999',
       '2099',
+      'now',
       '1999',
-      '1888',
-      '1350',
     ]);
   });
 
@@ -67,29 +67,49 @@ describe('scroll map', () => {
   });
 
   it('maps every deep link in the spec to a rest point', () => {
-    expect(ANCHORS).toEqual({ top: 0, works: 300, engine: 640, origin: 960, contact: 1080 });
+    expect(ANCHORS).toEqual({
+      top: 0,
+      stars: 100,
+      earth: 280,
+      room: 520,
+      works: 780,
+      contact: 1080,
+    });
   });
 
   it('finds the scene and beat under a scroll position', () => {
-    expect(sceneAt(0).id).toBe('act-2099');
-    expect(sceneAt(150).id).toBe('shatter');
-    expect(sceneAt(1100).id).toBe('act-1350');
-    expect(beatAt(300)?.id).toBe('project-1');
-    expect(beatAt(640)?.id).toBe('overview');
+    expect(sceneAt(0).id).toBe('act-2999');
+    expect(sceneAt(150).id).toBe('contraction');
+    expect(sceneAt(500).id).toBe('act-now');
+    expect(sceneAt(1100).id).toBe('act-1999');
+    expect(beatAt(100)?.id).toBe('starmap');
+    expect(beatAt(340)?.id).toBe('windows');
+    expect(beatAt(820)?.id).toBe('project-1');
+    expect(beatAt(1080)?.id).toBe('contact');
+  });
+
+  it('gives every transition one point of light, where the travel cuts in', () => {
+    for (const scene of SCENES) {
+      if (scene.kind === 'act') expect(scene.light).toBeUndefined();
+      else expect(scene.light).toBeGreaterThan(scene.from);
+      if (scene.light !== undefined) expect(scene.light).toBeLessThan(scene.to);
+    }
   });
 });
 
 describe('gauge year readout', () => {
-  it('starts at 2099.00 and ticks down as scrolling begins', () => {
-    expect(formatYear(0)).toBe('2099.00');
-    expect(formatYear(10)).toBe('2098.97');
+  it('starts at 2999.00 and ticks down as the stars move', () => {
+    expect(formatYear(0)).toBe('2999.00');
+    expect(formatYear(10)).toBe('2998.97');
+    expect(formatYear(300)).toMatch(/^\d{4}$/);
   });
 
-  it('lands on each era year at the start of its act and ends at 1350', () => {
-    expect(yearAt(250)).toBe(1999);
-    expect(yearAt(600)).toBe(1888);
-    expect(yearAt(900)).toBe(1350);
-    expect(yearAt(1100)).toBe(1350);
+  it('lands on each era year at the start of its act, and holds Now through the room', () => {
+    expect(yearAt(250)).toBe(2099);
+    expect(yearAt(500)).toBe(2026);
+    expect(yearAt(600)).toBe(2026);
+    expect(yearAt(750)).toBe(1999);
+    expect(yearAt(1100)).toBeLessThanOrEqual(1999);
   });
 
   it('never runs forward in time', () => {
@@ -99,10 +119,10 @@ describe('gauge year readout', () => {
 
 describe('scene distance (preloading and dormancy)', () => {
   it('counts the scenes between a scene and the visitor', () => {
-    expect(sceneSteps('act-1999', 300)).toBe(0);
-    expect(sceneSteps('shatter', 300)).toBe(1);
-    expect(sceneSteps('power-loss', 300)).toBe(1);
-    expect(sceneSteps('act-2099', 300)).toBe(2);
-    expect(sceneSteps('act-1350', 300)).toBe(4);
+    expect(sceneSteps('act-2099', 300)).toBe(0);
+    expect(sceneSteps('contraction', 300)).toBe(1);
+    expect(sceneSteps('noon', 300)).toBe(1);
+    expect(sceneSteps('act-2999', 300)).toBe(2);
+    expect(sceneSteps('act-1999', 300)).toBe(4);
   });
 });

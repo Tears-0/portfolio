@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ANCHORS, SCENES, sceneAt } from '../scenes/registry';
+import { ANCHORS, SCENES, sceneAt, travelPlan } from '../scenes/registry';
 import { createGauge, type Gauge } from './gauge';
 import { activates, allowsPaging, isTyping } from './keys';
 import { createMarkers, type Markers } from './markers';
@@ -17,7 +17,7 @@ import {
 } from './navigation';
 import { createParticles, type Particles } from './particles';
 import { initStacked } from './stacked';
-import { initTimeMachine, type EraData } from './time-machine';
+import { SELF_SCROLL_S, initTimeMachine, type EraData } from './time-machine';
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -162,8 +162,8 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
     void goTo(target);
   });
 
-  // Deep links (#works, #engine, #origin, #contact, a cartridge's #project-…) land on their
-  // rest point. A window's close button, and the console's Skip, move on to the next one.
+  // Deep links (#stars, #earth, #room, #works, #contact, a cartridge's #project-…) land on
+  // their rest point. A window's close button, and the console's Skip, move on to the next one.
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
       return;
@@ -212,19 +212,50 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
     onUpdate: onScroll,
   });
 
+  /**
+   * The travel's last leg: the page scrolls itself from the cut to the era's first rest point.
+   * Any scroll, touch or key of the visitor's stops it there (autoKill); resolves true if it
+   * got all the way.
+   */
+  const selfScroll = (vh: number) =>
+    new Promise<boolean>((resolve) => {
+      gsap.to(window, {
+        scrollTo: {
+          y: vhToY(vh, window.innerHeight),
+          autoKill: true,
+          onAutoKill: () => resolve(false),
+        },
+        duration: SELF_SCROLL_S,
+        ease: 'power1.inOut',
+        overwrite: true,
+        onComplete: () => resolve(true),
+        onInterrupt: () => resolve(false),
+      });
+    });
+
   initTimeMachine(
     document.querySelector<HTMLElement>('[data-time-machine]')!,
-    document.querySelector<HTMLElement>('[data-tm-loading]')!,
+    document.querySelector<HTMLElement>('[data-tm-travel]')!,
     eras,
     {
       isActive: () => vhNow() < PROLOGUE_END_VH,
       preload: async (era) => {
-        const vh = ANCHORS[era.anchor] ?? 0;
-        await Promise.all(neighbours(vh).map((s) => master.ensureLoaded(s.id)));
+        const { cut, rest } = travelPlan(era.id);
+        const scenes = new Set([...neighbours(cut), ...neighbours(rest)]);
+        await Promise.all([...scenes].map((s) => master.ensureLoaded(s.id)));
       },
-      // The jump lands behind the loading screen, which hands focus over as it closes.
-      travelTo: async (era) => {
-        await goTo(ANCHORS[era.anchor] ?? 0, { instant: true });
+      // The match cut: the page lands, behind the black, on the incoming transition's light.
+      cut: (era) => goTo(travelPlan(era.id).cut, { instant: true }),
+      arrive: async (era) => {
+        const { rest } = travelPlan(era.id);
+        // With reduced motion there is no self-scroll: one jump after the quote.
+        if (reduced) {
+          await goTo(rest, { instant: true });
+          return headingFor(era.anchor);
+        }
+        await master.ensureLoaded(sceneAt(rest).id);
+        if (!(await selfScroll(rest))) return null;
+        ScrollTrigger.update();
         return headingFor(era.anchor);
       },
       particles: prologueParticles(reduced),
@@ -277,15 +308,19 @@ function startStacked({ eras, gauge, markers, reduced }: Shared) {
     next.focus({ preventScroll: true });
   });
 
+  // Stacked has no transitions to cut into: after the quote the page goes to the era's act.
   initTimeMachine(
     document.querySelector<HTMLElement>('[data-time-machine]')!,
-    document.querySelector<HTMLElement>('[data-tm-loading]')!,
+    document.querySelector<HTMLElement>('[data-tm-travel]')!,
     eras,
     {
       isActive: () => window.scrollY < window.innerHeight * 0.5,
       preload: async () => {},
-      travelTo: async (era) => {
-        document.getElementById(era.anchor)?.scrollIntoView({ block: 'start' });
+      cut: async () => {},
+      arrive: async (era) => {
+        document
+          .getElementById(era.anchor)
+          ?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
         return headingFor(era.anchor);
       },
       particles: prologueParticles(reduced),

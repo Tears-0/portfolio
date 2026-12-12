@@ -1,0 +1,32 @@
+---
+// The time machine's travel (storyboard P3–P4). No loading screen: on release the arms fade and
+// the held star is left alone; the page cuts to the destination transition's own light (a
+// match cut), the era's quote shows under it, then the page scrolls itself the rest of the way
+// to the era's first rest point. Any input during the quote hands control back.
+interface Props {
+  eras: readonly unknown[];
+}
+const { eras } = Astro.props;
+---
+
+<div
+  class="tm-travel"
+  data-tm-travel
+  data-phase=""
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="tm-travel-title"
+>
+  <div class="tm-travel-light" data-tm-travel-light aria-hidden="true"></div>
+  <div class="tm-travel-text">
+    <h2 class="tm-travel-title" id="tm-travel-title" data-tm-travel-title tabindex="-1"></h2>
+    <figure>
+      <blockquote>
+        <p data-tm-quote></p>
+      </blockquote>
+      <figcaption data-tm-by></figcaption>
+    </figure>
+  </div>
+</div>
+<script is:inline type="application/json" id="era-data" set:html={JSON.stringify(eras)} />

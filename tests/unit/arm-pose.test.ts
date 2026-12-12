@@ -14,7 +14,7 @@ import {
   type Quat,
   type Side,
   type Vec3,
-} from '../../src/scenes/act-2099/arm-pose';
+} from '../../src/scenes/prologue/arm-pose';
 
 /** Each node's rest position in model space, read from the .glb file's JSON chunk. */
 function restPositions(file: string) {

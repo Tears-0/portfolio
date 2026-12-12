@@ -8,7 +8,6 @@ export interface EraData {
   title: string;
   anchor: string;
   charge: string;
-  sign?: 'circuit' | 'gear' | 'astrolabe';
   quote?: { text: string; by: string; source: string };
 }
 
@@ -17,20 +16,33 @@ export interface TimeMachineOptions {
   isActive(): boolean;
   /** Loads what the destination needs. */
   preload(era: EraData): Promise<void>;
-  /** Jumps to the era's first rest point and returns the heading to focus there. */
-  travelTo(era: EraData): Promise<HTMLElement | null>;
+  /** The match cut: puts the page, at once and out of sight, on the destination's light. */
+  cut(era: EraData): Promise<void>;
+  /**
+   * After the quote, takes the page the rest of the way to the era's first rest point. Resolves
+   * with what to focus there, or null when the visitor took over on the way.
+   */
+  arrive(era: EraData): Promise<HTMLElement | null>;
   /** The particle surge while charging; left out with reduced motion. */
   particles?: Particles;
 }
 
 /** Holding the light skips one era every 1.5 s. */
 export const STEP_MS = 1500;
-/** The loading screen always plays its full sequence, even when nothing is left to load. */
-export const MIN_LOADING_MS = 5000;
+/** On release the arms and the particles fade and the star is left alone (P3). */
+export const FADE_MS = 400;
+/** The black comes up over the page (prologue.css) before the cut, so the jump is not seen. */
+export const DARK_MS = 300;
+/** The quote shows for at least this long, longer while the destination is still loading. */
+export const QUOTE_MS = 1500;
+/** The overlay's fade as the page starts to scroll itself (prologue.css). */
+export const LEAVE_MS = 300;
+/** How long the self-scroll from the cut to the era's first rest point takes. */
+export const SELF_SCROLL_S = 3;
 
 /**
  * How many eras back a hold of `elapsed` ms reaches, up to `jumps`. The machine only travels
- * back in time: 2099 is where the visitor already is, so 0 means "not far enough" and the
+ * back in time: 2999 is where the visitor already is, so 0 means "not far enough" and the
  * release cancels.
  */
 export function erasBack(elapsed: number, jumps: number): number {
@@ -40,10 +52,16 @@ export function erasBack(elapsed: number, jumps: number): number {
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** Input that hands the page back to the visitor during the quote. */
+const TAKEOVER = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+
 /**
- * The prologue's time machine: press and hold the light to charge, release to travel.
- * Grey box for M1: the ring, readout and loading screen work; hands, particles and
- * constellations are drawn in M2.
+ * The prologue's time machine: press and hold the light to charge, release to travel. There is
+ * no loading screen: the arms fade and the star is left alone (P3); the page cuts behind black
+ * to the destination transition's own light, in the middle of the screen, while the era's
+ * quote shows (P4); then the overlay fades and the page scrolls itself to the era's first rest
+ * point. Escape before the cut comes back to the prologue; any input after it hands the page
+ * back to the visitor.
  */
 export function initTimeMachine(
   root: HTMLElement,
@@ -55,7 +73,7 @@ export function initTimeMachine(
   const segments = [...root.querySelectorAll<SVGElement>('[data-tm-segment]')];
   const yearEl = root.querySelector<HTMLElement>('[data-tm-year]')!;
   const titleEl = root.querySelector<HTMLElement>('[data-tm-title]')!;
-  const loadingTitle = overlay.querySelector<HTMLElement>('[data-tm-loading-title]')!;
+  const travelTitle = overlay.querySelector<HTMLElement>('[data-tm-travel-title]')!;
   const quoteText = overlay.querySelector<HTMLElement>('[data-tm-quote]')!;
   const quoteBy = overlay.querySelector<HTMLElement>('[data-tm-by]')!;
   const { particles } = opts;
@@ -63,13 +81,14 @@ export function initTimeMachine(
     ...document.querySelectorAll<HTMLElement>('[data-inert-while-travelling]'),
   ];
 
-  const now = eras[0]!; // 2099: its colour while charging, never a destination
+  const now = eras[0]!; // 2999: its colour while charging, never a destination
   const destinations = eras.slice(1);
 
   let charging = false;
   let pressedAt = 0;
   let frame = 0;
-  let loading: { cancel(): void } | null = null;
+  /** The trip under way: before the cut it can be cancelled; after it, handed back. */
+  let trip: { cut: boolean; stop(): void } | null = null;
 
   function render(elapsed: number) {
     // From the clock, not from the last frame drawn: frames stall in background tabs.
@@ -96,7 +115,7 @@ export function initTimeMachine(
   }
 
   function press() {
-    if (charging || loading) return;
+    if (charging || trip) return;
     charging = true;
     pressedAt = performance.now();
     root.dataset.state = 'charging';
@@ -125,43 +144,79 @@ export function initTimeMachine(
     if (charging) stop();
   };
 
+  /** Before the cut the page holds still: no scrolling, and no other key acts. */
+  const holdStill = (e: Event) => {
+    if (!trip || trip.cut) return;
+    if (e instanceof KeyboardEvent && e.key === 'Escape') return;
+    e.preventDefault();
+  };
+
   async function travel(era: EraData) {
-    loadingTitle.textContent = `${era.year} · ${era.title}`;
+    if (trip) return;
+    // P3: the star is left alone where it was held.
+    const box = light.getBoundingClientRect();
+    overlay.style.setProperty('--x', `${box.left + box.width / 2}px`);
+    overlay.style.setProperty('--y', `${box.top + box.height / 2}px`);
+    overlay.style.setProperty('--charge', era.charge);
+    travelTitle.textContent = `${era.year} · ${era.title}`;
     quoteText.textContent = era.quote ? `“${era.quote.text}”` : '';
     quoteBy.textContent = era.quote ? `${era.quote.by}, ${era.quote.source}` : '';
-    overlay.dataset.sign = era.sign ?? '';
-    overlay.style.setProperty('--charge', era.charge);
-    overlay.dataset.slow = 'false';
+    overlay.dataset.phase = 'alone';
     overlay.hidden = false;
-    overlay.classList.remove('is-open');
-    void overlay.offsetWidth; // restart the 5 s CSS sequence
-    overlay.classList.add('is-open');
+    root.dataset.state = 'travelling';
     for (const el of inertWhileTravelling) el.inert = true;
-    loadingTitle.focus();
-
-    // Past 5 s and still loading: the sign keeps turning and a plain progress line shows.
-    const slowTimer = setTimeout(() => (overlay.dataset.slow = 'true'), MIN_LOADING_MS);
+    travelTitle.focus({ preventScroll: true });
 
     let cancelled = false;
+    let handBack = () => {};
+    const handedBack = new Promise<'handed back'>((resolve) => {
+      handBack = () => resolve('handed back');
+    });
     const close = () => {
-      clearTimeout(slowTimer);
-      overlay.classList.remove('is-open');
-      overlay.hidden = true;
+      for (const type of TAKEOVER) window.removeEventListener(type, handBack, true);
       for (const el of inertWhileTravelling) el.inert = false;
-      loading = null;
+      root.dataset.state = 'idle';
+      trip = null;
     };
-    loading = {
-      cancel() {
+    trip = {
+      cut: false,
+      stop() {
+        if (this.cut) return handBack();
+        // Escape before the cut: back to the prologue, as if nothing happened.
         cancelled = true;
         close();
-        light.focus();
+        overlay.hidden = true;
+        overlay.dataset.phase = '';
+        light.focus({ preventScroll: true });
       },
     };
+    const current = trip;
+    const ready = opts.preload(era).catch(() => {});
 
-    await Promise.all([opts.preload(era), delay(MIN_LOADING_MS)]);
+    await delay(FADE_MS);
     if (cancelled) return;
-    const heading = await opts.travelTo(era);
+    overlay.dataset.phase = 'quote'; // the black comes up and the light moves to the middle
+    await delay(DARK_MS);
+    if (cancelled) return;
+    await opts.cut(era);
+    if (cancelled) return;
+    current.cut = true;
+    // P4: the quote shows over the cut; any input from here hands the page back.
+    for (const type of TAKEOVER) window.addEventListener(type, handBack, true);
+    const how = await Promise.race([Promise.all([ready, delay(QUOTE_MS)]), handedBack]);
+
+    overlay.dataset.phase = 'leaving';
     close();
+    setTimeout(() => {
+      if (overlay.dataset.phase !== 'leaving') return;
+      overlay.hidden = true;
+      overlay.dataset.phase = '';
+    }, LEAVE_MS);
+    if (how === 'handed back') {
+      travelTitle.blur();
+      return;
+    }
+    const heading = await opts.arrive(era);
     heading?.focus({ preventScroll: true });
   }
 
@@ -189,15 +244,18 @@ export function initTimeMachine(
   light.addEventListener('blur', cancel);
   // Scrolling during a hold cancels it; the scroll itself starts the descent.
   window.addEventListener('wheel', cancel, { passive: true });
+  window.addEventListener('wheel', holdStill, { passive: false });
+  window.addEventListener('touchmove', holdStill, { passive: false });
+  window.addEventListener('keydown', holdStill, true);
 
-  // Keys 2–4 jump straight to 1999, 1888 and 1350: their places on the timeline.
+  // Keys 2–4 travel straight to 2099, Now and 1999: their places on the timeline.
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (loading) loading.cancel();
+      if (trip) trip.stop();
       else cancel();
       return;
     }
-    if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || loading || charging) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || trip || charging) return;
     if (!/^[2-4]$/.test(e.key) || !opts.isActive()) return;
     e.preventDefault();
     void travel(destinations[Number(e.key) - 2]!);

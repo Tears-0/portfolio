@@ -1,4 +1,4 @@
-/* Act II · 1999 · The Cybernet Grid. Palette and type from the spec: phosphor on black,
+/* Act IV · 1999 · The Silicon Mirage. Palette and type from the spec: phosphor on black,
    bevelled windows, a glowing terminal. Snappy 0–150 ms UI with steps() motion; nothing
    blinks more than twice a second or flashes more than three times a second. Long text
    uses --a2-text on panes, never pure neon; pixel fonts are for titles and labels only. */
@@ -103,51 +103,6 @@
     opacity: 1;
   }
 
-  /* Exit hint: the picture dims and flickers as if losing power (low amplitude, < 2 a second). */
-  .a2-flicker {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    background: #000;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .a2-flicker::after {
-    position: absolute;
-    inset: 0;
-    background: rgb(200 255 217 / 7%);
-    opacity: 0;
-    content: '';
-  }
-
-  .is-flickering .a2-flicker::after {
-    animation: a2-flicker 1.3s steps(1, end) infinite;
-  }
-
-  @keyframes a2-flicker {
-    0%,
-    100% {
-      opacity: 0;
-    }
-
-    38% {
-      opacity: 1;
-    }
-
-    44% {
-      opacity: 0;
-    }
-
-    81% {
-      opacity: 0.6;
-    }
-
-    86% {
-      opacity: 0;
-    }
-  }
-
   /* ── The grid horizon behind the act ───────────────────────────────────── */
 
   html:not([data-mode='descent']) [data-scene='act-1999'] .grid-horizon {
@@ -227,7 +182,9 @@
   [data-active='1'] .a2-cart[data-cart='1'],
   [data-active='2'] .a2-cart[data-cart='2'],
   [data-active='3'] .a2-cart[data-cart='3'],
-  [data-active='4'] .a2-cart[data-cart='4'] {
+  [data-active='4'] .a2-cart[data-cart='4'],
+  [data-active='5'] .a2-cart[data-cart='5'],
+  [data-active='6'] .a2-cart[data-cart='6'] {
     box-shadow:
       0 0 0 1px var(--a2-amber),
       0 0 18px rgb(255 176 0 / 30%);
@@ -236,14 +193,18 @@
   [data-active='1'] .a2-cart[data-cart='1'],
   [data-active='2'] .a2-cart[data-cart='2'],
   [data-active='3'] .a2-cart[data-cart='3'],
-  [data-active='4'] .a2-cart[data-cart='4'] {
+  [data-active='4'] .a2-cart[data-cart='4'],
+  [data-active='5'] .a2-cart[data-cart='5'],
+  [data-active='6'] .a2-cart[data-cart='6'] {
     translate: 1.1rem 0;
   }
 
   [data-active='1'] .a2-cart[data-cart='1'] .a2-cart-num,
   [data-active='2'] .a2-cart[data-cart='2'] .a2-cart-num,
   [data-active='3'] .a2-cart[data-cart='3'] .a2-cart-num,
-  [data-active='4'] .a2-cart[data-cart='4'] .a2-cart-num {
+  [data-active='4'] .a2-cart[data-cart='4'] .a2-cart-num,
+  [data-active='5'] .a2-cart[data-cart='5'] .a2-cart-num,
+  [data-active='6'] .a2-cart[data-cart='6'] .a2-cart-num {
     color: var(--a2-phosphor);
   }
 
@@ -663,6 +624,62 @@
     }
   }
 
+  /* ── The mail window (IV-7): a plain form in a 1999 window; restyled as a mail client in R7 ── */
+
+  .a2-mail {
+    width: min(40rem, 100%);
+  }
+
+  .a2-mail form {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .a2-field {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .a2-field label {
+    font-family: var(--a2-pixel);
+    font-size: 0.8rem;
+    color: var(--a2-phosphor);
+  }
+
+  .a2-field :is(input, textarea) {
+    padding: 0.35rem 0.5rem;
+    font: inherit;
+    color: var(--a2-text);
+    background: var(--a2-term-bg);
+    border: 2px solid;
+    border-color: var(--a2-lo) var(--a2-hi) var(--a2-hi) var(--a2-lo);
+  }
+
+  .a2-field textarea {
+    resize: vertical;
+  }
+
+  .a2-error {
+    font-size: 0.8rem;
+    color: var(--a2-amber);
+  }
+
+  .a2-honey {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .a2-mail-status:empty {
+    display: none;
+  }
+
+  .a2-mail .a2-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-size: 0.85rem;
+  }
+
   /* ── Reduced motion: the same act, still ───────────────────────────────── */
 
   @media (prefers-reduced-motion: reduce) {
@@ -670,7 +687,6 @@
       transition: none;
     }
 
-    .is-flickering .a2-flicker::after,
     .a2-screen.is-typing p:last-child::after {
       animation: none;
     }

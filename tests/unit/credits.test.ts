@@ -14,7 +14,7 @@ const credited = [...register.matchAll(/package: '(@fontsource[^']+)'/g)].map((m
 
 describe('the licence register', () => {
   it('credits every font the site installs', () => {
-    expect(installed.length).toBeGreaterThan(10);
+    expect(installed.length).toBeGreaterThanOrEqual(7);
     for (const name of installed) expect(credited, name).toContain(name);
   });
 
@@ -27,7 +27,9 @@ describe('the licence register', () => {
     expect(vt.family).toBe('VT323');
     expect(vt.licence).toBe('SIL Open Font License 1.1');
     expect(vt.attribution).toMatch(/Copyright/);
-    expect(fontCredit('@fontsource/special-elite').licence).toBe('Apache 2.0');
+    expect(fontCredit('@fontsource-variable/pixelify-sans').licence).toBe(
+      'SIL Open Font License 1.1',
+    );
     // A notice repeated per font file is trimmed to its first statement.
     expect(fontCredit('@fontsource-variable/inter').attribution).not.toMatch(/\.ttf:/);
   });

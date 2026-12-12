@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGE, emission, sparkScale, twinkle } from '../../src/scenes/act-2099/spark3d';
+import { PAGE, emission, sparkScale, twinkle } from '../../src/scenes/prologue/spark3d';
 
 describe('the prologue’s star', () => {
   it('dims and brightens on the 8 s breath', () => {

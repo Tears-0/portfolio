@@ -1,21 +1,16 @@
 ---
-// The timeline gauge (spec, "The timeline gauge"): fixed to the right edge in every era, it shows
-// progress through time, jumps between acts and always offers the resume. One real <nav> with
-// four labelled links; four decorative skins (2099 laser reticle, 1999 pixel scrollbar, 1888
-// rack-and-pinion, 1350 astrolabe) that the engine switches and morphs (engine/gauge.ts).
-import { PINION_RADIUS } from '../engine/gauge';
+// The timeline gauge (spec v3, "The timeline gauge"): fixed to the right edge in every era, it
+// shows progress through time, jumps between acts and always offers the resume. One real <nav>
+// with four labelled links; two decorative skins (the laser reticle for 2999, 2099 and Now, the
+// pixel scrollbar for 1999) that the engine switches and morphs (engine/gauge.ts).
 import '../styles/gauge.css';
-import { gearPath } from '../scenes/act-1888/gear';
-import { TOTAL_VH, eraStart, type EraId } from '../scenes/registry';
+import { TOTAL_VH, eraStart, formatYear, type EraId } from '../scenes/registry';
 
 interface Props {
   eras: readonly { id: EraId; year: number; title: string; anchor: string }[];
 }
 const { eras } = Astro.props;
 const SEGMENTS = 28;
-// The pinion's pitch radius is PINION_RADIUS px: 12 teeth of module 2r/12.
-const pinion = gearPath({ teeth: 12, module: (PINION_RADIUS * 2) / 12 });
-const astroTicks = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6);
 ---
 
 <nav
@@ -24,11 +19,11 @@ const astroTicks = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6);
   data-gauge
   data-skin="2099"
   data-look="2099"
-  data-era="2099"
+  data-era="2999"
   data-inert-while-travelling
 >
   <p class="gauge-year" aria-hidden="true" data-gauge-year>
-    2099.00
+    {formatYear(0)}
   </p>
   <button class="gauge-step" type="button" data-gauge-step="prev" aria-label="Previous stop">
     <span aria-hidden="true">▲</span>
@@ -45,30 +40,6 @@ const astroTicks = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6);
     <div class="gs gs-1999" aria-hidden="true">
       <span class="gs-trough"></span>
       <span class="gs-thumb"></span>
-    </div>
-    <div class="gs gs-1888" aria-hidden="true">
-      <span class="gs-rack"></span>
-      <svg class="gs-pinion" viewBox="-12 -12 24 24">
-        <path d={pinion}></path>
-        <circle r="2.4"></circle>
-      </svg>
-    </div>
-    <div class="gs gs-1350" aria-hidden="true">
-      <span class="gs-thread"></span>
-      <svg class="gs-astrolabe" viewBox="-20 -20 40 40">
-        <circle class="gs-astro-ring" r="17"></circle>
-        <circle class="gs-astro-ring" r="11.5"></circle>
-        {astroTicks.map((a) => (
-          <path
-            class="gs-astro-tick"
-            d={`M ${(14 * Math.sin(a)).toFixed(2)} ${(-14 * Math.cos(a)).toFixed(2)} L ${(17 * Math.sin(a)).toFixed(2)} ${(-17 * Math.cos(a)).toFixed(2)}`}
-          />
-        ))}
-        <g class="gs-astro-pointer">
-          <path d="M -1.4 3 L 0 -15.5 L 1.4 3 Z"></path>
-        </g>
-        <circle class="gs-astro-hub" r="2.2"></circle>
-      </svg>
     </div>
     <ol class="gauge-stops">
       {eras.map((era) => (

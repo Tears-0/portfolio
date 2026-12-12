@@ -1,19 +1,19 @@
-/* The timeline gauge's four skins and their morphs (spec, "The timeline gauge").
-   The engine sets data-skin (the era being shown), data-next (the era being morphed into, in a
-   transition), data-look (type and colours, which switch halfway), --morph (0–1), --progress
-   (0–1 down the whole descent) and --roll (the 1888 pinion's turn). Every skin keeps the same
-   links in the same places, with a visible focus ring in its own colour. */
+/* The timeline gauge's skins and their morph (spec v3, "The timeline gauge"): a laser reticle
+   for 2999, 2099 and Now, in each era's accent, and a pixel scrollbar for 1999. The engine sets
+   data-skin (the skin being shown), data-next (the skin being morphed into, during the boot),
+   data-look (type and colours, which switch halfway), data-era, --morph (0–1) and --progress
+   (0–1 down the whole descent). Every skin keeps the same links in the same places, with a
+   visible focus ring in its own colour. */
 @layer reset, tokens, base, layout, components, prototype, scenes;
 
 @layer components {
   .gauge {
     --progress: 0;
     --morph: 0;
-    --roll: 0deg;
     --g-text: #eceff5;
     --g-muted: #9aa3b5;
-    --g-accent: #9fe7f5;
-    --g-focus: #9fe7f5;
+    --g-accent: var(--accent, #9fe7f5);
+    --g-focus: var(--accent, #9fe7f5);
     --g-font: var(--mono);
 
     position: fixed;
@@ -30,8 +30,8 @@
     text-align: right;
   }
 
-  /* A faint shade at the screen's edge keeps the gauge legible over any era, even the bright
-     amber and parchment of the rust-to-gold transition. */
+  /* A faint shade at the screen's edge keeps the gauge legible over any era, even the white of
+     the noon transition. */
   .gauge::before {
     position: absolute;
     inset: 0;
@@ -120,19 +120,17 @@
   }
 
   .gauge[data-skin='2099'] .gs-2099,
-  .gauge[data-skin='1999'] .gs-1999,
-  .gauge[data-skin='1888'] .gs-1888,
-  .gauge[data-skin='1350'] .gs-1350 {
+  .gauge[data-skin='1999'] .gs-1999 {
     opacity: calc(1 - var(--morph));
   }
 
-  .gauge[data-next='1999'] .gs-1999,
-  .gauge[data-next='1888'] .gs-1888,
-  .gauge[data-next='1350'] .gs-1350 {
+  /* The pixel scrollbar comes in as the boot screen comes up, assembling from the top. */
+  .gauge[data-next='1999'] .gs-1999 {
     opacity: var(--morph);
+    clip-path: inset(0 0 calc((1 - var(--morph)) * 100%) 0);
   }
 
-  /* 2099: a hairline, and a point of light sliding down it. */
+  /* The reticle: a hairline, and a point of light in the era's accent sliding down it. */
   .gs-hairline {
     position: absolute;
     inset: 0;
@@ -155,11 +153,14 @@
     height: 9px;
     margin: -4.5px 0 0 -4.5px;
     border-radius: 50%;
-    background: #9fe7f5;
-    box-shadow: 0 0 0.75rem #9fe7f5;
+    background: var(--g-accent);
+    box-shadow: 0 0 0.75rem var(--g-accent);
+    transition:
+      background 300ms,
+      box-shadow 300ms;
   }
 
-  /* …which fractures into pixels as the glass shatters. */
+  /* …which fractures into pixels as the boot brings up the grid. */
   .gauge[data-skin='2099'][data-next] .gs-seg {
     width: calc(1px + var(--morph) * 5px);
     margin-block: calc(var(--morph) * 3px);
@@ -189,104 +190,6 @@
       #39ff7a;
     border: 2px solid;
     border-color: #c8ffd9 #0f5e30 #0f5e30 #c8ffd9;
-  }
-
-  /* …assembling from the top as the shatter's grid fades in… */
-  .gauge[data-next='1999'] .gs-1999 {
-    clip-path: inset(0 0 calc((1 - var(--morph)) * 100%) 0);
-  }
-
-  /* …and draining of colour as the power fails. */
-  .gauge[data-skin='1999'][data-next] .gs-1999 {
-    filter: saturate(calc(1 - var(--morph)));
-  }
-
-  /* 1888: a toothed brass rack, and a pinion that rolls down it without slipping. */
-  .gs-rack {
-    position: absolute;
-    top: 0;
-    right: 0.15rem;
-    bottom: 0;
-    width: 0.55rem;
-    background:
-      linear-gradient(to right, transparent 45%, #a8834a 45%),
-      repeating-linear-gradient(to bottom, #d9b25f 0 4px, transparent 4px 7px);
-    border-right: 1px solid #5b4527;
-  }
-
-  .gs-pinion {
-    position: absolute;
-    top: calc(var(--progress) * 100%);
-    right: calc(0.15rem + 0.3rem);
-    width: 24px;
-    height: 24px;
-    margin-top: -12px;
-    fill: #d9b25f;
-    stroke: #5b4527;
-    stroke-width: 0.8;
-    rotate: calc(-1 * var(--roll));
-  }
-
-  .gs-pinion circle {
-    fill: #5b4527;
-  }
-
-  /* …whose pixels fuse into the rack as the grid becomes pipe… */
-  .gauge[data-next='1888'] .gs-rack {
-    scale: var(--morph) 1;
-    transform-origin: right;
-  }
-
-  /* …and whose rack curls into the astrolabe's ring, turning to gold. */
-  .gauge[data-skin='1888'][data-next] .gs-rack {
-    scale: 1 calc(1 - var(--morph));
-    transform-origin: 50% calc(var(--progress) * 100%);
-    filter: sepia(var(--morph)) saturate(calc(1 + var(--morph)));
-  }
-
-  /* 1350: a gold thread, and an astrolabe whose pointer turns through its twelve houses. */
-  .gs-thread {
-    position: absolute;
-    top: 0;
-    right: calc(0.75rem - 0.5px);
-    bottom: 0;
-    width: 1px;
-    background: linear-gradient(to bottom, transparent, rgb(217 180 90 / 70%) 10% 90%, transparent);
-  }
-
-  .gs-astrolabe {
-    position: absolute;
-    top: calc(var(--progress) * 100%);
-    right: -0.15rem;
-    width: 1.8rem;
-    height: 1.8rem;
-    margin-top: -0.9rem;
-    overflow: visible;
-  }
-
-  .gs-astro-ring,
-  .gs-astro-tick {
-    fill: none;
-    stroke: #d9b45a;
-    stroke-width: 1.4;
-  }
-
-  .gs-astro-ring:first-child {
-    fill: #10163a;
-  }
-
-  .gs-astro-pointer {
-    fill: #f5d98b;
-    rotate: calc(var(--progress) * 1080deg);
-  }
-
-  .gs-astro-hub {
-    fill: #d9b45a;
-  }
-
-  .gauge[data-next='1350'] .gs-astrolabe {
-    scale: calc(0.3 + var(--morph) * 0.7);
-    rotate: calc((1 - var(--morph)) * -180deg);
   }
 
   /* ── Each era's type, colours and controls (switching halfway through a morph) ── */
@@ -330,62 +233,6 @@
     background: #10201a;
     border: 2px solid;
     border-color: #2c5c3d #010302 #010302 #2c5c3d;
-  }
-
-  .gauge[data-look='1888'] {
-    --g-text: #efe2c8;
-    --g-muted: #bfa88a;
-    --g-accent: #d9b25f;
-    --g-focus: #f2c14e;
-    --g-font: 'Special Elite', 'Courier New', monospace;
-  }
-
-  /* A mechanical counter: each digit in its own drum window. */
-  .gauge[data-look='1888'] .gauge-year {
-    justify-self: end;
-    padding: 0.15rem 0.2rem;
-    font-family: var(--mono);
-    font-size: 0.95rem;
-    letter-spacing: 0.35ch;
-    color: #efe2c8;
-    background: repeating-linear-gradient(
-      to right,
-      #2e211a 0 calc(1.35ch - 2px),
-      #120c09 calc(1.35ch - 2px) 1.35ch
-    );
-    border: 2px solid #8a6a3a;
-  }
-
-  .gauge[data-look='1888'] .gauge-resume {
-    background: linear-gradient(to bottom, #e9cd8a, #c49b4c);
-    color: #2e211a;
-    border-color: #8a6a3a;
-  }
-
-  .gauge[data-look='1350'] {
-    --g-text: #e9e4d4;
-    --g-muted: #a9b0d6;
-    --g-accent: #d9b45a;
-    --g-focus: #f5d98b;
-    --g-font: 'Cinzel Variable', georgia, serif;
-  }
-
-  /* Illuminated numerals: gold, with the first letter picked out in red. */
-  .gauge[data-look='1350'] .gauge-year {
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: #d9b45a;
-  }
-
-  .gauge[data-look='1350'] .gauge-year::first-letter {
-    font-size: 1.35em;
-    color: #e0603f;
-  }
-
-  .gauge[data-look='1350'] .gauge-resume {
-    color: #f5d98b;
-    border: 3px double #d9b45a;
   }
 
   /* Stacked mode has no rest points to step between. */

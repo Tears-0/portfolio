@@ -1,44 +1,35 @@
 ---
-// The descent. Served at /descent (noindex) until launch (M7), when it replaces the static
-// page on desktop; until then the static summary at / is what everyone sees.
-import Act1350 from '../components/acts/Act1350.astro';
-import Act1888 from '../components/acts/Act1888.astro';
+// The descent (spec v3): 2999 → 2099 → Now → 1999, a zoom from a galaxy to one planet, one
+// room and one machine. Served at /descent (noindex) until launch (M7), when it replaces the
+// static page on desktop; until then the static summary at / is what everyone sees.
 import Act1999 from '../components/acts/Act1999.astro';
 import Act2099 from '../components/acts/Act2099.astro';
+import Act2999 from '../components/acts/Act2999.astro';
+import ActNow from '../components/acts/ActNow.astro';
 import ScrollMarkers from '../components/ScrollMarkers.astro';
 import TimelineGauge from '../components/TimelineGauge.astro';
-import TimeMachineLoading from '../components/TimeMachineLoading.astro';
-import TransitionPowerLoss from '../components/TransitionPowerLoss.astro';
-import TransitionRustToGold from '../components/TransitionRustToGold.astro';
-import TransitionShatter from '../components/TransitionShatter.astro';
+import TimeMachineTravel from '../components/TimeMachineTravel.astro';
+import TransitionBoot from '../components/TransitionBoot.astro';
+import TransitionContraction from '../components/TransitionContraction.astro';
+import TransitionNoon from '../components/TransitionNoon.astro';
 import Descent from '../layouts/Descent.astro';
-import {
-  getArchitecture,
-  getEras,
-  getFeaturedProjects,
-  getPhilosophy,
-  getProfile,
-  getProjects,
-  getSkills,
-} from '../lib/content';
+import { getEras, getPhilosophy, getProfile, getProjects, getSkills } from '../lib/content';
 import { SCENES, type SceneDef, type SceneId } from '../scenes/registry';
 
 const scene = (id: SceneId): SceneDef => SCENES.find((s) => s.id === id)!;
 
-// The contact portal's bot check (Cloudflare Turnstile) loads one script and one frame from
+// The mail window's bot check (Cloudflare Turnstile) loads one script and one frame from
 // Cloudflare; this page's policy allows exactly those, on top of its own hashed scripts.
 Astro.csp?.insertScriptResource("'self'");
 Astro.csp?.insertScriptResource('https://challenges.cloudflare.com');
 Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
 
-const [eras, profile, philosophy, projects, allProjects, skills, architecture] = await Promise.all([
+const [eras, profile, philosophy, projects, skills] = await Promise.all([
   getEras(),
   getProfile(),
   getPhilosophy(),
-  getFeaturedProjects(),
   getProjects(),
   getSkills(),
-  getArchitecture(),
 ]);
 ---
 
@@ -49,21 +40,16 @@ const [eras, profile, philosophy, projects, allProjects, skills, architecture] =
   <TimelineGauge eras={eras} />
   <main class="track" data-track data-inert-while-travelling>
     <div class="stage" data-stage>
+      <Act2999 scene={scene('act-2999')} profile={profile} skills={skills} />
+      <TransitionContraction scene={scene('contraction')} />
       <Act2099 scene={scene('act-2099')} profile={profile} />
-      <TransitionShatter scene={scene('shatter')} />
+      <TransitionNoon scene={scene('noon')} />
+      <ActNow scene={scene('act-now')} profile={profile} philosophy={philosophy} />
+      <TransitionBoot scene={scene('boot')} />
       <Act1999 scene={scene('act-1999')} projects={projects} profile={profile} />
-      <TransitionPowerLoss scene={scene('power-loss')} />
-      <Act1888
-        scene={scene('act-1888')}
-        skills={skills}
-        projects={allProjects}
-        architecture={architecture}
-      />
-      <TransitionRustToGold scene={scene('rust-to-gold')} />
-      <Act1350 scene={scene('act-1350')} philosophy={philosophy} profile={profile} />
     </div>
   </main>
-  <TimeMachineLoading eras={eras} />
+  <TimeMachineTravel eras={eras} />
   <ScrollMarkers />
   <script>
     import { start } from '../engine/descent';
