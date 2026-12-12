@@ -1,5 +1,5 @@
 // Cloudflare Workers static assets serve the built site in dist/; one small Worker
-// (worker/index.ts) answers /api/* only, for the 1350 contact portal.
+// (worker/index.ts) answers /api/* only, for the 1999 mail window.
 // Deploys run from GitHub Actions (see DEPLOY.md); `npx wrangler deploy` works locally once
 // you have run `npx wrangler login`.
 {
@@ -15,7 +15,7 @@
     // Everything else is a static file; only the API reaches the Worker.
     "run_worker_first": ["/api/*"],
   },
-  // The portal's sender, on the site's own domain. The destination (CONTACT_TO) and the
+  // The mail window's sender, on the site's own domain. The destination (CONTACT_TO) and the
   // Turnstile secret (TURNSTILE_SECRET) are secrets: `npx wrangler secret put <NAME>`.
   "vars": { "CONTACT_FROM": "portal@cccy.im" },
   // Sends through Email Routing to a verified address (DEPLOY.md, step 5).

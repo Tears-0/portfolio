@@ -64,11 +64,27 @@ export async function getIdentityFacts(): Promise<Fact[]> {
 }
 export const getPublications = async () => getCollection('publications');
 
-/** The architecture plate (Act III): the first record is the one on the wall. */
-export async function getArchitecture(): Promise<CollectionEntry<'architecture'>['data']> {
-  const [entry] = await getCollection('architecture');
-  if (!entry) throw new Error('Missing architecture record (src/content/architecture.yaml)');
-  return entry.data;
+export interface Architecture {
+  title: string;
+  caption: string;
+  stages: { label: string; detail?: string }[];
+}
+
+/**
+ * Each project's architecture, by project slug (Act IV's ARCH tab and the console's `arch`).
+ * A detail that still has a gap is left out of production pages; its stage stays.
+ */
+export async function getArchitectures(): Promise<ReadonlyMap<string, Architecture>> {
+  return new Map(
+    (await getCollection('architecture')).map(({ data }) => [
+      data.project.id,
+      {
+        title: data.title,
+        caption: data.caption,
+        stages: data.stages.map(({ label, detail }) => ({ label, detail: publishText(detail) })),
+      },
+    ]),
+  );
 }
 
 export async function getEras() {

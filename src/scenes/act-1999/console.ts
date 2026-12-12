@@ -1,9 +1,11 @@
-import { runCommand, type CliData } from './cli';
+import { runCommand, spoken, type CliData } from './cli';
 
 /** Characters per second the console types at: readable, and any key finishes it at once. */
 const CPS = 60;
 /** The screen keeps this many lines; older ones scroll away for good. */
 const MAX_LINES = 200;
+/** How long `mail` leaves its answer on screen before the page moves on. */
+const LEAVE_MS = 600;
 
 /**
  * The 1999 console (the act's hero interaction), in both modes. Visitors type commands or
@@ -27,6 +29,7 @@ export function mountConsole(root: HTMLElement): () => void {
   let pending: { el: HTMLElement; text: string }[] = []; // lines still typing out
   let typed = 0; // characters of pending[0] already shown
   let timer: number | undefined;
+  let leaving: number | undefined; // `mail` is about to move the page
   let last = 0;
 
   const scrollDown = () => {
@@ -103,7 +106,13 @@ export function mountConsole(root: HTMLElement): () => void {
     }
     addLine(`> ${command.trim()}`, 'is-echo');
     typeOut(result.lines);
-    live.textContent = result.lines.join('\n');
+    live.textContent = spoken(result.lines);
+    // A real link does the moving, so both modes and the browser's history treat it as one.
+    if (result.goTo) {
+      const link = root.querySelector<HTMLAnchorElement>(`a[href="#${result.goTo}"]`);
+      window.clearTimeout(leaving);
+      leaving = window.setTimeout(() => link?.click(), instant ? 0 : LEAVE_MS);
+    }
   };
 
   const onSubmit = (e: SubmitEvent) => {
@@ -146,6 +155,7 @@ export function mountConsole(root: HTMLElement): () => void {
 
   return () => {
     finish();
+    window.clearTimeout(leaving);
     form.removeEventListener('submit', onSubmit);
     input.removeEventListener('keydown', onKeydown);
     root.removeEventListener('click', onClick);

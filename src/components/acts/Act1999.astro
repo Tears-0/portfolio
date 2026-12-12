@@ -1,7 +1,8 @@
 ---
 // Act IV · 1999 · The Silicon Mirage. Inside the room's PC: a cyber deck jacked into a neon
 // data frontier. Phosphor on black, a grid horizon, a rack of six cartridges (every project),
-// bevelled windows, a console, and the mail window at the end of the descent.
+// bevelled windows with an ARCH tab where a project has a drawing, a console, and the mail
+// window at the end of the descent.
 import '@fontsource-variable/noto-sans';
 import '@fontsource-variable/pixelify-sans';
 import '@fontsource/vt323';
@@ -15,13 +16,16 @@ import {
   caseStudyReady,
   formatPeriod,
   splitEmail,
+  type Architecture,
 } from '../../lib/content';
 import { SHOW_DRAFTS, hasPlaceholder, publishMetric, publishText } from '../../lib/placeholder';
-import { SUGGESTED, runCommand, type CliData } from '../../scenes/act-1999/cli';
+import { runCommand, suggestions, type CliData } from '../../scenes/act-1999/cli';
 import type { SceneDef } from '../../scenes/registry';
+import { LIMITS } from '../../../worker/contact';
 import BenchmarkChart from '../BenchmarkChart.astro';
 import Beat from '../Beat.astro';
 import Email from '../Email.astro';
+import Flowchart from '../Flowchart.astro';
 import GridHorizon from '../GridHorizon.astro';
 import SceneLayer from '../SceneLayer.astro';
 
@@ -30,8 +34,10 @@ interface Props {
   /** Every project in order; the scroll map has one rest point for each of the first six. */
   projects: CollectionEntry<'projects'>[];
   profile: CollectionEntry<'profile'>['data'];
+  /** By project slug, for the projects that have one drawn. */
+  architectures: ReadonlyMap<string, Architecture>;
 }
-const { scene, projects, profile } = Astro.props;
+const { scene, projects, profile, architectures } = Astro.props;
 
 const shown = projects.slice(0, 6).map((project, i) => {
   const beat = scene.beats.find((b) => b.id === `project-${i + 1}`);
@@ -44,8 +50,15 @@ const shown = projects.slice(0, 6).map((project, i) => {
     period: formatPeriod(project.data.period),
     highlight: publishMetric(project.data.highlight),
     caseStudy: caseStudyReady(project),
+    architecture: architectures.get(project.id),
   };
 });
+
+/** The tabs on a window whose project has an architecture to show (tabs.ts). */
+const TABS = [
+  { id: 'info', label: 'INFO' },
+  { id: 'arch', label: 'ARCH' },
+];
 
 const benchmark = parseBenchmark(benchmarkCsv);
 
@@ -63,16 +76,54 @@ const cliData: CliData = {
     status: STATUS_LABEL[s.project.data.status],
     highlight: s.highlight,
     facts: s.project.data.cli.flatMap((fact) => publishText(fact) ?? []),
+    architecture: s.architecture && {
+      title: s.architecture.title,
+      stages: s.architecture.stages,
+    },
   })),
   benchmark,
 };
 // "<" escaped so no string in the data can close the script element early.
 const cliJson = JSON.stringify(cliData).replace(/</g, '\\u003c');
-const consoleRest = scene.beats.find((b) => b.id === 'console')?.rest ?? scene.to;
-// What the screen shows before anyone types (and all that shows without JavaScript).
+const restOf = (id: string) => scene.beats.find((b) => b.id === id)?.rest ?? scene.to;
+const consoleRest = restOf('console');
+const contactRest = restOf('contact');
+
 const mail = splitEmail(profile.links.email);
 // Cloudflare's published always-pass test key unless the build sets the real one (DEPLOY.md).
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+// The mail window's header fields; the limits are the Worker's (worker/contact.ts).
+const FIELDS = [
+  {
+    name: 'name',
+    key: 'From',
+    hint: 'your name',
+    type: 'text',
+    autocomplete: 'name',
+    max: LIMITS.name,
+    required: true,
+  },
+  {
+    name: 'email',
+    key: 'Reply to',
+    hint: 'your email',
+    type: 'email',
+    autocomplete: 'email',
+    max: LIMITS.email,
+    required: true,
+  },
+  {
+    name: 'subject',
+    key: 'Subject',
+    hint: 'optional',
+    type: 'text',
+    autocomplete: 'off',
+    max: LIMITS.subject,
+    required: false,
+  },
+] as const;
+
+// What the screen shows before anyone types (and all that shows without JavaScript).
 const bootLines = [
   'CYBERGRID DECK v1.999 · type help, or pick a command below',
   '> ls projects',
@@ -116,6 +167,7 @@ const bootLines = [
           aria-labelledby={`title-${s.project.id}`}
           tabindex="-1"
           data-rest={s.rest}
+          data-tab={s.architecture && 'info'}
         >
           <header class="a2-titlebar">
             <span class="a2-titlebar-text" aria-hidden="true">
@@ -132,7 +184,29 @@ const bootLines = [
               aria-label="Close window and continue"
             />
           </header>
-          <div class="a2-pane">
+          {s.architecture && (
+            <div class="a2-tabs" role="tablist" aria-label={`${data.title}: views`}>
+              {TABS.map((tab, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`tab-${tab.id}-${s.project.id}`}
+                  aria-controls={`panel-${tab.id}-${s.project.id}`}
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  tabindex={i === 0 ? 0 : -1}
+                  data-tab-id={tab.id}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <div
+            class="a2-pane"
+            id={`panel-info-${s.project.id}`}
+            role={s.architecture && 'tabpanel'}
+            aria-labelledby={s.architecture && `tab-info-${s.project.id}`}
+          >
             <h3 id={`title-${s.project.id}`}>{data.title}</h3>
             <p class="a2-summary">{data.summary}</p>
             <dl class="a2-meta">
@@ -195,6 +269,16 @@ const bootLines = [
               </p>
             )}
           </div>
+          {s.architecture && (
+            <div
+              class="a2-pane a2-arch"
+              id={`panel-arch-${s.project.id}`}
+              role="tabpanel"
+              aria-labelledby={`tab-arch-${s.project.id}`}
+            >
+              <Flowchart architecture={s.architecture} />
+            </div>
+          )}
         </article>
       </Beat>
     );
@@ -239,7 +323,7 @@ const bootLines = [
         </form>
       </div>
       <ul class="a2-chips" aria-label="Suggested commands">
-        {SUGGESTED.map((command) => (
+        {suggestions(cliData).map((command) => (
           <li>
             <button type="button" data-cli-run={command}>
               {command}
@@ -247,119 +331,162 @@ const bootLines = [
           </li>
         ))}
       </ul>
+      <a href="#contact" hidden>
+        Go to the mail window
+      </a>
       <script is:inline type="application/json" id="cli-data" set:html={cliJson} />
     </section>
   </Beat>
 
+  {
+    // The last window has closed: the deck loads the mail program. Only the descent shows it, and
+    // it says nothing the mail window does not.
+  }
+  <Beat scene="act-1999" beat="last">
+    <div class="a2-window a2-loader" aria-hidden="true" data-loader>
+      <p class="a2-titlebar">
+        <span class="a2-titlebar-text">mail.exe</span>
+      </p>
+      <div class="a2-pane">
+        <p>Loading the mail window</p>
+        <span class="a2-load">
+          <span data-load-bar />
+        </span>
+      </div>
+    </div>
+  </Beat>
+
   <Beat scene="act-1999" beat="contact" id="contact">
-    <section class="a2-window a2-mail" aria-labelledby="contact-title" data-mail>
+    <section
+      class="a2-window a2-mail"
+      aria-labelledby="contact-title"
+      tabindex="-1"
+      data-rest={contactRest}
+      data-mail
+    >
       <header class="a2-titlebar">
         <h3 class="a2-titlebar-text" id="contact-title" tabindex="-1">
-          mail · write to {profile.displayName}
+          mail · new message to {profile.displayName}
         </h3>
+        <span class="a2-glyphs" aria-hidden="true">
+          <span class="a2-glyph g-min" />
+          <span class="a2-glyph g-max" />
+        </span>
       </header>
-      <div class="a2-pane">
-        <form
-          method="post"
-          action="/api/contact"
-          novalidate
-          aria-describedby="mail-intro"
-          data-mail-form
-          data-sitekey={siteKey}
-        >
-          <p id="mail-intro">All three fields are needed. I reply by email.</p>
-          <div class="a2-field">
-            <label for="mail-name">Name</label>
-            <input
-              id="mail-name"
-              name="name"
-              autocomplete="name"
-              required
-              maxlength="100"
-              aria-describedby="mail-name-error"
-            />
-            <p class="a2-error" id="mail-name-error" hidden></p>
-          </div>
-          <div class="a2-field">
-            <label for="mail-email">Email</label>
-            <input
-              id="mail-email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              required
-              maxlength="254"
-              aria-describedby="mail-email-error"
-            />
-            <p class="a2-error" id="mail-email-error" hidden></p>
-          </div>
-          <div class="a2-field">
-            <label for="mail-message">Message</label>
-            <textarea
-              id="mail-message"
-              name="message"
-              rows="4"
-              required
-              maxlength="5000"
-              aria-describedby="mail-message-error"
-            ></textarea>
-            <p class="a2-error" id="mail-message-error" hidden></p>
-          </div>
-          <div class="a2-honey" aria-hidden="true">
-            <label>
-              Leave this empty <input name="website" tabindex="-1" autocomplete="off" />
-            </label>
-          </div>
-          <div data-mail-turnstile></div>
-          <p>
-            <button class="a2-btn" type="submit">
-              Send
-            </button>
-          </p>
-          <p class="a2-mail-status" role="status" data-mail-status></p>
-          <noscript>
-            <p>
-              The form needs JavaScript to check that you are not a bot.
-              {mail && ` You can also write to ${mail.user} [at] ${mail.domain}.`}
+      <form method="post" action="/api/contact" novalidate data-mail-form data-sitekey={siteKey}>
+        <div class="a2-headers">
+          {mail && (
+            <p class="a2-row">
+              <span class="a2-key">To</span>
+              <span class="a2-to">
+                {profile.displayName} · <Email email={profile.links.email} />
+              </span>
             </p>
-          </noscript>
-        </form>
-        <ul class="a2-links" aria-label="Other ways to reach me">
-          {profile.links.email && (
-            <li>
-              <Email email={profile.links.email} />
-            </li>
           )}
-          {profile.links.linkedin ? (
-            <li>
-              <a href={profile.links.linkedin}>LinkedIn</a>
-            </li>
-          ) : (
-            SHOW_DRAFTS && <li class="draft">LinkedIn [add]</li>
-          )}
-          {profile.links.github ? (
-            <li>
-              <a href={profile.links.github}>GitHub</a>
-            </li>
-          ) : (
-            SHOW_DRAFTS && <li class="draft">GitHub [add]</li>
-          )}
-          <li>
-            <a href="/resume">Resume</a> ·{' '}
-            <a href={RESUME_PDF} download>
-              PDF
-            </a>
-          </li>
-          <li>
-            <a href="/colophon">How this site was built, and credits</a>
-          </li>
-        </ul>
-      </div>
+          {
+            // The visitor's two lines, then the subject: a mail client's header, as real fields.
+            FIELDS.map((f) => (
+              <div class="a2-row">
+                <label class="a2-key" for={`mail-${f.name}`}>
+                  {f.key} <small>{f.hint}</small>
+                </label>
+                <input
+                  id={`mail-${f.name}`}
+                  name={f.name}
+                  type={f.type}
+                  autocomplete={f.autocomplete}
+                  required={f.required}
+                  maxlength={f.max}
+                  aria-describedby={`mail-${f.name}-error`}
+                />
+                <p class="a2-error" id={`mail-${f.name}-error`} hidden />
+              </div>
+            ))
+          }
+        </div>
+        <div class="a2-body">
+          <label class="visually-hidden" for="mail-message">
+            Message
+          </label>
+          <textarea
+            id="mail-message"
+            name="message"
+            rows="6"
+            required
+            maxlength={LIMITS.message}
+            placeholder="Your message"
+            aria-describedby="mail-message-error"
+          ></textarea>
+          <p class="a2-error" id="mail-message-error" hidden></p>
+        </div>
+        <div class="a2-honey" aria-hidden="true">
+          <label>
+            Leave this empty <input name="website" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+        <div class="a2-send">
+          <button class="a2-btn" type="submit">
+            Send
+          </button>
+          <button class="a2-btn" type="button" data-mail-again hidden>
+            Write another
+          </button>
+          <div data-mail-turnstile></div>
+        </div>
+        <noscript>
+          <p class="a2-noscript">
+            The form needs JavaScript to check that you are not a bot.
+            {mail && ` You can also write to ${mail.user} [at] ${mail.domain}.`}
+          </p>
+        </noscript>
+        <div class="a2-statusbar">
+          <span class="a2-modem" aria-hidden="true">
+            <span class="a2-lights">
+              <i></i>
+              <i></i>
+              <i></i>
+            </span>
+            <span data-mail-modem>READY</span>
+          </span>
+          <p role="status" data-mail-status>
+            Everything but the subject is needed.
+          </p>
+        </div>
+      </form>
     </section>
+    <ul class="a2-links" aria-label="Resume and profiles">
+      <li>
+        <a href="/resume">Resume</a> ·{' '}
+        <a href={RESUME_PDF} download>
+          PDF
+        </a>
+      </li>
+      {profile.links.github ? (
+        <li>
+          <a href={profile.links.github}>GitHub</a>
+        </li>
+      ) : (
+        SHOW_DRAFTS && <li class="draft">GitHub [add]</li>
+      )}
+      {profile.links.linkedin ? (
+        <li>
+          <a href={profile.links.linkedin}>LinkedIn</a>
+        </li>
+      ) : (
+        SHOW_DRAFTS && <li class="draft">LinkedIn [add]</li>
+      )}
+      <li>
+        <a href="/colophon">How this site was built, and credits</a>
+      </li>
+    </ul>
   </Beat>
 </SceneLayer>
 
 <script>
+  import { mountTabs } from '../../scenes/act-1999/tabs';
+
+  for (const win of document.querySelectorAll<HTMLElement>('[data-tab]')) mountTabs(win);
+
   // The console works in both modes; its controller loads once the page is idle.
   const root = document.querySelector<HTMLElement>('[data-cli]');
   if (root) {

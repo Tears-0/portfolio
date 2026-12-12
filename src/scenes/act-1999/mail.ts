@@ -1,13 +1,17 @@
+import { MODEM_FAILED, MODEM_READY, playHandshake, type Handshake } from './modem';
+
 /**
- * The 1999 mail window at the end of the descent (moved from v2's 1350 portal in R3; restyled
- * as a 1999 mail client in R7), in both modes. It stays a normal form:
- * real labels, errors written next to their fields and announced, focus moved to the first
- * problem, and a plain confirmation line. Cloudflare Turnstile loads only once someone reaches
- * the form; the message posts to the Worker at /api/contact (worker/contact.ts).
+ * The 1999 mail window at the end of the descent, in both modes. Under the mail-client look it
+ * stays a normal form: real labels, errors written next to their fields and announced, focus
+ * moved to the first problem, and a plain line in the status bar for everything that happens.
+ * Sending plays a modem handshake beside that line (modem.ts). Cloudflare Turnstile loads only
+ * once someone reaches the form; the message posts to the Worker at /api/contact
+ * (worker/contact.ts).
  */
 
-type Field = 'name' | 'email' | 'message';
-const FIELDS: readonly Field[] = ['name', 'email', 'message'];
+type Field = 'name' | 'email' | 'subject' | 'message';
+/** In the order they sit in the window. */
+const FIELDS: readonly Field[] = ['name', 'email', 'subject', 'message'];
 
 interface Turnstile {
   render(el: HTMLElement, options: Record<string, unknown>): string;
@@ -22,7 +26,7 @@ declare global {
 
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
-/** The browser's own checks, in the words the server would use. */
+/** The browser's own checks, in the words the server would use. The subject may stay empty. */
 export function clientErrors(values: Record<Field, string>): Partial<Record<Field, string>> {
   const errors: Partial<Record<Field, string>> = {};
   if (!values.name.trim()) errors.name = 'Please add your name.';
@@ -52,18 +56,30 @@ export function mountMail(root: HTMLElement): () => void {
   const form = root.querySelector<HTMLFormElement>('[data-mail-form]');
   const status = root.querySelector<HTMLElement>('[data-mail-status]');
   const slot = root.querySelector<HTMLElement>('[data-mail-turnstile]');
+  const modem = root.querySelector<HTMLElement>('[data-mail-modem]');
   const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-  if (!form || !status || !slot || !submit) return () => {};
+  const again = root.querySelector<HTMLButtonElement>('[data-mail-again]');
+  if (!form || !status || !slot || !modem || !submit || !again) return () => {};
+  const instant = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ready = status.textContent;
   const control = (name: Field) =>
     form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
 
   let widget: string | undefined;
   let token = '';
   let tokenWaiters: ((t: string) => void)[] = [];
+  let handshake: Handshake | undefined;
 
   const setState = (state: 'idle' | 'sending' | 'sent' | 'error') => {
     root.dataset.state = state;
-    submit.disabled = state === 'sending';
+    // Not `disabled`: that would throw keyboard focus off the button in the middle of sending.
+    submit.setAttribute('aria-disabled', String(state === 'sending'));
+    submit.hidden = state === 'sent';
+    again.hidden = state !== 'sent';
+    for (const name of FIELDS) control(name).readOnly = state === 'sending' || state === 'sent';
+    if (state === 'idle') modem.textContent = MODEM_READY;
+    if (state === 'error') modem.textContent = MODEM_FAILED;
+    if (state === 'sent') modem.textContent = '';
   };
 
   const ensureWidget = async () => {
@@ -126,24 +142,24 @@ export function mountMail(root: HTMLElement): () => void {
 
   const sent = () => {
     setState('sent');
-    status.textContent = 'Message sent. Thank you: I read every message and reply by email.';
-    const again = document.createElement('button');
-    again.type = 'button';
-    again.className = 'mail-again';
-    again.textContent = 'Write another';
-    again.addEventListener('click', () => {
-      again.remove();
-      form.reset();
-      status.textContent = '';
-      setState('idle');
-      control('name').focus();
-    });
-    status.after(again);
+    const headline = document.createElement('strong');
+    headline.textContent = 'Message sent.';
+    status.replaceChildren(headline, ' Thank you: I read every message and reply by email.');
+    // Send has gone, so focus moves to what took its place, unless the visitor has moved on.
+    if (document.activeElement === document.body || root.contains(document.activeElement))
+      again.focus();
+  };
+
+  const onAgain = () => {
+    form.reset();
+    status.textContent = ready;
+    setState('idle');
+    control('name').focus();
   };
 
   const onSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
-    if (root.dataset.state === 'sending') return;
+    if (root.dataset.state === 'sending' || root.dataset.state === 'sent') return;
     const values = Object.fromEntries(FIELDS.map((f) => [f, control(f).value])) as Record<
       Field,
       string
@@ -153,10 +169,12 @@ export function mountMail(root: HTMLElement): () => void {
     showErrors({});
 
     setState('sending');
-    status.textContent = 'Sending…';
+    status.textContent = 'Sending your message…';
+    handshake = playHandshake((label) => (modem.textContent = label), instant);
     void ensureWidget();
     const t = await waitForToken(12_000);
     if (!t) {
+      handshake.stop();
       setState('error');
       status.textContent = 'The bot check has not finished. Please wait a moment and try again.';
       return;
@@ -173,12 +191,18 @@ export function mountMail(root: HTMLElement): () => void {
         ok?: boolean;
         errors?: Record<string, string>;
       };
-      if (res.ok && data.ok) return sent();
+      if (res.ok && data.ok) {
+        // Good news waits for the handshake to finish; a problem is shown at once.
+        await handshake.done;
+        return sent();
+      }
+      handshake.stop();
       setState('error');
       showErrors(
         data.errors ?? { form: 'The message could not be sent. Please try again, or email me.' },
       );
     } catch {
+      handshake.stop();
       setState('error');
       showErrors({
         form: 'The message could not be sent (no connection). Please try again, or email me.',
@@ -205,11 +229,14 @@ export function mountMail(root: HTMLElement): () => void {
   if (document.documentElement.dataset.mode !== 'descent') seen.observe(form);
   else if (root.dataset.near !== undefined) warm();
   form.addEventListener('submit', onSubmit);
+  again.addEventListener('click', onAgain);
   setState('idle');
 
   return () => {
     seen.disconnect();
+    handshake?.stop();
     form.removeEventListener('submit', onSubmit);
+    again.removeEventListener('click', onAgain);
     form.removeEventListener('focusin', warm);
     root.removeEventListener('mail:near', warm);
     tokenWaiters = [];

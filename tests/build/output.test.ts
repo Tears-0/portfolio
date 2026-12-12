@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { RESUME_FILE } from '../../src/lib/resume-file';
 
 const DIST = 'dist';
 const read = (file: string) => readFileSync(join(DIST, file), 'utf8');
@@ -234,6 +235,29 @@ describe('the built site', () => {
       expect(html, `cartridge ${n}`).toContain(`cartridge_0${n}.exe`);
     expect(html).toMatch(/<form[^>]*action="\/api\/contact"[^>]*data-mail-form/);
     expect(html).toContain('id="contact-title"');
+    // Every field has a label, and the resume sits under the window.
+    for (const field of ['name', 'email', 'subject', 'message']) {
+      expect(html, field).toContain(`for="mail-${field}"`);
+      expect(html, field).toMatch(new RegExp(`id="mail-${field}"[^>]*name="${field}"`));
+    }
+    const under = html.slice(html.indexOf('data-mail-form'));
+    expect(under).toContain('href="/resume"');
+    expect(under).toContain(`href="/${RESUME_FILE}"`);
+  });
+
+  it('gives an ARCH tab to the projects that have an architecture, and only to them', () => {
+    const html = read('descent.html');
+    const yaml = readFileSync('src/content/architecture.yaml', 'utf8');
+    const drawn = [...yaml.matchAll(/^\s+project:\s*(\S+)/gm)].map((m) => m[1]!).sort();
+    const tabs = [...html.matchAll(/id="tab-arch-([\w-]+)"/g)].map((m) => m[1]!).sort();
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(tabs).toEqual(drawn);
+    for (const slug of drawn) {
+      const panel = html.slice(html.indexOf(`id="panel-arch-${slug}"`));
+      expect(panel.slice(0, panel.indexOf('</ol>')).match(/<li/g)?.length).toBeGreaterThanOrEqual(
+        3,
+      );
+    }
   });
 
   it('builds the four eras in order, with each quote ready for the travel', () => {

@@ -16,6 +16,7 @@ import TransitionContraction from '../components/TransitionContraction.astro';
 import TransitionNoon from '../components/TransitionNoon.astro';
 import Descent from '../layouts/Descent.astro';
 import {
+  getArchitectures,
   getEras,
   getExperience,
   getPhilosophy,
@@ -33,13 +34,14 @@ Astro.csp?.insertScriptResource("'self'");
 Astro.csp?.insertScriptResource('https://challenges.cloudflare.com');
 Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
 
-const [eras, profile, philosophy, projects, skills, experience] = await Promise.all([
+const [eras, profile, philosophy, projects, skills, experience, architectures] = await Promise.all([
   getEras(),
   getProfile(),
   getPhilosophy(),
   getProjects(),
   getSkills(),
   getExperience(),
+  getArchitectures(),
 ]);
 ---
 
@@ -64,7 +66,12 @@ const [eras, profile, philosophy, projects, skills, experience] = await Promise.
       <TransitionNoon scene={scene('noon')} />
       <ActNow scene={scene('act-now')} profile={profile} philosophy={philosophy} />
       <TransitionBoot scene={scene('boot')} />
-      <Act1999 scene={scene('act-1999')} projects={projects} profile={profile} />
+      <Act1999
+        scene={scene('act-1999')}
+        projects={projects}
+        profile={profile}
+        architectures={architectures}
+      />
     </div>
   </main>
   <TimeMachineTravel eras={eras} />

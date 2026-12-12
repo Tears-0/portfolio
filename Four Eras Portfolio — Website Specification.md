@@ -592,7 +592,7 @@ VT323 for the terminal, Pixelify Sans for window titles and labels, a clean sans
 - **Arrival (750 vh):** Transition C's boot screen; the green scanline rolls once and the wireframe grid horizon draws in under it; data packets streak along neon highways.
 - **Cartridge rack:** every project is a labelled cartridge: the four featured projects and the two lab entries, six in all. Scrolling slides the next cartridge forward; its rest point inserts it into the deck and opens a bevelled window (title bar with minimise, maximise and close glyphs, dithered borders).
 - **Project window:** summary, role, period, status, tags, the highlight metric with its source, and buttons: Open case study, Code, Paper. An ARCH tab draws the project's architecture, where it has one, as a 1999 flowchart: its stages in order, boxes and arrows in phosphor (the content of v2's 1888 architecture plate).
-- **CLI console (rest point after the projects):** a terminal where visitors can type or click suggested commands: `ls projects`, `run cartridge_02.exe`, `stats quantization`, `arch 01`, `mail`, `help`. Output comes from the content data and types out at a readable speed.
+- **CLI console (rest point after the projects):** a terminal where visitors can type or click suggested commands: `ls projects`, `run cartridge_02.exe`, `stats quantization`, `arch 02`, `mail`, `help`. Output comes from the content data and types out at a readable speed.
 - **The last window (1,050 vh):** the last project window closes, and the mail window opens.
 - **Contact (1,080 vh, the final rest point):** a 1999 mail-client window: To (ccy, the address protected as now), From, Subject, Message, the Turnstile check and Send, with a status bar. On send, a modem handshake plays in the status bar (visual only, no sound), then MESSAGE SENT. Under it: the resume (PDF and `/resume`), GitHub and LinkedIn. It posts to the existing contact Worker.
 
@@ -904,6 +904,8 @@ The timeline gauge's four skins and its morphs, preloading and unloading, a full
 
 **Order:** the content first, then a grey box of the whole new descent, then the acts in scroll order. Each act is built in two layers: the DOM layer first (content, keyboard, reduced motion, the lo-fi fallback), then the 3D layer. `npm run verify` stays green at the end of every phase, and each phase lands on its own branch (`phase/R2` and so on) for you to commit. Working with a coding agent: one phase at a time, with this spec, the phase's storyboard frames and its gate.
 
+**Blender models come after the last phase (decided 12 Dec 2026).** The hi-fi objects for the room and the cartridges are modelled in Blender instead of downloaded, and swapped in once R8 is done; until then every act keeps its current art. The reference-laptop check of R6 waits for that swap.
+
 **What carries over:**
 
 | Area | Kept as it is | Kept, but moved or reshaped | Removed |
@@ -1019,6 +1021,19 @@ The plan:
 - Gate: as R4.
 
 #### R7 · Act IV · The Silicon Mirage (3–5 days)
+
+Built on 12 Dec 2026 on `phase/R7`. The six cartridges and a plain mail form were already there (R3), so this phase added the rest. Differences from the plan below:
+
+- **The ARCH tab shows only where `architecture.yaml` has a record, which today is the quantization benchmark (cartridge 02).** Its window has two tabs, INFO and ARCH, and keeps its size when they change. The flowchart is an ordered list drawn as boxes, arrows and bracketed notes; a stage's note that still has a gap stays off production pages, and the stage stays.
+- **The console:** `arch 0N` prints the same stages as text and says which cartridges have a drawing when the one asked for has none; `mail` answers, then follows a real link to the mail window. The suggested commands come from the data, so a chip never leads to an empty answer. `help` now counts the real number of cartridges (it said four).
+- **The last window (1,046–1,062 vh):** as the console closes, a small `mail.exe` window opens and its bar fills with the scroll, in twelve blocks; the mail window opens as it shuts. Only the descent plays it.
+- **The mail window:** To (the obfuscated address), From (name), Reply to (email), Subject (optional) and Message, then Send and a status bar. The status bar has two cells: the modem, which is for the eye only, and a plain status line, which screen readers hear. On send the modem plays DIALLING, RINGING, HANDSHAKE and CONNECTED in two seconds, then the line reads MESSAGE SENT. A failed send stops it at once: NO CARRIER, with the reason in plain words beside it. With reduced motion there is no handshake and no blinking. The resume, GitHub and LinkedIn sit under the window.
+- **The Worker** takes the subject (optional, 120 characters, one line). The email's subject is the visitor's, or "Message from" and their name. Names and subjects in other languages now arrive readable: long ones are split into short encoded words, and an encoded name no longer sits inside quotes, where mail apps do not decode it.
+- **Fixed on the way:** the console's Skip did nothing in the stacked layout, because the mail window was not marked as a stop.
+- **Checked:** the test message went through the Worker in development (the production build on `wrangler dev`, Cloudflare's test keys, sending simulated) and the email it produced parsed cleanly, with a Chinese name intact. The whole act plays the same in both directions; a scroll step costs 0.2 ms at p95 and 2.1 ms at worst in script and layout.
+- **Not verified yet: 60 fps at full speed**, as for R6: it needs the reference laptop.
+
+The plan:
 
 - Every project a cartridge (six); the ARCH tab drawing `architecture.yaml` as a 1999 flowchart; the CLI's `arch` and `mail` commands; the last window opening the mail window.
 - The mail window: the contact form moved from the 1350 portal (same Worker, Turnstile and validation), the modem-handshake status line, and the resume and links beneath it.

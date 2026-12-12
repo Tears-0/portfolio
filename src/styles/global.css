@@ -382,44 +382,6 @@
     color: var(--accent);
   }
 
-  .portal {
-    display: grid;
-    gap: 1rem;
-    max-width: 34rem;
-  }
-
-  .portal-form {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .portal-form label {
-    display: grid;
-    gap: 0.25rem;
-    font-size: 0.85rem;
-  }
-
-  .portal-form input,
-  .portal-form textarea {
-    padding: 0.5rem 0.65rem;
-    border: 1px solid var(--box-line);
-    background: rgb(0 0 0 / 30%);
-  }
-
-  .portal-form button {
-    justify-self: start;
-    padding: 0.5rem 1.1rem;
-    border: 1px solid var(--box-line);
-    border-radius: 999px;
-    background: var(--box);
-  }
-
-  .portal-form button:disabled {
-    border-style: dashed;
-    color: var(--muted);
-    cursor: not-allowed;
-  }
-
   .resume-stub main {
     display: grid;
     gap: 1rem;

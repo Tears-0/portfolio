@@ -1,0 +1,29 @@
+---
+// A project's architecture as a 1999 flowchart: its stages in order, boxes and arrows in
+// phosphor, each stage's detail hung off the side the way a flowchart draws an annotation.
+// It is an ordered list underneath, so it reads in order without the drawing.
+import type { Architecture } from '../lib/content';
+import { hasPlaceholder } from '../lib/placeholder';
+
+interface Props {
+  architecture: Architecture;
+}
+const { title, caption, stages } = Astro.props.architecture;
+---
+
+<figure class="a2-flow">
+  <figcaption>
+    <h4>{title}</h4>
+    <p>{caption}</p>
+  </figcaption>
+  <ol>
+    {stages.map(({ label, detail }) => (
+      <li>
+        <span class="a2-stage">{label}</span>
+        {detail && (
+          <span class:list={['a2-note', { draft: hasPlaceholder(detail) }]}>{detail}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</figure>

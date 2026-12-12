@@ -1,15 +1,14 @@
 # Four Eras
 
-ccy's portfolio: one long desktop scroll that descends from 2099 to 1350 through four
-retro-futures, with the resume waiting at the bottom. The full design is in
+ccy's portfolio: one long desktop scroll that descends from 2999 through 2099 and the present to
+1999, from a galaxy to one machine, with a mail window waiting at the end. The full design is in
 [the spec](Four%20Eras%20Portfolio%20—%20Website%20Specification.md); the motion is drawn in the
 [storyboard](https://www.figma.com/design/xIS9BkotXQYD09nHclLayh).
 
-**Status: hi-fi art pass under way.** Every act and transition of the descent is built (M0–M6)
-in lo-fi art. The art pass is now replacing pieces with live 3D (three.js): so far the
-prologue's arms and spark, and the 1888 flywheel. The lo-fi art stays as the fallback wherever 3D cannot
-run. Still open: the frame budget (the descent drops frames; optimisation is parked) and
-deploying (parked until the art is done).
+**Status: the restructured descent is being built (R7 of R8).** Every act and transition is in
+place; the prologue, the star map, the hologram Earth and the room are live 3D (three.js), with
+lo-fi art as the fallback wherever 3D cannot run. Still open: the gauge's skins and the frame
+budget (R8), hi-fi Blender models after that, and deploying (parked until the art is done).
 
 ## Pages
 
@@ -47,13 +46,13 @@ covers the private resume with your phone number (`npm run pdf:private`).
 | ----------------------- | ---------------------------------------------------------------------------------------------------- |
 | Scroll                  | Scrubs the descent, both ways                                                                        |
 | Page Down / Space       | Next rest point (Shift+Space or Page Up: previous)                                                   |
-| Home / End              | The prologue / the contact portal                                                                    |
+| Home / End              | The prologue / the mail window                                                                       |
 | Hold the light          | Time machine: each 1.5 s goes one era back, through the 5 s loading screen; release sooner to cancel |
-| 2–4 (in the prologue)   | Jump straight to 1999, 1888 or 1350; Esc cancels                                                     |
-| Gauge links, `#works` … | Deep links: `#top`, `#works`, `#engine`, `#origin`, `#contact`, and a 1999 window: `#project-<slug>` |
-| The 1888 valves         | Open a skill category (each is a deep link: `#skill-<id>`); hover or focus a gauge for its proof     |
+| 2–4 (in the prologue)   | Jump straight to 2099, Now or 1999; Esc cancels                                                      |
+| Gauge links, `#works` … | Deep links: `#stars`, `#earth`, `#room`, `#works`, `#contact`, and a 1999 window: `#project-<slug>`  |
 | The 1999 console        | Type or press a chip (`help` lists commands); ↑/↓ history, Esc leaves it, Page Up/Down still page    |
 | A window's ✕ or Skip    | On to the next rest point                                                                            |
+| INFO / ARCH             | A 1999 window's tabs, where its project has an architecture; ←/→ switch them                         |
 | `?at=100`               | Open the descent at any map vh, for reviewing a moment                                               |
 | <code>`</code>          | Show or hide the scroll markers (remembered)                                                         |
 | P (markers showing)     | Record frame times: press, scroll the descent, press again for the worst frame and any over 33 ms    |
@@ -66,22 +65,21 @@ covers the private resume with your phone number (`npm run pdf:private`).
   vh. `SCROLL_PACE` sets how many screen heights of scrolling each map vh takes (2 for now):
   raise it to slow the whole descent, lower it to speed it up.
   Tune pacing here; the engine, gauge, keyboard paging and markers all read from it.
-- `src/scenes/<scene>/`: one module per act and transition. Built so far: `act-2099/` (scene,
-  styles, the palms and constellation geometry), `t-shatter/` (the shard map and choreography)
-  `act-1999/` (scene, styles, the grid horizon, the console and its commands), `t-power-loss/`,
-  `act-1888/` (scene, styles, the involute gear generator and gear trains, the pipework,
-  steam), `t-rust-to-gold/` (the noise material) and `act-1350/` (scene, styles, the contact
-  portal's controller).
+- `src/scenes/<scene>/`: one module per act and transition: `prologue/`, `act-2999/`, `act-2099/`, `act-now/`
+  and `act-1999/` (the grid horizon, the windows' tabs, the console and its commands, the mail
+  window and its modem), and `t-contraction/`, `t-noon/` and `t-boot/` between them. `cosmos/`
+  and `room/` hold the 3D worlds the scenes share.
 - `src/engine/`: the master timeline, keyboard and deep links, the gauge, the markers, the time
   machine, its particles and the stacked fallback.
 - `src/content/`: the content records. `content.config.ts` holds their schemas and the spec's
   text limits; the build fails on a missing or over-long field.
 - `src/lib/`: shared readers for the records, the resume builder and the draft rules.
 - `src/pages/`: the static page, the descent, the case studies, the colophon, the resume and its JSON, the 404.
-- `worker/`: the one Worker, for the contact portal (`/api/contact`): Turnstile, validation, a
+- `worker/`: the one Worker, for the 1999 mail window (`/api/contact`): Turnstile, validation, a
   rate limit and Email Routing. `contact.ts` holds the rules (unit-tested); DEPLOY.md, step 5,
   sets it up.
-- `src/content/architecture.yaml`: the 1888 architecture plate (a system's stages, in order).
+- `src/content/architecture.yaml`: how a project fits together (its stages, in order), for the ARCH
+  tab of its 1999 window and the console's `arch` command.
 - `src/engine/stage3d.ts`: the art pass's one shared 3D canvas. A scene claims it into its own
   slot while it is on screen; three.js loads only when a 3D scene is one scene away.
 - `src/assets/models/`: 3D models from outside (the prologue's arms, cut from VRoid's CC0 base

@@ -13,6 +13,8 @@ const CART_LEAD = 8; // vh before its window opens that a cartridge slides forwa
 const WINDOW_OPEN = 6; // vh a window takes to open (or close), in four steps
 const RACK_OUT = 296; // IV-5 (1046 vh): the rack powers down as the last window closes…
 const RACK_OFF = 12; // …in four steps, gone before the mail window opens
+const LOADER_OPEN = 3; // vh the mail loader takes to open, and to close, as the last window shuts
+const LOADER_BLOCKS = 12; // the loading bar fills in this many blocks
 const MAIL_LEAD = 30; // vh before the mail window that its bot check starts loading (mail.ts)
 
 const CLOSED = 'inset(50% 0% 50% 0%)';
@@ -83,6 +85,36 @@ function actFour(): SceneModule {
       }
 
       tl.to(q('[data-a2-rack]'), { autoAlpha: 0, duration: RACK_OFF, ease: 'steps(4)' }, RACK_OUT);
+
+      // IV-5: the last window has closed, so the deck loads the mail program: a small window
+      // whose bar fills with the scroll, then shuts as the mail window opens over it.
+      const loader = q('[data-loader]');
+      const last = scene.beats.find((b) => b.id === 'last');
+      if (loader && last) {
+        const start = last.from - scene.from;
+        const end = last.to - scene.from;
+        tl.fromTo(
+          loader,
+          { clipPath: CLOSED },
+          { clipPath: OPEN, duration: LOADER_OPEN, ease: 'steps(3)' },
+          start,
+        );
+        tl.fromTo(
+          q('[data-load-bar]'),
+          { clipPath: 'inset(0% 100% 0% 0%)' },
+          {
+            clipPath: OPEN,
+            duration: end - start - LOADER_OPEN * 2 - 2,
+            ease: `steps(${LOADER_BLOCKS})`,
+          },
+          start + LOADER_OPEN,
+        );
+        tl.to(
+          loader,
+          { clipPath: CLOSED, duration: LOADER_OPEN, ease: 'steps(3)' },
+          end - LOADER_OPEN,
+        );
+      }
 
       const mail = q('[data-mail]');
       const contact = scene.beats.find((b) => b.id === 'contact');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SUGGESTED, runCommand, type CliData } from '../../src/scenes/act-1999/cli';
+import { runCommand, spoken, suggestions, type CliData } from '../../src/scenes/act-1999/cli';
 
 const data: CliData = {
   name: 'ccy',
@@ -25,6 +25,10 @@ const data: CliData = {
       status: 'In progress',
       highlight: { value: 'Q5_K_M', label: 'best quality per GB', source: 'results.csv @ abc123' },
       facts: [],
+      architecture: {
+        title: 'The benchmark harness',
+        stages: [{ label: 'FP16 reference', detail: 'The baseline' }, { label: 'Results CSV' }],
+      },
     },
   ],
   benchmark: [],
@@ -85,9 +89,48 @@ describe('the 1999 console', () => {
     expect(runCommand('   ', data).lines).toEqual([]);
   });
 
-  it('only suggests commands that do something', () => {
-    for (const command of SUGGESTED) {
-      expect(runCommand(command, data).lines.join(' '), command).not.toContain('command not found');
+  it('only suggests commands that have an answer', () => {
+    for (const command of suggestions(data)) {
+      const out = runCommand(command, data).lines.join(' ');
+      expect(out, command).not.toMatch(/command not found|no cartridge|no drawing|which cartridge/);
     }
+    expect(suggestions(data)).toContain('arch 02');
+    expect(suggestions({ ...data, projects: data.projects.slice(0, 1) }).join()).not.toMatch(
+      /arch/,
+    );
+  });
+
+  it('draws a project’s architecture in order, with an arrow between stages', () => {
+    for (const command of ['arch 02', 'arch 2', 'ARCH cartridge_02.exe'])
+      expect(runCommand(command, data).lines, command).toEqual([
+        'The benchmark harness',
+        '[01] FP16 reference: The baseline',
+        '  v',
+        '[02] Results CSV',
+      ]);
+  });
+
+  it('says which cartridges have a drawing when the one asked for has none', () => {
+    expect(runCommand('arch 01', data).lines).toEqual([
+      'arch: cartridge_01.exe has no drawing (try arch 02)',
+    ]);
+    expect(runCommand('arch', data).lines[0]).toContain('try arch 02');
+    expect(runCommand('arch 09', data).lines[0]).toContain('no cartridge "09"');
+  });
+
+  it('reads the flowchart aloud without its drawn arrows', () => {
+    expect(spoken(runCommand('arch 02', data).lines)).toBe(
+      'The benchmark harness\n[01] FP16 reference: The baseline\n[02] Results CSV',
+    );
+  });
+
+  it('opens the mail window on mail, and nowhere else', () => {
+    expect(runCommand('mail', data).goTo).toBe('contact');
+    for (const command of suggestions(data).filter((c) => c !== 'mail'))
+      expect(runCommand(command, data).goTo, command).toBeUndefined();
+  });
+
+  it('counts the real number of cartridges in help', () => {
+    expect(runCommand('help', data).lines.join('\n')).toContain('(N = 1 to 2)');
   });
 });
