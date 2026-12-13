@@ -1,4 +1,7 @@
 import { seeded } from '../cosmos/sky';
+import { hex, linear, unit, type V3 } from './light';
+
+export * from './light';
 
 /**
  * Act III's room, as data: a bedroom in Kuala Lumpur at noon, on a high floor near the campus,
@@ -10,8 +13,6 @@ import { seeded } from '../cosmos/sky';
  * Axes: x to the right, y up, z toward the viewer. The back wall's inner face is z = 0, the
  * floor y = 0. The outside lies at negative z, and its ground is 40 m below the room.
  */
-
-export type V3 = readonly [number, number, number];
 
 /** Act III's palette (spec) and the room's own tones. */
 export const PALETTE = {
@@ -594,6 +595,31 @@ function towers(): Solid[] {
   return parts;
 }
 
+/**
+ * What the Blender models replace in the 3D room (scripts/models/room.py): for each model, the
+ * plain solids that stand in for it here, in the still drawing and wherever the models do not
+ * load. The photos stay plain: they are to hold real pictures.
+ */
+export const MODELLED: Readonly<Record<string, RegExp>> = {
+  desk: /^desk-/,
+  monitor: /^monitor/,
+  pc: /^pc/,
+  keyboard: /^keyboard$/,
+  notebook: /^notebook/,
+  resume: /^resume/,
+  phone: /^phone$/,
+  mug: /^mug/,
+  card: /^(card|lanyard)/,
+  board: /^board/,
+  pins: /^photo-\d-pin$/,
+  shelf: /^(shelf|book)-/,
+  rod: /^rod$/,
+  curtain: /^curtain-/,
+  bed: /^(bed-frame|mattress|blanket|pillow)$/,
+};
+export const isModelled = (solid: Solid): boolean =>
+  Object.values(MODELLED).some((ids) => ids.test(solid.id));
+
 /** Everything solid in the scene, outside and in. */
 export const SOLIDS: readonly Solid[] = [...outside(), ...shell(), ...desk(), ...wall()];
 
@@ -624,11 +650,6 @@ export const photoAnchor = (n: number): V3 | undefined => {
 };
 
 // --- Geometry: faces for both renderers ----------------------------------------------------
-
-const unit = (v: V3): V3 => {
-  const l = Math.hypot(v[0], v[1], v[2]) || 1;
-  return [v[0] / l, v[1] / l, v[2] / l];
-};
 
 /** Turns `v` about the vertical axis by `a` radians. */
 const spin = (v: V3, a: number): V3 => {
@@ -767,45 +788,6 @@ export function facesOf(solid: Solid): Face[] {
 }
 
 // --- Colour --------------------------------------------------------------------------------
-
-/** #rrggbb as linear-light channels, 0–1. */
-export function linear(hex: string): [number, number, number] {
-  const n = Number.parseInt(hex.slice(1), 16);
-  const c = (v: number) => {
-    const s = v / 255;
-    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return [c((n >> 16) & 255), c((n >> 8) & 255), c(n & 255)];
-}
-
-/** Linear-light channels back to #rrggbb. */
-export function hex([r, g, b]: readonly number[]): string {
-  const s = (v: number) => {
-    const c = Math.min(1, Math.max(0, v));
-    const e = c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055;
-    return Math.round(e * 255)
-      .toString(16)
-      .padStart(2, '0');
-  };
-  return `#${s(r ?? 0)}${s(g ?? 0)}${s(b ?? 0)}`;
-}
-
-/**
- * The toon light: one direction (from up, right and in front, so the faces seen from the room
- * are lit), two flat tones per surface. A face is lit when it turns toward the light, and its
- * shadow tone is the lit one times SHADE (in linear light). Both the still and the 3D room use it.
- */
-export const LIGHT: V3 = unit([0.45, 0.8, 0.4]);
-export const SHADE = 0.76;
-
-export const isLit = (normal: V3): boolean =>
-  normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2] > 0;
-
-/** The flat tone a face shows: its colour, or its shadow tone. */
-export function tone(colour: string, normal: V3): string {
-  if (isLit(normal)) return colour;
-  return hex(linear(colour).map((c) => c * SHADE));
-}
 
 /** The sky's colour at height `y` on its backdrop. */
 export function skyAt(y: number): string {

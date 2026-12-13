@@ -5,11 +5,11 @@ ccy's portfolio: one long desktop scroll that descends from 2999 through 2099 an
 [the spec](Four%20Eras%20Portfolio%20—%20Website%20Specification.md); the motion is drawn in the
 [storyboard](https://www.figma.com/design/xIS9BkotXQYD09nHclLayh).
 
-**Status: the restructured descent is being built (R8 of R8).** Every act, transition and
-gauge skin is in place. The prologue and the room are live 3D (three.js) and the star map and the
-hologram Earth are drawn on a canvas, with still art as the fallback. Still open: the frame
-budget on integrated graphics (see the spec, R8), hi-fi Blender models, then M7's checks and
-deploying (parked until the art is done).
+**Status: the restructured descent is built (R2 to R8), with its Blender models.** Every act,
+transition and gauge skin is in place. The prologue and the room are live 3D (three.js) and the
+star map and the hologram Earth are drawn on a canvas, with still art as the fallback. Still open:
+the frame budget on integrated graphics (see the spec, R8), then M7's checks and deploying (parked
+until the art is done).
 
 ## Pages
 
@@ -97,9 +97,11 @@ card, `-- --cpu=2` halves the processor, `-- --control` measures an empty page, 
   tab of its 1999 window and the console's `arch` command.
 - `src/engine/stage3d.ts`: the art pass's one shared 3D canvas. A scene claims it into its own
   slot while it is on screen; three.js loads only when a 3D scene is one scene away.
-- `src/assets/models/`: 3D models from outside (the prologue's arms, cut from VRoid's CC0 base
-  figure by `scripts/extract-arms.ts`). Every outside asset also gets a line in `colophon.yaml`,
-  and, for a package whose licence must travel with it, a `notice` there (see `/licences.txt`).
+- `src/assets/models/`: the 3D models: the prologue's arms, cut from VRoid's CC0 base figure by
+  `scripts/extract-arms.ts`, and the room's furniture and objects, our own (see below).
+  `src/assets/art/` holds the pictures rendered from models. Every outside asset also gets a line
+  in `colophon.yaml`, and, for a package whose licence must travel with it, a `notice` there (see
+  `/licences.txt`).
 - `src/content/colophon.yaml`: the colophon's text and the asset and licence register. Add a
   line here for every new font, library, sound or image; a test fails if a font is missing.
 - `src/data/benchmark.csv`: the quantization results (one row per format, each with its source).
@@ -107,6 +109,21 @@ card, `-- --cpu=2` halves the processor, `-- --control` measures an empty page, 
   it has rows they say the results are pending.
 - `scripts/`: printing the resume PDF and checking it, building the coastline data, and the frame
   trace below.
+
+## The Blender models
+
+```bash
+npm run models:room          # Act III's furniture and objects → src/assets/models/room/room.bin
+npm run models:cartridges    # Act IV's cartridge, bay and deck → src/assets/art/1999/*.webp
+```
+
+Both are scripts for Blender (made with 5.3.1), in `scripts/models/`, so a model is
+changed by editing its script and running it again. The results are committed: building the site
+needs no Blender. `BLENDER_EXE` names Blender if it is not found, and `-- --blend=<file>` also
+keeps the scene to open in it. `tests/unit/room-models.test.ts` checks that each object still
+stands where the room's plan (`src/scenes/room/model.ts`) has it; the plan's plain shapes are what
+shows if the models cannot load. `src/scenes/act-1999/rack.ts` holds the cartridges' motion, in
+the pictures' own measurements.
 
 ## Updating content
 

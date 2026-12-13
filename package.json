@@ -21,6 +21,8 @@
     "pdf:private": "node scripts/build-pdf.ts --private",
     "pdf:check": "node scripts/check-pdf.ts",
     "atlas": "node scripts/build-atlas.ts",
+    "models:room": "node scripts/build-room.ts",
+    "models:cartridges": "node scripts/build-cartridges.ts",
     "trace": "node scripts/trace-descent.ts",
     "verify": "npm run check && npm run lint && npm run format:check && npm test && npm run build && npm run test:build && npm run pdf && npm run pdf:check"
   },
