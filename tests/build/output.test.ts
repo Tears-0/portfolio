@@ -293,6 +293,38 @@ describe('the built site', () => {
     expect(read('descent.html')).toContain('<meta name="robots" content="noindex"');
   });
 
+  it('gives every shared page its picture, and search engines a map of what is written', () => {
+    for (const page of ['index.html', 'resume.html', 'colophon.html'])
+      expect(read(page), page).toContain('property="og:image" content="https://cccy.im/card.jpg"');
+    expect(existsSync(join(DIST, 'card.jpg'))).toBe(true);
+    expect(existsSync(join(DIST, 'favicon.svg'))).toBe(true);
+    const listed = [...read('sitemap.xml').matchAll(/<loc>https:\/\/cccy\.im([^<]*)<\/loc>/g)].map(
+      (m) => m[1]!,
+    );
+    expect(listed).toEqual([
+      '/',
+      '/resume',
+      '/colophon',
+      ...featuredSlugs.filter(isReady).map((slug) => `/projects/${slug}`),
+    ]);
+    expect(read('robots.txt')).toContain('Sitemap: https://cccy.im/sitemap.xml');
+  });
+
+  it('keeps the space between a sentence and the next one', () => {
+    // Astro drops a line break before a tag, so "sectors.<span>Landmarks" can slip in.
+    for (const page of ['index.html', 'descent.html', 'colophon.html'])
+      expect(
+        read(page).match(/[a-z][.,;]<(?:span|a|em|strong)\b[^>]*>[A-Za-z]/g) ?? [],
+        page,
+      ).toEqual([]);
+  });
+
+  it('links to a case study only where there is a page for it', () => {
+    for (const page of ['index.html', 'descent.html'])
+      for (const [, slug] of read(page).matchAll(/href="\/projects\/([\w-]+)\/?"/g))
+        expect(existsSync(join(DIST, 'projects', `${slug}.html`)), `${page}: ${slug}`).toBe(true);
+  });
+
   it('keeps the static page light: no animation runtime', () => {
     const scripts = [...read('index.html').matchAll(/<script[^>]*src="([^"]+)"/g)].map(
       (m) => m[1]!,

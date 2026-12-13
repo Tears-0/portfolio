@@ -359,7 +359,7 @@
   }
 
   .ii-path {
-    margin: 0;
+    margin: 0.75rem 0 0;
     color: var(--ii-muted);
   }
 
@@ -403,6 +403,19 @@
     translate: -50% -50%;
   }
 
+  /* On a short window three rows need all the height there is, between the title and the edge. */
+  @media (height < 640px) {
+    html[data-mode='descent'] .ii-windows {
+      top: calc(50% + 0.6rem);
+      gap: 0.6rem 0;
+    }
+
+    .ii-coords,
+    .ii-signal {
+      display: none;
+    }
+  }
+
   html[data-mode='descent'] .ii-slot[data-side='left'] {
     grid-column: 1;
   }
@@ -435,9 +448,11 @@
       visibility 0s 300ms;
   }
 
+  /* "inherit", not "visible": an open window goes with its act's layer once that is hidden, or it
+     would stay in the tab order and in a screen reader's page. */
   html.has-cosmos[data-mode='descent'] .ii-window.is-open {
     opacity: 1;
-    visibility: visible;
+    visibility: inherit;
     transform: none;
     transition:
       transform 300ms var(--ii-ease),
@@ -481,6 +496,7 @@
   }
 
   html[data-mode='descent'] .ii-path {
+    margin: 0;
     position: absolute;
     top: 0;
     left: 0;

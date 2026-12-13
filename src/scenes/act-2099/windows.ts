@@ -50,7 +50,15 @@ export function mountAtlas(layer: HTMLElement): () => void {
 
   // --- Sizes: the windows frame the globe, so they need its radius ---
   let measured = false;
-  let written: { x: number; y: number; font: string; colour: string; gap: string } | undefined;
+  interface Written {
+    room: boolean;
+    x: number;
+    y: number;
+    font: string;
+    colour: string;
+    gap: string;
+  }
+  let written: Written | undefined;
   function size() {
     const r = globeFrame(layer.clientWidth, layer.clientHeight).radius;
     layer.style.setProperty('--globe-r', `${r}px`);
@@ -66,11 +74,12 @@ export function mountAtlas(layer: HTMLElement): () => void {
     }
     if (readout && layer.contains(readout)) {
       const r = readout.getBoundingClientRect();
+      const room = r.width > 0; // a short window hides it (act-2099.css)
       const style = getComputedStyle(readout);
       const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const y = r.top - base.top + r.height / 2;
       const colour = written?.colour ?? style.color;
-      written = { x: r.left - base.left, y, font, colour, gap: style.letterSpacing };
+      written = { room, x: r.left - base.left, y, font, colour, gap: style.letterSpacing };
       readout.style.color = 'transparent'; // it keeps its place; the canvas writes the figures
     }
     measured = true;
@@ -185,7 +194,7 @@ export function mountAtlas(layer: HTMLElement): () => void {
     ctx.stroke();
     // The HUD's figures, as strongly as the engine shows its layer (an inline style: no layout).
     const shown = layer.style.visibility === 'hidden' ? 0 : Number(layer.style.opacity || 1);
-    if (written && shown > 0) {
+    if (written?.room && shown > 0) {
       const c = centreOf(turn);
       ctx.globalAlpha = shown;
       ctx.font = written.font;

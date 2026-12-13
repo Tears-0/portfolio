@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ANCHORS, SCENES, sceneAt, travelPlan } from '../scenes/registry';
+import { ANCHORS, REST_POINTS, SCENES, sceneAt, travelPlan } from '../scenes/registry';
 import { createGauge, type Gauge } from './gauge';
 import { rehearsePaint } from './rehearse';
 import { activates, allowsPaging, isTyping } from './keys';
@@ -58,6 +58,16 @@ function focusAt(vh: number): HTMLElement | null {
   return anchor ? headingFor(anchor) : null;
 }
 
+/** What a screen reader is told on reaching a stop by key or arrow: "The greeting. Stop 2 of 17." */
+function stopLabel(vh: number): string {
+  const i = REST_POINTS.findIndex((r) => r.vh === vh);
+  if (i < 0) return '';
+  const own = document.querySelector(`[data-rest="${vh}"]`);
+  const title = own && document.getElementById(own.getAttribute('aria-labelledby') ?? '');
+  const name = title?.textContent?.trim() || REST_POINTS[i]!.label;
+  return `${name}. Stop ${i + 1} of ${REST_POINTS.length}.`;
+}
+
 /** Stacked mode's "next": the following window in the same act, or else the next act. */
 function nextStacked(from: Element): HTMLElement | null {
   let beat = from.closest('.beat')?.nextElementSibling;
@@ -107,14 +117,22 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
   const stage = document.querySelector<HTMLElement>('[data-stage]')!;
   const master = createMaster(track, stage);
   const vhNow = () => yToVh(window.scrollY, window.innerHeight);
+  const live = document.querySelector<HTMLElement>('[data-stop-live]');
 
-  async function goTo(vh: number, { instant = false, focus = null as HTMLElement | null } = {}) {
+  interface Landing {
+    instant?: boolean;
+    focus?: HTMLElement | null;
+    /** Runs once the page has arrived, after `focus`. */
+    then?: () => void;
+  }
+  async function goTo(vh: number, { instant = false, focus = null, then }: Landing = {}) {
     await master.ensureLoaded(sceneAt(vh).id);
     const y = vhToY(vh, window.innerHeight);
     // Render the destination first: focus cannot land on a layer that is still hidden.
     const land = () => {
       ScrollTrigger.update();
       focus?.focus({ preventScroll: true });
+      then?.();
     };
     if (instant || reduced) {
       gsap.killTweensOf(window);
@@ -129,6 +147,22 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
       overwrite: true,
       onComplete: land,
     });
+  }
+
+  /**
+   * One stop on, by key or by the gauge's arrows. The scene left behind hides, and focus inside it
+   * would be lost with it, so focus goes along to the new stop's window or heading (unless it is
+   * on the gauge, for a repeat). Where nothing took it, the stop is announced instead.
+   */
+  function page(vh: number) {
+    const then = () => {
+      const held = document.activeElement;
+      const target = !held || held === document.body || stage.contains(held) ? focusAt(vh) : null;
+      target?.focus({ preventScroll: true });
+      const told = target !== null && document.activeElement === target;
+      if (live) live.textContent = told ? '' : stopLabel(vh);
+    };
+    void goTo(vh, { then });
   }
 
   // Keyboard paging between rest points. Arrow keys keep native scrolling. In a text field
@@ -163,7 +197,7 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
     }
     if (target === undefined) return;
     e.preventDefault();
-    void goTo(target);
+    page(target);
   });
 
   // Deep links (#stars, #earth, #room, #works, #contact, a cartridge's #project-…) land on
@@ -176,12 +210,12 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
       void goTo(vh, { focus: focusAt(vh) });
       return;
     }
-    // The 1999 gauge's arrow buttons step a rest point; focus stays on the arrow for a repeat.
+    // The gauge's arrow buttons step a rest point; focus stays on the arrow for a repeat.
     const step = (e.target as Element | null)?.closest?.<HTMLElement>('[data-gauge-step]');
     if (step) {
-      const vh =
-        step.dataset.gaugeStep === 'prev' ? prevRest(vhNow()) : (nextRest(vhNow()) ?? lastRest());
-      void goTo(vh);
+      page(
+        step.dataset.gaugeStep === 'prev' ? prevRest(vhNow()) : (nextRest(vhNow()) ?? lastRest()),
+      );
       return;
     }
     const link = (e.target as Element | null)?.closest?.('a[href^="#"]');

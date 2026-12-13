@@ -85,6 +85,13 @@
     z-index: 2;
   }
 
+  /* No room beside the caption: the caption says the same. */
+  @media (width < 80rem) {
+    html[data-mode='descent'] .iii-corner {
+      display: none;
+    }
+  }
+
   .iii-lead {
     margin: 0;
   }
@@ -96,6 +103,8 @@
   }
 
   html[data-mode='descent'] .iii-lead {
+    width: fit-content;
+    margin-inline: auto;
     padding: 0.4rem 0.9rem;
     border-radius: 0.4rem;
     background: rgb(255 255 255 / 92%);
@@ -207,6 +216,7 @@
 
   html:not([data-mode='descent']) .iii-still {
     display: block;
+    margin-top: 0.75rem;
     width: 100%;
     max-width: 64rem;
     height: auto;
@@ -236,8 +246,9 @@
     will-change: transform;
   }
 
+  /* "inherit": hidden again with the act's own layer. */
   html[data-mode='descent'] .iii-object.is-shown {
-    visibility: visible;
+    visibility: inherit;
   }
 
   html[data-mode='descent'] .iii-marker {
@@ -337,7 +348,7 @@
   }
 
   html[data-mode='descent'] .iii-object.is-open .iii-card {
-    visibility: visible;
+    visibility: inherit;
     opacity: 1;
     transition: opacity 200ms var(--iii-ease);
     translate: 0 0;

@@ -154,6 +154,12 @@ const bootLines = [
         </li>
       ))}
     </ol>
+    <div class="a2-deck" aria-hidden="true">
+      <span class="a2-deck-back"></span>
+      <span class="a2-deck-front">
+        <span class="a2-deck-lamp" data-deck-lamp></span>
+      </span>
+    </div>
   </nav>
 
   {shown.map((s) => {
@@ -207,6 +213,7 @@ const bootLines = [
             id={`panel-info-${s.project.id}`}
             role={s.architecture && 'tabpanel'}
             aria-labelledby={s.architecture && `tab-info-${s.project.id}`}
+            tabindex={s.architecture && 0}
           >
             <h3 id={`title-${s.project.id}`}>{data.title}</h3>
             <p class="a2-summary">{data.summary}</p>
@@ -276,6 +283,7 @@ const bootLines = [
               id={`panel-arch-${s.project.id}`}
               role="tabpanel"
               aria-labelledby={`tab-arch-${s.project.id}`}
+              tabindex="0"
             >
               <Flowchart architecture={s.architecture} />
             </div>

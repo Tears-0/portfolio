@@ -21,17 +21,19 @@ const { title, description } = Astro.props;
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark" />
     <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline define:vars={{ totalVh: TOTAL_VH * SCROLL_PACE }}>
       // Pick the mode before first paint. "descent": pinned and scrubbed (desktop, motion
       // allowed). "stacked": acts one after another with crossfades (reduced motion, narrow
-      // or touch-only screens). ?mode=stacked or ?mode=descent forces one for testing.
+      // or touch-only screens, and windows too short to hold a scene, which is also what zooming
+      // in to 200% makes of a laptop's). ?mode=stacked or ?mode=descent forces one for testing.
       // The track's length is set here too: the Content-Security-Policy blocks style="…".
       document.documentElement.style.setProperty('--total-vh', String(totalVh));
       (() => {
         const forced = new URLSearchParams(location.search).get('mode');
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const desktop = matchMedia(
-          '(min-width: 900px) and (hover: hover) and (pointer: fine)',
+          '(min-width: 900px) and (min-height: 560px) and (hover: hover) and (pointer: fine)',
         ).matches;
         const mode =
           forced === 'descent' || forced === 'stacked'

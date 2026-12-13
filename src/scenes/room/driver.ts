@@ -64,7 +64,7 @@ async function load() {
     stage = await loadStage3D();
     if (!stage) return settle('failed');
     const { createRoom3D } = await import('./build');
-    const made = createRoom3D(stage);
+    const made = await createRoom3D(stage);
     await made.warm();
     room = made;
     const held = stage;

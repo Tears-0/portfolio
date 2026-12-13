@@ -112,7 +112,11 @@
 
   /* ── Cartridge rack ────────────────────────────────────────────────────── */
 
+  /* The cartridge, the bay and the deck are pictures of Blender models, all framed the same
+     size (scripts/models/cartridges.py): one frame is --frame wide and 222/696 as tall. */
   .a2-rack {
+    --frame: 12.5rem;
+
     position: relative;
     z-index: 3;
     display: flex;
@@ -121,13 +125,24 @@
     margin-block: 1.5rem 0.5rem;
   }
 
+  @media (width < 480px) {
+    .a2-rack {
+      --frame: 10.25rem;
+    }
+  }
+
   .a2-rack ol {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 0.4rem;
     padding: 0;
     margin: 0;
     list-style: none;
+  }
+
+  .a2-rack li {
+    width: var(--frame);
+    aspect-ratio: 696 / 222;
   }
 
   .a2-rack-label {
@@ -137,31 +152,27 @@
     color: var(--a2-dim);
   }
 
+  /* Under the picture, an amber patch where its label is: the words never lose their ground. */
   .a2-cart {
     position: relative;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.6rem;
-    align-items: center;
-    width: 10.5rem;
-    padding: 0.45rem 0.55rem 0.45rem 0.45rem;
+    display: block;
+    height: 100%;
     font-family: var(--a2-pixel);
-    color: var(--a2-bg);
     text-decoration: none;
-    background: linear-gradient(to bottom, #263028, #161d18);
-    border: 2px solid;
-    border-color: #3d4a40 var(--a2-lo) var(--a2-lo) #3d4a40;
-    transition: translate 150ms var(--a2-ease);
-    will-change: translate;
+    background:
+      url('../../assets/art/1999/cart.webp') center / 100% 100% no-repeat,
+      linear-gradient(var(--a2-amber), var(--a2-amber)) 35% 44% / 58% 36% no-repeat;
+    will-change: transform;
   }
 
   /* The glow of the cartridge in use: painted once, and faded in. */
   .a2-cart::after {
     position: absolute;
-    inset: -2px;
+    inset: 8% 6.4% 19%;
+    border-radius: 4px;
     box-shadow:
       0 0 0 1px var(--a2-amber),
-      0 0 18px rgb(255 176 0 / 30%);
+      0 0 18px rgb(255 176 0 / 34%);
     opacity: 0;
     transition: opacity 150ms var(--a2-ease);
     content: '';
@@ -169,25 +180,33 @@
     will-change: opacity;
   }
 
-  .a2-cart-label {
-    padding: 0.2rem 0.4rem;
-    color: var(--a2-bg);
-    overflow: hidden;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+  .a2-cart-label,
+  .a2-cart-num {
+    position: absolute;
+    top: 31%;
+    display: grid;
+    align-items: center;
+    height: 33%;
     white-space: nowrap;
-    background: var(--a2-amber);
-    border-bottom: 2px solid #b37b00;
   }
 
-  /* The number sits behind grip ridges on the cartridge's spine. */
+  .a2-cart-label {
+    left: 15.5%;
+    width: 57.5%;
+    padding-inline: 0.15rem;
+    overflow: hidden;
+    font-size: max(0.66rem, var(--frame) * 0.058);
+    font-weight: 600;
+    color: var(--a2-bg);
+  }
+
+  /* The number shows on a small dark window at the cartridge's end. */
   .a2-cart-num {
-    padding-left: 0.6rem;
-    font-size: 0.8rem;
-    color: var(--a2-dim);
-    background: repeating-linear-gradient(to bottom, #0b100c 0 2px, transparent 2px 4px) left /
-      0.3rem 100% no-repeat;
+    left: 76.6%;
+    justify-items: center;
+    width: 10.6%;
+    font-size: max(0.7rem, var(--frame) * 0.06);
+    color: var(--a2-phosphor);
   }
 
   .a2-cart:hover::after,
@@ -201,22 +220,9 @@
     opacity: 1;
   }
 
-  [data-active='1'] .a2-cart[data-cart='1'],
-  [data-active='2'] .a2-cart[data-cart='2'],
-  [data-active='3'] .a2-cart[data-cart='3'],
-  [data-active='4'] .a2-cart[data-cart='4'],
-  [data-active='5'] .a2-cart[data-cart='5'],
-  [data-active='6'] .a2-cart[data-cart='6'] {
-    translate: 1.1rem 0;
-  }
-
-  [data-active='1'] .a2-cart[data-cart='1'] .a2-cart-num,
-  [data-active='2'] .a2-cart[data-cart='2'] .a2-cart-num,
-  [data-active='3'] .a2-cart[data-cart='3'] .a2-cart-num,
-  [data-active='4'] .a2-cart[data-cart='4'] .a2-cart-num,
-  [data-active='5'] .a2-cart[data-cart='5'] .a2-cart-num,
-  [data-active='6'] .a2-cart[data-cart='6'] .a2-cart-num {
-    color: var(--a2-phosphor);
+  /* The deck is the descent's: elsewhere no cartridge goes anywhere. */
+  .a2-deck {
+    display: none;
   }
 
   /* ── Bevelled windows ──────────────────────────────────────────────────── */
@@ -610,28 +616,112 @@
     padding: 5.5rem calc(var(--gauge-width) + 3rem) 3.5rem max(16rem, 21vw);
   }
 
+  /* Six bays and the deck, stacked: 7.4 frames tall, so short screens get smaller frames. */
   html[data-mode='descent'] .a2-rack {
+    --frame: min(max(12rem, 13vw), (100vh - 9rem) / 2.4, 16rem);
+
     position: absolute;
-    top: 50%;
-    left: 2rem;
+    inset: 0 auto 0 2rem;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.5rem;
     align-items: start;
-    margin: 0;
-    padding: 0.8rem 1.6rem 0.8rem 0.7rem;
+    height: fit-content;
+    margin: auto 0;
+    padding: 0.7rem 0.6rem 0.6rem;
     background: rgb(5 8 10 / 82%);
     border: 2px solid;
     border-color: var(--a2-hi) var(--a2-lo) var(--a2-lo) var(--a2-hi);
-    translate: 0 -50%;
   }
 
   html[data-mode='descent'] .a2-rack ol {
     flex-flow: column nowrap;
+    gap: 0;
+  }
+
+  /* A cartridge on its way down passes over the ones below it, so each lies over the next. */
+  html[data-mode='descent'] .a2-cart[data-cart='1'] {
+    z-index: 6;
+  }
+
+  html[data-mode='descent'] .a2-cart[data-cart='2'] {
+    z-index: 5;
+  }
+
+  html[data-mode='descent'] .a2-cart[data-cart='3'] {
+    z-index: 4;
+  }
+
+  html[data-mode='descent'] .a2-cart[data-cart='4'] {
+    z-index: 3;
+  }
+
+  html[data-mode='descent'] .a2-cart[data-cart='5'] {
+    z-index: 2;
+  }
+
+  html[data-mode='descent'] .a2-cart[data-cart='6'] {
+    z-index: 1;
+  }
+
+  /* The pictures come with the act's type, one scene ahead. */
+  html[data-mode='descent'] [data-scene='act-1999']:not(.is-live) .a2-cart {
+    background-image: none, none;
+  }
+
+  html[data-mode='descent'] .is-live .a2-rack li {
+    background: url('../../assets/art/1999/bay.webp') center / 100% 100% no-repeat;
+  }
+
+  /* The deck: its whole picture behind the cartridge, and over it the part in front of the slot,
+     so a cartridge goes in by moving down. (rack.ts has the gap and the distances.) */
+  html[data-mode='descent'] .a2-deck {
+    position: relative;
+    display: block;
+    width: var(--frame);
+    aspect-ratio: 696 / 222;
+    margin-top: calc(var(--frame) * 222 / 696 * 0.4 - 0.5rem);
+  }
+
+  .a2-deck-back,
+  .a2-deck-front {
+    position: absolute;
+    inset: 0;
+  }
+
+  .a2-deck-front {
+    top: 26%;
+    z-index: 7;
+    pointer-events: none;
+  }
+
+  html[data-mode='descent'] .is-live .a2-deck-back {
+    background: url('../../assets/art/1999/deck.webp') center / 100% 100% no-repeat;
+  }
+
+  html[data-mode='descent'] .is-live .a2-deck-front {
+    background: url('../../assets/art/1999/deck.webp') bottom / 100% calc(100% / 0.74) no-repeat;
+  }
+
+  /* The deck's lamp, lit while a cartridge is in. */
+  .a2-deck-lamp {
+    position: absolute;
+    top: 33%;
+    left: 7.4%;
+    width: 3.4%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 40% 35%, #d6ffe3, var(--a2-phosphor) 45%, #12a745);
+    border-radius: 50%;
+    box-shadow: 0 0 10px 2px rgb(57 255 122 / 55%);
+    opacity: 0;
+    will-change: opacity;
   }
 
   @media (width < 1100px) {
-    html[data-mode='descent'] .a2-cart {
-      width: 8.5rem;
+    html[data-mode='descent'] .a2-rack {
+      --frame: min(10.6rem, (100vh - 9rem) / 2.4);
+
+      left: 1rem;
+      padding-inline: 0.4rem;
     }
 
     html[data-mode='descent'] [data-scene='act-1999'] .beat {

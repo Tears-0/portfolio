@@ -98,7 +98,7 @@ The names were settled on 6 Dec 2026.
 | 400–500 vh | Transition B · Noon | White-out, the noon sun, Kuala Lumpur and the campus through a window, the room | The hologram brightens to white; the white contracts into the sun; the camera pulls back through a window into the room | — |
 | 500–650 vh | Act III · Now | A bedroom in Kuala Lumpur at noon, in toon-shaded 3D | Dust drifts in the sunbeam; the objects open on hover | The room (520 vh), then the object groups (560, 600 vh) |
 | 650–750 vh | Transition C · Boot | Into the PC; the screen becomes a CRT and boots | Push into the monitor; the glass bulges; a dot, a line, the picture; boot text; the grid draws in | — |
-| 750–1,100 vh | Act IV · 1999 | Cyber deck: grid horizon, cartridge rack, terminal windows, the mail window | Cartridges slide out one per project; windows open; the console types | The grid (780 vh), one rest per project (from 820 vh), the console (1,020 vh), contact (1,080 vh) |
+| 750–1,100 vh | Act IV · 1999 | Cyber deck: grid horizon, cartridge rack, terminal windows, the mail window | Cartridges slide out one per project; windows open; the console types | The grid (780 vh), one rest per project (from 820 vh), the console (1,030 vh), contact (1,080 vh) |
 
 ### Routes
 
@@ -396,7 +396,7 @@ Fixed to the right edge in every era; it shows progress through time, lets visit
 | Now | A plain modern hairline on a white card; the readout shows today's date | A dot sliding down | The line bulges with the CRT and becomes the pixel scrollbar in Transition C |
 | 1999 | A chunky pixel scrollbar with arrow buttons (as built) | A bevelled thumb; the year counts down in a bitmap font | — (the end) |
 
-It is a single component with four skins; its morph is part of each transition's timeline. It is a real `<nav>` with four labelled links plus the resume link, keyboard-operable, with visible focus in every skin. Built in R8.
+It is a single component with four skins; its morph is part of each transition's timeline. It is a real `<nav>` with four labelled links plus the resume link, keyboard-operable, with visible focus in every skin. Built in R8. Since M7 the two step arrows exist in every era: drawn in 1999, and shown elsewhere when the keyboard reaches them, so a screen reader can reach every rest point and hears which one it has come to.
 
 ### Data and parity
 
@@ -558,7 +558,7 @@ Ambient only, nothing faster than 8 s: dust drifts in the sunbeam, the curtains 
 
 ### Rendering
 
-Toon-shaded 3D in the shared three.js canvas (decided 6 Dec 2026), with the arms' toon materials: two flat tones per surface and a dark edge line of constant screen width. Being 3D, Transition B's pull-back through the window and Transition C's push into the monitor are real camera moves. The room is modelled in code from simple shapes wherever it can be (walls, desk, shelves, books, the photo board), with CC0 models for the rest (the PC, the monitor, the bed), credited in the colophon; the campus and the near city are low-poly toon blocks, and the far skyline is a flat toon backdrop. The photos on the board are small textures. Lo-fi fallback: a still toon drawing of the room with the same objects as DOM hotspots.
+Toon-shaded 3D in the shared three.js canvas (decided 6 Dec 2026), with the arms' toon materials: two flat tones per surface and a dark edge line of constant screen width. Being 3D, Transition B's pull-back through the window and Transition C's push into the monitor are real camera moves. The walls, the window, the campus and the near city are low-poly toon shapes in code, and the far skyline is a flat toon backdrop. Since 12 Dec 2026 the furniture and everything on it are our own Blender models (see Models, after R8), so nothing was downloaded. The photos on the board are small textures. Lo-fi fallback: a still toon drawing of the room with the same objects as DOM hotspots; if only the models fail to load, the plain shapes they replaced stand in for them.
 
 ### Avoid
 
@@ -590,7 +590,7 @@ VT323 for the terminal, Pixelify Sans for window titles and labels, a clean sans
 ### Scene
 
 - **Arrival (750 vh):** Transition C's boot screen; the green scanline rolls once and the wireframe grid horizon draws in under it; data packets streak along neon highways.
-- **Cartridge rack:** every project is a labelled cartridge: the four featured projects and the two lab entries, six in all. Scrolling slides the next cartridge forward; its rest point inserts it into the deck and opens a bevelled window (title bar with minimise, maximise and close glyphs, dithered borders).
+- **Cartridge rack:** every project is a labelled cartridge: the four featured projects and the two lab entries, six in all. Scrolling brings the next cartridge out of its bay, down to the deck and into its slot, and opens a bevelled window (title bar with minimise, maximise and close glyphs, dithered borders).
 - **Project window:** summary, role, period, status, tags, the highlight metric with its source, and buttons: Open case study, Code, Paper. An ARCH tab draws the project's architecture, where it has one, as a 1999 flowchart: its stages in order, boxes and arrows in phosphor (the content of v2's 1888 architecture plate).
 - **CLI console (rest point after the projects):** a terminal where visitors can type or click suggested commands: `ls projects`, `run cartridge_02.exe`, `stats quantization`, `arch 02`, `mail`, `help`. Output comes from the content data and types out at a readable speed.
 - **The last window (1,050 vh):** the last project window closes, and the mail window opens.
@@ -787,7 +787,7 @@ Reference laptop: integrated graphics, 1080p, 60 Hz. Also test once on a high-re
 - **Reduced motion:** a complete version with stacked acts and crossfades; tested as its own mode.
 - **Readable at rest:** text ≥ 4.5:1 against what is actually behind it at each rest point (palettes list the ratios); interface parts ≥ 3:1.
 - **Keyboard:** the gauge, the star map, the globe's windows, the room's objects, cartridges, the CLI and the contact form all work without a mouse, with visible focus in every act. Paging moves between rest points.
-- **Screen readers:** the descent's DOM holds real headings and text in order; decorative layers are `aria-hidden`; each act is a landmark region.
+- **Screen readers:** the descent's DOM holds real headings and text in order; decorative layers are `aria-hidden`; each act is a landmark region. Only the scene on screen can be read or tabbed to.
 - **Flashing:** nothing flashes more than three times a second, including the CRT effects, the hologram's glitches and Transition B's white-out (scrubbed, never sudden).
 - **Escape hatch:** the skip-to-resume link and the gauge's resume link always work.
 
@@ -797,12 +797,12 @@ Reference laptop: integrated graphics, 1080p, 60 Hz. Also test once on a high-re
 | --- | --- |
 | Desktop and laptop, Chrome or Edge, last two versions | The full descent |
 | Desktop Safari 18+ and Firefox, last two versions | The full descent; test each transition, since WebGL and blending differ |
-| Phones and narrow windows (under about 900 px wide, or touch-only) | For now, the static page: name, greeting, project cards, skills list, contact and resume. Under consideration: a mobile version driven by the time machine and its travel, with a lighter version of each act |
+| Phones and small windows (under about 900 px wide or, since M7, 560 px tall, which is also a laptop at 200% zoom; or touch-only) | For now, the static page: name, greeting, project cards, skills list, contact and resume. Under consideration: a mobile version driven by the time machine and its travel, with a lighter version of each act |
 | No WebGL | Transitions fall back to their CSS or SVG versions |
 
 ### SEO and sharing
 
-Unique titles and descriptions, sitemap, Person structured data from the resume data, and an Open Graph image showing the four eras as a strip from 2999 to 1999.
+Unique titles and descriptions, sitemap, Person structured data from the resume data, and an Open Graph image showing the four eras as a strip from 2999 to 1999 (`npm run card` makes it from the built site; run it again when the art changes).
 
 ## Development plan
 
@@ -876,11 +876,11 @@ M3–M5 were built for version 2 (1999, 1888, 1350). The restructure keeps M3's 
 | Night sky and star map | Act I, Transition A (A-1, A-2) | **Built 10 Dec 2026 (R4) as a 2D canvas** behind both scenes: 2,210 stars at three depths, the band and dust baked into wrapping tiles, the prologue star's glare (ported from its shader) on the brightest stars, the map's stars and Sol, thin lines for routes and rings. Fallback: an SVG map with CSS dots | Realistic: thousands of points at three depths, the prologue star's glare on the brightest stars and Sol, thin lines for routes and rings. Lo-fi fallback: a 2D canvas field and an SVG map |
 | Hologram Earth and its windows | Transition A (A-3), Act II | **Built 10 Dec 2026 (R5) in the 2D cosmos canvas**: Natural Earth coastlines and a graticule, each drawn as a wide glow and a core with additive blending, a faint far side, scanlines, city lights, a glitch at most once per 9.5 s; DOM windows on leader lines; the 2028 arch. Transition A's planet now has the same continents. Fallback: a still SVG globe built from the same data | A sphere with a line shader (latitudes, longitudes, coastlines), additive glow and scanlines; DOM windows on projected leader lines. Lo-fi fallback: an SVG globe |
 | White-out and the noon sun | Transition B (B-1, B-2) | **Built 10 Dec 2026 (R5) in the 2D canvas**: the globe's lines whiten as it pushes in on Kuala Lumpur, a white bloom widens from the centre, then contracts into the sun (the prologue star's glare, ported) | An exposure ramp in the hologram shader; the sun drawn with the prologue star's shader |
-| Kuala Lumpur, the campus and the room | Transition B (B-3, B-4), Act III | **Built 11 Dec 2026 (R6) in toon-shaded 3D**, every object from shapes in code (no CC0 models): two flat tones and dark edge lines, the campus about five floors below, the near city as blocks, the twin towers beside the sun, a flat skyline strip, a swaying curtain, dust and a star-map screensaver. Fallbacks: the still SVG drawn from the same data, and R5's painted 2D stand-in for Transition B | Optional CC0 models for the PC, the monitor and the bed (each download needs your OK); the board's photos as small textures once you have them; soft light through the window |
+| Kuala Lumpur, the campus and the room | Transition B (B-3, B-4), Act III | **Built 11 Dec 2026 (R6) in toon-shaded 3D**, every object from shapes in code (no CC0 models): two flat tones and dark edge lines, the campus about five floors below, the near city as blocks, the twin towers beside the sun, a flat skyline strip, a swaying curtain, dust and a star-map screensaver. **The furniture and objects became our own Blender models on 12 Dec 2026**, with cast shadows from the noon light. Fallbacks: the plain shapes, if the models do not load; the still SVG drawn from the same data, and R5's painted 2D stand-in for Transition B | The board's photos as small textures once you have them; soft light through the window |
 | CRT bulge and scanline | Transition C, Act IV | Rounded black surround, vignette and CSS scanlines; **in Transition C since 11 Dec 2026 (R6)**, arriving scaled up and settling, with one green scanline rolling down | Real barrel distortion of the picture (shader), glass reflection, rolling scanline glow |
 | CRT power-on | Transition C (C-2) | **Built 11 Dec 2026 (R6)** as power loss in reverse: a dot at 700 vh, a glowing line, the picture opening from it | A rendered dot, line and picture with phosphor afterglow |
 | Grid horizon and data highways | Transition C (C-3), Act IV (IV-1) | A canvas grid in perspective with gradient lines and packets | Rendered neon grid with glow, a horizon sun or skyline, light streaks along the highways |
-| Cartridge rack | Act IV (IV-1, IV-2) | CSS blocks with an amber label | 3D-rendered cartridges with plastic texture, printed labels and an insert animation into the deck |
+| Cartridge rack | Act IV (IV-1, IV-2) | **Built 12 Dec 2026 as pictures rendered from our own Blender models**: the cartridge (moulded plastic, gold contacts, an amber label), the rack's bay and the deck. Each cartridge leaves its bay, goes down into the deck's slot as its window opens, and goes back as it closes; the deck's lamp lights while one is in. Labels and numbers stay real text. Fallback: an amber patch under each label | Done. Not printed on the labels: their text, which is the page's own |
 | Bevelled windows | Act IV (IV-2 to IV-7) | CSS bevels, a checkerboard dither border | Pixel-accurate 1999 window chrome as bitmaps, with true dithering |
 | Console glow and flicker | Act IV (IV-4, IV-5) | CSS text-shadow and an overlay | Phosphor persistence and bloom on the terminal text |
 | Timeline gauge skins | Everywhere (right edge) | **Built 12 Dec 2026 (R8) in DOM and CSS**: the star chart's hairline, ticks and star; the segmented neon bar with its glitching readout; the plain hairline and dot on a white card, with today's date; the pixel scrollbar. Each morphs into the next inside its transition, both ways | Rendered skins for each era with true morphs between them |
@@ -896,6 +896,7 @@ The timeline gauge's four skins and its morphs, preloading and unloading, a full
   - **Measured 15 Nov 2026 (after those fixes):** 710 frames, worst 106.6 ms (shatter), p95 40.0 ms, 54 fps, 54 frames over 33 ms. By scene (frames · p95 · worst · over): power loss 39 · 80.0 · 80.0 · 16; Act II 111 · 40.0 · 66.8 · 13; Act IV 216 · 26.7 · 53.4 · 8; shatter 30 · 66.7 · 106.6 · 7; Act I 134 · 26.7 · 66.7 · 4; rust to gold 65 · 26.8 · 66.8 · 3; Act III 115 · 26.7 · 53.4 · 3. Better, but still failing: the 1999 scenes (shatter, Act II, power loss) remain the worst.
   - **Deferred (15 Nov 2026):** further optimisation waits; the hi-fi art pass starts first. The budget still applies to everything the art pass adds, so this check must pass before launch.
   - **Measured 12 Dec 2026 (R8, `npm run trace`):** 1080p at 60 Hz, 45 s down and 45 s up, headless Chromium on the development machine. On its integrated Intel graphics: 5,407 frames, 59 fps, p95 16.8 ms, worst 149.9 ms, **40 frames over 33 ms** (71 before R8; repeat runs gave 36 and 43); an empty page on the same chip gave 8. On its RTX 5070 Ti: 60 fps, worst 33.4 ms, 4 frames over, each a single missed refresh. **Not passed:** the reference laptop has not been measured, and the integrated chip still fails.
+  - **Measured again 12 Dec 2026, with the Blender models:** integrated Intel graphics 34 frames over 33 ms of 5,412 (runs while building gave 36 to 39), worst 316.6 ms, the one long stall R8 describes; 43 from a cold start and 49 at half processor speed; RTX 5070 Ti 3 over, worst 33.4 ms. The models add 224 KB to what the prologue loads once the page is idle; the load event is as before.
 - [x] Every third-party asset is credited with its licence: `/colophon`, generated from `src/content/colophon.yaml`, with font names, licences and copyright lines read from the installed packages; a test fails if a font is installed but not credited. Since R8 the full licence texts of the fonts and three.js are served at `/licences.txt`, read from the installed packages, because the build strips the notices from the scripts.
 - Loading follows rule 6 of the scroll engine: a scene goes live (its fonts load) one scene ahead and dormant (not rendered, canvases released) two or more scenes away.
 
@@ -905,7 +906,7 @@ The timeline gauge's four skins and its morphs, preloading and unloading, a full
 
 **Order:** the content first, then a grey box of the whole new descent, then the acts in scroll order. Each act is built in two layers: the DOM layer first (content, keyboard, reduced motion, the lo-fi fallback), then the 3D layer. `npm run verify` stays green at the end of every phase, and each phase lands on its own branch (`phase/R2` and so on) for you to commit. Working with a coding agent: one phase at a time, with this spec, the phase's storyboard frames and its gate.
 
-**Blender models come after the last phase (decided 12 Dec 2026).** The hi-fi objects for the room and the cartridges are modelled in Blender instead of downloaded, and swapped in once R8 is done; until then every act keeps its current art. The reference-laptop check of R6 waits for that swap.
+**Blender models come after the last phase (decided 12 Dec 2026).** The hi-fi objects for the room and the cartridges are modelled in Blender instead of downloaded, and swapped in once R8 is done; until then every act keeps its current art. The reference-laptop check of R6 waits for that swap. **Built the same day: see Models, after R8.** The laptop check is now due.
 
 **What carries over:**
 
@@ -1061,10 +1062,39 @@ The plan:
 - The full-descent frame trace: M6's budget, failing since 15 Nov 2026, must pass. The art register, the colophon and the licences brought up to date.
 - Then M7, as written below.
 
+#### Models · Our own models in Blender (after R8)
+
+Built on 12 Dec 2026 on `phase/models`. The prologue's arms keep their model.
+
+- **The room: sixteen models** (desk, monitor, PC, keyboard, mouse, notebook and pen, resume, phone, mug, student card and lanyard, photo board, pins, bookshelf and books, curtain, rod, bed), written as a Blender script (`scripts/models/room.py`) in the room's own coordinates, so they can always be rebuilt or changed: `npm run models:room`. They stand where the plain shapes stood, which a test holds them to, and keep the toon look: two flat tones, dark edge lines, no textures. The mouse is the one new object.
+- **New to the room: cast shadows.** The noon light never moves, so the shadows on the desk, the floor and the back wall are worked out when the models are packed, as flat shapes in the surface's own shadow tone. They cost nothing to light.
+- **What the browser gets** is two meshes and their two edge lines, with the faces the camera's fixed path can never see left out: 25,244 triangles, 224 KB. The file is gzipped by the packing script, because a host may serve models uncompressed. If it cannot load, the plain shapes show instead; phones, reduced motion and devices without WebGL keep the still drawing.
+- **The curtain's edge line is its outline only.** Its folds hide one another edge-on, where a line broke up, so the two tones draw them.
+- **The cartridges are pictures, not live 3D**, because Act IV has no frames to spare: a cartridge, a bay and a deck rendered in Blender (`scripts/models/cartridges.py`, `npm run models:cartridges`), 28 KB for all three, loaded one scene ahead. Moving one costs a single transform.
+- **The insert motion** follows the scroll in both directions, in steps like the act's windows: out of its bay, down to the deck, into the slot, and only then does its window open. It goes back as the window closes, passing the next one on its way. The rack is much taller, about 60% of a 1080p screen, and shrinks on short ones.
+- **Checked:** the room at its five camera set-ups, the rack at five screen sizes from 1024 × 768 to 2560 × 1300, keyboard focus on a cartridge, the stacked page on a phone, with reduced motion and without JavaScript, and the room with its models blocked. Label text on the amber reads at 12:1.
+- **Frames:** no slower than before the swap (under M6). A first version did cost about three more slow frames in Act IV, where the rack faded in and out, so it now slides in and out in steps instead of powering down, and is out of the keyboard's reach while it is away. **Not verified:** the reference laptop, for this and for R6.
+
 ### M7 · QA and launch (2–3 days)
 
 Cross-browser pass, screen-reader and keyboard pass, final proofreading, then the descent replaces the static page on desktop.
 
+**Started 12 Dec 2026 on `phase/models`, on the first draft of the art.** The owner plans to take the art further with Gemini in Google Antigravity, so the checks that depend on the art run again after that, and the launch itself waits for it.
+
+- **Keyboard and screen-reader structure.** Every rest point walked by keyboard, and its accessibility tree read, in Chromium. Fixed: windows, cards and objects of scenes that had left the screen could still be tabbed to and read; four rest points could not be reached with a screen reader (the gauge's arrows now exist in every era, and each arrival is announced); the greeting was read word by word; the gauge covered the PC's marker on a 1,024 px window.
+- **Browsers and sizes.** Chromium, and the real Chrome 158 and Edge 159, from 960 × 540 to 3,440 × 1,300, and forced colours. Fixed: words and windows that collided in short or narrow windows. A window under 560 px tall now gets the stacked page.
+- **Proofreading.** Every page read. Fixed: cartridges 05 and 06 linked to case studies that have no page; straight quotes in this site's title; the case study's draft still described 1888 and 1350.
+- **Loading on slow 4G** (1.6 Mbps, 150 ms): `/` shows its largest element at 0.5 s; `/descent` at 4.8 s, from a local server that does not compress, so a host should do better. Layout shift 0.01 at most. Print layouts of the resume and a case study look right.
+- **New:** browser tests (`npm run test:e2e`, 28, part of `npm run verify`), `/sitemap.xml`, a favicon, the sharing picture (`npm run card` cuts it from the built site), `npm run look` for before-and-after pictures, and the art handoff: `AGENTS.md` and `.agents/skills/change-art/`.
+- **Frames:** 33, 38 and 40 frames over 33 ms on integrated Intel graphics, 4 on the RTX 5070 Ti: no change (see M6).
+
+Still to do:
+
+- [ ] Firefox and Safari's engine (WebKit): the browser tests already cover them once they are installed, which waits for the owner's OK.
+- [ ] axe-core at every rest point (a new package: the owner's OK first). Until then `tests/e2e/helpers.ts` checks names, headings and landmarks.
+- [ ] NVDA and VoiceOver, a real iPhone and Android phone, and the reference laptop (frames, and R6).
+- [ ] After the art: sizes, contrast, frames and the sharing picture again.
+- [ ] At launch: `/descent` replaces `/` on desktop, its `noindex` goes, and it joins the sitemap.
 - [ ] **Gate: full launch.** Every item in the launch checklist is ticked.
 
 ## Testing and launch checklist
@@ -1072,6 +1102,8 @@ Cross-browser pass, screen-reader and keyboard pass, final proofreading, then th
 **Automated checks run on every push; a short manual pass runs before each era goes live and once more before launch.**
 
 ### Automated, on every push
+
+**As of M7:** content, types, unit, end-to-end (Chromium only so far), parity and PDF checks run in `npm run verify`. Visual snapshots, axe-core, the contrast script, Lighthouse and lychee are not set up yet.
 
 | Check | Tool | Fails the build when |
 | --- | --- | --- |
