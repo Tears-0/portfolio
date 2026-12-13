@@ -5,11 +5,12 @@ ccy's portfolio: one long desktop scroll that descends from 2999 through 2099 an
 [the spec](Four%20Eras%20Portfolio%20—%20Website%20Specification.md); the motion is drawn in the
 [storyboard](https://www.figma.com/design/xIS9BkotXQYD09nHclLayh).
 
-**Status: the restructured descent is built (R2 to R8), with its Blender models.** Every act,
-transition and gauge skin is in place. The prologue and the room are live 3D (three.js) and the
-star map and the hologram Earth are drawn on a canvas, with still art as the fallback. Still open:
-the frame budget on integrated graphics (see the spec, R8), then M7's checks and deploying (parked
-until the art is done).
+**Status: the restructured descent is built (R2 to R8), with a first draft of its art, and M7's
+checks have begun.** Every act, transition and gauge skin is in place. The prologue and the room are
+live 3D (three.js) and the star map and the hologram Earth are drawn on a canvas, with still art as
+the fallback. Still open: the art's next round, the frame budget on integrated graphics (see the
+spec, R8), M7's checks in Firefox, Safari, screen readers and on real phones (see the spec, M7), and
+deploying (parked until the art is done).
 
 ## Pages
 
@@ -23,6 +24,7 @@ until the art is done).
 | `/resume.json`               | The same resume in the [JSON Resume](https://jsonresume.org/schema) schema     |
 | `/colophon`                  | How it was built, and every asset with its licence                             |
 | `/licences.txt`              | The fonts' and three.js's licences in full, read from the installed packages   |
+| `/sitemap.xml`               | The pages search engines may list; `/descent` joins at launch                  |
 | `/404`                       | "Lost in time"                                                                 |
 
 ## Run it
@@ -36,8 +38,14 @@ npm run dev
 ```
 
 Open <http://localhost:4321>. `npm run verify` runs everything CI runs: types and content
-schemas, lint, formatting, unit tests, the build, checks on the built site, and the resume PDF
-with its checks (one page, embedded fonts, standard section order, under 300 KB).
+schemas, lint, formatting, unit tests, the build, checks on the built site, the resume PDF with its
+checks (one page, embedded fonts, standard section order, under 300 KB), and last the browser tests,
+which CI does not run yet.
+
+`npm run test:e2e` runs the browser tests alone, on the built site (`npm run build && npm run pdf`
+first): every rest point, the keyboard, deep links, the gauge, the console, the mail window and each
+fallback. They use Chromium, and Firefox and WebKit too once those are installed
+(`npx playwright install firefox webkit`).
 
 Deploying to cccy.im needs your Cloudflare account: see [DEPLOY.md](DEPLOY.md). That file also
 covers the private resume with your phone number (`npm run pdf:private`).
@@ -58,7 +66,7 @@ covers the private resume with your phone number (`npm run pdf:private`).
 | `?at=100`               | Open the descent at any map vh, for reviewing a moment                                              |
 | <code>`</code>          | Show or hide the scroll markers (remembered)                                                        |
 | P (markers showing)     | Record frame times: press, scroll the descent, press again for the worst frame and any over 33 ms   |
-| ▲ ▼ (1999 gauge)        | The pixel scrollbar's arrows step to the previous or next rest point                                |
+| ▲ ▼ (the gauge)         | Previous or next rest point: drawn in 1999, shown in the other eras when the keyboard reaches them  |
 | `?mode=stacked`         | Force the stacked version (what reduced motion and phones get)                                      |
 
 ## Measuring frames
@@ -70,9 +78,22 @@ npm run trace
 
 `npm run trace` scrolls the built descent down and back up in a headless browser on the
 integrated graphics card, and lists every frame over 33 ms by scene. `-- --gpu=high` uses the fast
-card, `-- --cpu=2` halves the processor, `-- --control` measures an empty page, and
-`-- --shots=<folder> --at=245,430` saves pictures instead. The other options are at the top of
-`scripts/trace-descent.ts`. It stands in for the reference laptop; it does not replace it.
+card, `-- --cpu=2` halves the processor and `-- --control` measures an empty page. The other options
+are at the top of `scripts/trace-descent.ts`. It stands in for the reference laptop; it does not
+replace it.
+
+## Changing the art
+
+```bash
+npm run build && npm run look -- before                  # a picture at every rest point → shots/
+npm run build && npm run look -- after --against=before  # …and the two sets side by side
+npm run card                                             # the picture a shared link shows
+```
+
+[`AGENTS.md`](AGENTS.md) holds the rules every coding agent works by here, and
+[`.agents/skills/change-art`](.agents/skills/change-art/SKILL.md) the steps for changing a piece of
+art: where each piece lives, what it must keep to, and how to check it. Google Antigravity reads both
+by itself when this folder is open in it.
 
 ## Where things live
 

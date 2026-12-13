@@ -59,13 +59,14 @@
   }
 
   /* Fixed rows, and arrows that take no room of their own (a negative margin as tall as they
-     are), so the 1999 arrows can come and go without moving anything else. */
+     are), so the arrows can come and go without moving anything else. */
   .gauge-step[data-gauge-step='prev'] {
     grid-row: 2;
   }
 
   .gauge-step[data-gauge-step='next'] {
     grid-row: 4;
+    margin: -1.5rem 0 0;
   }
 
   .gauge-year {
@@ -144,6 +145,7 @@
     position: relative;
     margin-block: 0.5rem;
     container-type: size;
+    pointer-events: none; /* on narrow screens the room's markers pass behind the track */
   }
 
   .gauge-stops {
@@ -160,6 +162,7 @@
   }
 
   .gauge-stops a {
+    pointer-events: auto;
     padding: 0.2rem 0.35rem;
     color: var(--g-muted);
     text-decoration: none;
@@ -179,9 +182,32 @@
     border: 1px solid var(--g-muted);
   }
 
-  /* The 1999 skin's arrow buttons step between rest points; other skins have none. */
+  /* Arrow buttons step between rest points. The 1999 skin draws them, as a scrollbar's; in the
+     other eras they are there for keyboards and screen readers, and show while focused. */
   .gauge-step {
-    display: none;
+    display: block;
+    justify-self: end;
+    z-index: 1;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-bottom: -1.5rem;
+    padding: 0;
+    font: 0.6rem/1 var(--mono);
+    color: var(--g-text);
+    cursor: pointer;
+    background: #0b1020;
+    border: 1px solid var(--g-muted);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .gauge[data-skin='now'] .gauge-step {
+    background: #fff;
+  }
+
+  .gauge .gauge-step:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   /* ── The drawn skins: one strip each down the track, its middle 0.85rem from the edge ── */
@@ -497,23 +523,12 @@
   }
 
   .gauge[data-skin='1999'] .gauge-step {
-    display: block;
-    justify-self: end;
-    z-index: 1;
-    width: 1.5rem;
-    height: 1.4rem;
-    margin-bottom: -1.4rem;
-    padding: 0;
-    font: 0.6rem/1 var(--mono);
     color: #05080a;
-    cursor: pointer;
     background: #b9e6c6;
     border: 2px solid;
     border-color: #eafff0 #4c7a5b #4c7a5b #eafff0;
-  }
-
-  .gauge[data-skin='1999'] .gauge-step[data-gauge-step='next'] {
-    margin: -1.4rem 0 0;
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .gauge[data-skin='1999'] .gauge-step:active {

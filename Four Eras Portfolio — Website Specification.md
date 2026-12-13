@@ -98,7 +98,7 @@ The names were settled on 6 Dec 2026.
 | 400–500 vh | Transition B · Noon | White-out, the noon sun, Kuala Lumpur and the campus through a window, the room | The hologram brightens to white; the white contracts into the sun; the camera pulls back through a window into the room | — |
 | 500–650 vh | Act III · Now | A bedroom in Kuala Lumpur at noon, in toon-shaded 3D | Dust drifts in the sunbeam; the objects open on hover | The room (520 vh), then the object groups (560, 600 vh) |
 | 650–750 vh | Transition C · Boot | Into the PC; the screen becomes a CRT and boots | Push into the monitor; the glass bulges; a dot, a line, the picture; boot text; the grid draws in | — |
-| 750–1,100 vh | Act IV · 1999 | Cyber deck: grid horizon, cartridge rack, terminal windows, the mail window | Cartridges slide out one per project; windows open; the console types | The grid (780 vh), one rest per project (from 820 vh), the console (1,020 vh), contact (1,080 vh) |
+| 750–1,100 vh | Act IV · 1999 | Cyber deck: grid horizon, cartridge rack, terminal windows, the mail window | Cartridges slide out one per project; windows open; the console types | The grid (780 vh), one rest per project (from 820 vh), the console (1,030 vh), contact (1,080 vh) |
 
 ### Routes
 
@@ -396,7 +396,7 @@ Fixed to the right edge in every era; it shows progress through time, lets visit
 | Now | A plain modern hairline on a white card; the readout shows today's date | A dot sliding down | The line bulges with the CRT and becomes the pixel scrollbar in Transition C |
 | 1999 | A chunky pixel scrollbar with arrow buttons (as built) | A bevelled thumb; the year counts down in a bitmap font | — (the end) |
 
-It is a single component with four skins; its morph is part of each transition's timeline. It is a real `<nav>` with four labelled links plus the resume link, keyboard-operable, with visible focus in every skin. Built in R8.
+It is a single component with four skins; its morph is part of each transition's timeline. It is a real `<nav>` with four labelled links plus the resume link, keyboard-operable, with visible focus in every skin. Built in R8. Since M7 the two step arrows exist in every era: drawn in 1999, and shown elsewhere when the keyboard reaches them, so a screen reader can reach every rest point and hears which one it has come to.
 
 ### Data and parity
 
@@ -787,7 +787,7 @@ Reference laptop: integrated graphics, 1080p, 60 Hz. Also test once on a high-re
 - **Reduced motion:** a complete version with stacked acts and crossfades; tested as its own mode.
 - **Readable at rest:** text ≥ 4.5:1 against what is actually behind it at each rest point (palettes list the ratios); interface parts ≥ 3:1.
 - **Keyboard:** the gauge, the star map, the globe's windows, the room's objects, cartridges, the CLI and the contact form all work without a mouse, with visible focus in every act. Paging moves between rest points.
-- **Screen readers:** the descent's DOM holds real headings and text in order; decorative layers are `aria-hidden`; each act is a landmark region.
+- **Screen readers:** the descent's DOM holds real headings and text in order; decorative layers are `aria-hidden`; each act is a landmark region. Only the scene on screen can be read or tabbed to.
 - **Flashing:** nothing flashes more than three times a second, including the CRT effects, the hologram's glitches and Transition B's white-out (scrubbed, never sudden).
 - **Escape hatch:** the skip-to-resume link and the gauge's resume link always work.
 
@@ -797,12 +797,12 @@ Reference laptop: integrated graphics, 1080p, 60 Hz. Also test once on a high-re
 | --- | --- |
 | Desktop and laptop, Chrome or Edge, last two versions | The full descent |
 | Desktop Safari 18+ and Firefox, last two versions | The full descent; test each transition, since WebGL and blending differ |
-| Phones and narrow windows (under about 900 px wide, or touch-only) | For now, the static page: name, greeting, project cards, skills list, contact and resume. Under consideration: a mobile version driven by the time machine and its travel, with a lighter version of each act |
+| Phones and small windows (under about 900 px wide or, since M7, 560 px tall, which is also a laptop at 200% zoom; or touch-only) | For now, the static page: name, greeting, project cards, skills list, contact and resume. Under consideration: a mobile version driven by the time machine and its travel, with a lighter version of each act |
 | No WebGL | Transitions fall back to their CSS or SVG versions |
 
 ### SEO and sharing
 
-Unique titles and descriptions, sitemap, Person structured data from the resume data, and an Open Graph image showing the four eras as a strip from 2999 to 1999.
+Unique titles and descriptions, sitemap, Person structured data from the resume data, and an Open Graph image showing the four eras as a strip from 2999 to 1999 (`npm run card` makes it from the built site; run it again when the art changes).
 
 ## Development plan
 
@@ -1079,6 +1079,22 @@ Built on 12 Dec 2026 on `phase/models`. The prologue's arms keep their model.
 
 Cross-browser pass, screen-reader and keyboard pass, final proofreading, then the descent replaces the static page on desktop.
 
+**Started 12 Dec 2026 on `phase/models`, on the first draft of the art.** The owner plans to take the art further with Gemini in Google Antigravity, so the checks that depend on the art run again after that, and the launch itself waits for it.
+
+- **Keyboard and screen-reader structure.** Every rest point walked by keyboard, and its accessibility tree read, in Chromium. Fixed: windows, cards and objects of scenes that had left the screen could still be tabbed to and read; four rest points could not be reached with a screen reader (the gauge's arrows now exist in every era, and each arrival is announced); the greeting was read word by word; the gauge covered the PC's marker on a 1,024 px window.
+- **Browsers and sizes.** Chromium, and the real Chrome 158 and Edge 159, from 960 × 540 to 3,440 × 1,300, and forced colours. Fixed: words and windows that collided in short or narrow windows. A window under 560 px tall now gets the stacked page.
+- **Proofreading.** Every page read. Fixed: cartridges 05 and 06 linked to case studies that have no page; straight quotes in this site's title; the case study's draft still described 1888 and 1350.
+- **Loading on slow 4G** (1.6 Mbps, 150 ms): `/` shows its largest element at 0.5 s; `/descent` at 4.8 s, from a local server that does not compress, so a host should do better. Layout shift 0.01 at most. Print layouts of the resume and a case study look right.
+- **New:** browser tests (`npm run test:e2e`, 28, part of `npm run verify`), `/sitemap.xml`, a favicon, the sharing picture (`npm run card` cuts it from the built site), `npm run look` for before-and-after pictures, and the art handoff: `AGENTS.md` and `.agents/skills/change-art/`.
+- **Frames:** 33, 38 and 40 frames over 33 ms on integrated Intel graphics, 4 on the RTX 5070 Ti: no change (see M6).
+
+Still to do:
+
+- [ ] Firefox and Safari's engine (WebKit): the browser tests already cover them once they are installed, which waits for the owner's OK.
+- [ ] axe-core at every rest point (a new package: the owner's OK first). Until then `tests/e2e/helpers.ts` checks names, headings and landmarks.
+- [ ] NVDA and VoiceOver, a real iPhone and Android phone, and the reference laptop (frames, and R6).
+- [ ] After the art: sizes, contrast, frames and the sharing picture again.
+- [ ] At launch: `/descent` replaces `/` on desktop, its `noindex` goes, and it joins the sitemap.
 - [ ] **Gate: full launch.** Every item in the launch checklist is ticked.
 
 ## Testing and launch checklist
@@ -1086,6 +1102,8 @@ Cross-browser pass, screen-reader and keyboard pass, final proofreading, then th
 **Automated checks run on every push; a short manual pass runs before each era goes live and once more before launch.**
 
 ### Automated, on every push
+
+**As of M7:** content, types, unit, end-to-end (Chromium only so far), parity and PDF checks run in `npm run verify`. Visual snapshots, axe-core, the contrast script, Lighthouse and lychee are not set up yet.
 
 | Check | Tool | Fails the build when |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 ---
-title: This website, "Four Eras"
+title: This website, “Four Eras”
 cartridge: FOUR ERAS
 summary: One content model, four complete visual eras and a resume pipeline, under strict performance and accessibility budgets.
 role: Designer and developer
@@ -16,7 +16,7 @@ resume: { include: true, bullets: [] }
 
 ## The idea
 
-Each era is what people of that time imagined the future would be. Scrolling down travels back in time: clean 2099 glass decays into a 1999 cyber grid, hardens into 1888 brass machinery, then dissolves into 1350 alchemy.
+One scroll falls from a galaxy to one machine. A night sky in 2999 is a map of the tools I use; one of its stars is the Sun, and one of its planets is a hologram Earth in 2099; under its noon is a room in Kuala Lumpur now; and the PC on the desk starts up into 1999.
 
 ## How it is built
 

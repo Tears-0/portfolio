@@ -19,3 +19,8 @@ private/
 .DS_Store
 *.log
 coverage/
+
+# browser tests and pictures
+test-results/
+playwright-report/
+shots/
