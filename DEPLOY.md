@@ -40,9 +40,9 @@ In the repository: **Settings → Secrets and variables → Actions**.
 - **Web Analytics**: Analytics & Logs → Web Analytics → add `cccy.im` and turn on automatic
   setup. It is cookie-free, so no consent banner.
 
-## 5. The contact portal
+## 5. The mail window
 
-The 1350 portal posts to a small Worker (`worker/`) at `/api/contact`. It checks Turnstile,
+The 1999 mail window posts to a small Worker (`worker/`) at `/api/contact`. It checks Turnstile,
 validates every field, allows five messages a minute per visitor, forwards each message to your
 inbox and stores nothing. Until the two secrets below exist it answers "closed for now".
 
@@ -63,7 +63,7 @@ inbox and stores nothing. Until the two secrets below exist it answers "closed f
 3. Messages are sent from `portal@cccy.im` (`CONTACT_FROM` in `wrangler.jsonc`), so Email
    Routing must be enabled on `cccy.im`. Replying in your mail app answers the visitor directly.
 4. To try it locally, copy `.dev.vars.example` to `.dev.vars` (Cloudflare's published test
-   keys), then `npm run build && npx wrangler dev`. Sending is simulated; each message is saved
+   keys), then `npm run build && npx wrangler dev` and open `/descent#contact`. Sending is simulated; each message is saved
    as an `.eml` file under `.wrangler/tmp/`.
 
 ## 6. First deploy

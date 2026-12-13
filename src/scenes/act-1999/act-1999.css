@@ -624,42 +624,307 @@
     }
   }
 
-  /* ── The mail window (IV-7): a plain form in a 1999 window; restyled as a mail client in R7 ── */
+  /* ── Tabs on a project window: INFO and ARCH ───────────────────────────── */
 
-  .a2-mail {
-    width: min(40rem, 100%);
+  .a2-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0.35rem 0.5rem 0;
+    background: var(--a2-bg);
   }
 
-  .a2-mail form {
-    display: grid;
-    gap: 0.6rem;
-  }
-
-  .a2-field {
-    display: grid;
-    gap: 0.2rem;
-  }
-
-  .a2-field label {
+  .a2-tabs button {
+    padding: 0.2rem 0.9rem 0.25rem;
     font-family: var(--a2-pixel);
     font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--a2-text);
+    cursor: pointer;
+    background: #10201a;
+    border: 2px solid;
+    border-color: var(--a2-hi) var(--a2-lo) transparent var(--a2-hi);
+  }
+
+  .a2-tabs button:hover {
+    color: var(--a2-cyan);
+  }
+
+  /* The front tab joins its pane: same colour, and no line between them. */
+  .a2-tabs button[aria-selected='true'] {
+    position: relative;
+    z-index: 1;
+    margin-bottom: -2px;
+    color: var(--a2-phosphor);
+    background: var(--a2-window);
+  }
+
+  /* Stacked, the hidden panel takes no room. In the descent both share one cell, so the window
+     keeps its size when the tab changes. (Only the hidden one sets its visibility: the scene
+     hides whole beats the same way, and an explicit "visible" would show through.) */
+  html.js .a2-window[data-tab='info'] .a2-arch,
+  html.js .a2-window[data-tab='arch'] .a2-pane:not(.a2-arch) {
+    display: none;
+  }
+
+  html.js[data-mode='descent'] .a2-window[data-tab] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html.js[data-mode='descent'] .a2-window[data-tab] .a2-pane {
+    display: grid;
+    grid-area: 3 / 1;
+    align-content: start;
+  }
+
+  html.js[data-mode='descent'] .a2-window[data-tab='info'] .a2-arch,
+  html.js[data-mode='descent'] .a2-window[data-tab='arch'] .a2-pane:not(.a2-arch) {
+    visibility: hidden;
+  }
+
+  html:not(.js) .a2-tabs {
+    display: none;
+  }
+
+  /* ── The architecture, as a flowchart ──────────────────────────────────── */
+
+  .a2-flow {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+  }
+
+  .a2-flow h4 {
+    margin: 0;
+    font-family: var(--a2-pixel);
+    font-size: 1.15rem;
+    font-weight: 600;
     color: var(--a2-phosphor);
   }
 
-  .a2-field :is(input, textarea) {
-    padding: 0.35rem 0.5rem;
+  .a2-flow figcaption p {
+    margin: 0.2rem 0 0;
+    font-size: 0.88rem;
+  }
+
+  .a2-flow ol {
+    display: grid;
+    gap: 1.35rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .a2-flow li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: 1.9rem;
+    align-items: center;
+  }
+
+  .a2-stage {
+    position: relative;
+    padding: 0.35rem 0.6rem;
+    font-family: var(--a2-term);
+    font-size: 1.2rem;
+    line-height: 1.1;
+    color: var(--a2-phosphor);
+    text-align: center;
+    background: var(--a2-term-bg);
+    border: 2px solid var(--a2-phosphor);
+  }
+
+  /* A flowchart's rounded terminals: where the work starts and where it ends. */
+  .a2-flow li:is(:first-child, :last-child) .a2-stage {
+    border-radius: 999px;
+  }
+
+  /* The arrow down to the next stage: a line, then its head. */
+  .a2-flow li:not(:last-child)::before,
+  .a2-flow li:not(:last-child)::after {
+    position: absolute;
+    top: 100%;
+    left: 6.75rem;
+    content: '';
+    translate: -50% 0;
+  }
+
+  .a2-flow li:not(:last-child)::before {
+    width: 2px;
+    height: 0.8rem;
+    background: var(--a2-phosphor);
+  }
+
+  .a2-flow li:not(:last-child)::after {
+    margin-top: 0.7rem;
+    border: 0.36rem solid transparent;
+    border-top: 0.55rem solid var(--a2-phosphor);
+    border-bottom: 0;
+  }
+
+  /* An annotation: a dashed lead to an open bracket. */
+  .a2-note {
+    position: relative;
+    padding: 0.2rem 0 0.2rem 0.7rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    border: solid var(--a2-dim);
+    border-width: 1px 0 1px 1px;
+    border-image: linear-gradient(90deg, var(--a2-dim) 0.5rem, transparent 0.5rem) 1;
+  }
+
+  .a2-note::before {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: 1.9rem;
+    border-top: 1px dashed var(--a2-dim);
+    content: '';
+  }
+
+  @media (width < 620px) {
+    .a2-flow li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
+    }
+
+    .a2-flow li:not(:last-child)::before,
+    .a2-flow li:not(:last-child)::after {
+      left: 50%;
+    }
+
+    .a2-note {
+      padding: 0;
+      text-align: center;
+      border: 0;
+    }
+
+    .a2-note::before {
+      display: none;
+    }
+  }
+
+  /* ── The mail program loading (IV-5); only the descent plays it ────────── */
+
+  html:not([data-mode='descent']) [data-scene='act-1999'] [data-beat='last'] {
+    display: none;
+  }
+
+  .a2-loader {
+    width: min(22rem, 100%);
+  }
+
+  .a2-loader p {
+    margin: 0;
+  }
+
+  .a2-loader .a2-pane p {
+    font-family: var(--a2-term);
+    font-size: 1.2rem;
+  }
+
+  .a2-load {
+    display: block;
+    height: 1.3rem;
+    padding: 2px;
+    background: var(--a2-term-bg);
+    border: 2px solid;
+    border-color: var(--a2-lo) var(--a2-hi) var(--a2-hi) var(--a2-lo);
+  }
+
+  /* Twelve blocks, the same as the steps the scroll fills them in (scene.ts). */
+  .a2-load > span {
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--a2-phosphor) 0 calc(100% / 12 - 3px),
+      transparent calc(100% / 12 - 3px) calc(100% / 12)
+    );
+  }
+
+  /* ── The mail window (IV-7): a 1999 mail client around a normal form ───── */
+
+  .a2-mail {
+    width: min(42rem, 100%);
+  }
+
+  .a2-mail form {
+    background: var(--a2-window);
+    border: 2px solid;
+    border-color: var(--a2-lo) var(--a2-hi) var(--a2-hi) var(--a2-lo);
+  }
+
+  .a2-headers {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.8rem 1rem 0.7rem;
+    border-bottom: 2px solid var(--a2-lo);
+    box-shadow: 0 1px 0 var(--a2-hi);
+  }
+
+  .a2-row {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 0 0.8rem;
+    align-items: center;
+    margin: 0;
+  }
+
+  .a2-row .a2-error {
+    grid-column: 2;
+  }
+
+  .a2-key {
+    font-family: var(--a2-pixel);
+    font-size: 0.85rem;
+    color: var(--a2-phosphor);
+  }
+
+  .a2-key small {
+    font-family: var(--a2-sans);
+    font-size: 0.72rem;
+    color: #9ad8ae;
+  }
+
+  .a2-to {
+    padding: 0.1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .a2-mail :is(.a2-row input, textarea) {
+    width: 100%;
+    padding: 0.3rem 0.5rem;
     font: inherit;
+    font-size: 0.95rem;
     color: var(--a2-text);
     background: var(--a2-term-bg);
     border: 2px solid;
     border-color: var(--a2-lo) var(--a2-hi) var(--a2-hi) var(--a2-lo);
   }
 
-  .a2-field textarea {
+  .a2-mail :is(.a2-row input, textarea)[aria-invalid='true'] {
+    border-color: var(--a2-amber);
+  }
+
+  .a2-body {
+    padding: 0.8rem 1rem 0;
+  }
+
+  .a2-mail textarea {
+    display: block;
+    line-height: 1.5;
     resize: vertical;
   }
 
+  .a2-mail textarea::placeholder {
+    color: #9ad8ae;
+    opacity: 1;
+  }
+
   .a2-error {
+    margin: 0.15rem 0 0;
     font-size: 0.8rem;
     color: var(--a2-amber);
   }
@@ -669,15 +934,158 @@
     left: -9999px;
   }
 
-  .a2-mail-status:empty {
+  .a2-send {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+    padding: 0.7rem 1rem 0.8rem;
+  }
+
+  .a2-send .a2-btn {
+    min-width: 6.5rem;
+  }
+
+  .a2-send .a2-btn[hidden] {
     display: none;
   }
 
-  .a2-mail .a2-links {
+  .a2-btn[aria-disabled='true'] {
+    color: var(--a2-dim);
+    cursor: progress;
+    background: #10201a;
+  }
+
+  .a2-noscript {
+    padding: 0 1rem 0.8rem;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  /* The status bar: the modem in its own cell, then what is happening in plain words. */
+  .a2-statusbar {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    font-size: 0.82rem;
+    background: var(--a2-bg);
+    border-top: 2px solid var(--a2-lo);
+  }
+
+  .a2-statusbar > * {
+    min-height: 1.75rem;
+    padding: 0.2rem 0.6rem;
+    margin: 0;
+    background: var(--a2-window);
+    border: 1px solid;
+    border-color: var(--a2-lo) var(--a2-hi) var(--a2-hi) var(--a2-lo);
+  }
+
+  .a2-statusbar > [role='status'] {
+    flex: 1;
+    align-content: center;
+  }
+
+  .a2-statusbar strong {
+    font-family: var(--a2-pixel);
+    font-weight: 600;
+    color: var(--a2-phosphor);
+    text-transform: uppercase;
+  }
+
+  .a2-modem {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+    align-items: center;
+    min-width: 7.6rem;
+    font-family: var(--a2-term);
+    font-size: 1.05rem;
+    line-height: 1;
+    color: var(--a2-phosphor);
+  }
+
+  .a2-lights {
+    display: flex;
+    gap: 3px;
+  }
+
+  .a2-lights i {
+    width: 6px;
+    height: 6px;
+    background: #12351f;
+  }
+
+  /* One light while it waits, all three once connected, amber when the line drops. */
+  .a2-lights i:first-child,
+  [data-state='sent'] .a2-lights i {
+    background: var(--a2-phosphor);
+  }
+
+  /* Two blinks a second at most, one light after the other. */
+  [data-state='sending'] .a2-lights i {
+    animation: a2-carrier 900ms steps(1, end) infinite;
+  }
+
+  [data-state='sending'] .a2-lights i:nth-child(2) {
+    animation-delay: 300ms;
+  }
+
+  [data-state='sending'] .a2-lights i:nth-child(3) {
+    animation-delay: 600ms;
+  }
+
+  @keyframes a2-carrier {
+    0% {
+      background: var(--a2-phosphor);
+    }
+
+    50% {
+      background: #12351f;
+    }
+  }
+
+  [data-state='error'] .a2-modem {
+    color: var(--a2-amber);
+  }
+
+  [data-state='error'] .a2-lights i:first-child {
+    background: var(--a2-amber);
+  }
+
+  [data-state='sent'] .a2-modem {
+    min-width: 0;
+  }
+
+  html:not(.js) .a2-modem {
+    display: none;
+  }
+
+  [data-scene='act-1999'] .a2-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1rem;
-    font-size: 0.85rem;
+    gap: 0.4rem 1.4rem;
+    justify-content: center;
+    padding: 0.5rem 0.9rem;
+    margin: 0.9rem 0 0;
+    font-size: 0.88rem;
+    list-style: none;
+    background: rgb(5 8 10 / 82%);
+  }
+
+  @media (width < 620px) {
+    .a2-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+
+    .a2-row .a2-error {
+      grid-column: 1;
+    }
+
+    .a2-statusbar {
+      flex-direction: column;
+    }
   }
 
   /* ── Reduced motion: the same act, still ───────────────────────────────── */
@@ -687,7 +1095,8 @@
       transition: none;
     }
 
-    .a2-screen.is-typing p:last-child::after {
+    .a2-screen.is-typing p:last-child::after,
+    [data-state='sending'] .a2-lights i {
       animation: none;
     }
   }

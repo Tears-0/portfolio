@@ -1,7 +1,7 @@
 /**
- * The 1350 contact portal's server side: POST /api/contact. It checks where the request came
- * from, its size, a honeypot field, a per-visitor rate limit and Cloudflare Turnstile, validates
- * every field, then forwards the message to the owner's inbox. Nothing is stored.
+ * The 1999 mail window's server side: POST /api/contact. It checks where the request came from,
+ * its size, a honeypot field, a per-visitor rate limit and Cloudflare Turnstile, validates every
+ * field, then forwards the message to the owner's inbox. Nothing is stored.
  *
  * Pure apart from the injected `deps`, so every rule is unit-tested without Cloudflare.
  */
@@ -24,9 +24,9 @@ export interface ContactDeps {
   send(from: string, to: string, raw: string): Promise<void>;
 }
 
-export const LIMITS = { name: 100, email: 254, message: 5000, body: 32_000 } as const;
+export const LIMITS = { name: 100, email: 254, subject: 120, message: 5000, body: 32_000 } as const;
 
-type Field = 'name' | 'email' | 'message';
+type Field = 'name' | 'email' | 'subject' | 'message';
 export type Fields = Record<Field, string>;
 export type Errors = Partial<Record<Field | 'form', string>>;
 
@@ -37,7 +37,10 @@ const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 
-/** Trims and checks the three fields; every problem is reported in words the form can show. */
+/**
+ * Trims and checks the fields; every problem is reported in words the form can show. Only the
+ * subject may be left empty.
+ */
 export function validate(input: Partial<Record<string, unknown>>): {
   fields: Fields;
   errors: Errors;
@@ -46,6 +49,7 @@ export function validate(input: Partial<Record<string, unknown>>): {
   const fields: Fields = {
     name: text('name').trim(),
     email: text('email').trim(),
+    subject: text('subject').trim(),
     message: text('message').replace(/\r\n?/g, '\n').trim(),
   };
   const errors: Errors = {};
@@ -63,6 +67,11 @@ export function validate(input: Partial<Record<string, unknown>>): {
   )
     errors.email = 'That email address does not look right.';
 
+  if (fields.subject.length > LIMITS.subject)
+    errors.subject = `Please keep the subject under ${LIMITS.subject} characters.`;
+  else if (/[\r\n]/.test(fields.subject) || CONTROL.test(fields.subject))
+    errors.subject = 'Please use plain text for the subject.';
+
   if (!fields.message) errors.message = 'Please write a message.';
   else if (fields.message.length > LIMITS.message)
     errors.message = `Please keep the message under ${LIMITS.message} characters.`;
@@ -70,15 +79,33 @@ export function validate(input: Partial<Record<string, unknown>>): {
   return { fields, errors };
 }
 
-/** RFC 2047: a header word that may hold any text, safely. */
+const ASCII = /^[\x20-\x7E]*$/;
+/** UTF-8 bytes per encoded word: base64 and its wrapper then stay within RFC 2047's 75. */
+const WORD_BYTES = 45;
+
+/** RFC 2047: header text that may hold any language, safely, on one line. */
 export function encodeHeader(value: string): string {
   const clean = value.replace(/[\r\n]+/g, ' ');
-  if (/^[\x20-\x7E]*$/.test(clean)) return clean.replace(/["\\]/g, '');
-  const bytes = new TextEncoder().encode(clean);
+  if (ASCII.test(clean)) return clean.replace(/["\\]/g, '');
+  const encoder = new TextEncoder();
+  const words: string[] = [];
   let binary = '';
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return `=?utf-8?B?${btoa(binary)}?=`;
+  // Split between characters, never inside one: each word is decoded on its own.
+  for (const character of clean) {
+    const bytes = String.fromCharCode(...encoder.encode(character));
+    if (binary.length + bytes.length > WORD_BYTES) {
+      words.push(binary);
+      binary = '';
+    }
+    binary += bytes;
+  }
+  words.push(binary);
+  return words.map((word) => `=?utf-8?B?${btoa(word)}?=`).join(' ');
 }
+
+/** A name before an address. Encoded words must stay outside quotes, or they are not decoded. */
+const displayName = (name: string): string =>
+  ASCII.test(name) ? `"${encodeHeader(name)}"` : encodeHeader(name);
 
 /** The message as it reaches the inbox: plain text, with Reply-To set to the visitor. */
 export function buildEmail(
@@ -90,17 +117,17 @@ export function buildEmail(
 ): string {
   const domain = from.split('@')[1] ?? 'localhost';
   return [
-    `From: ${encodeHeader('Four Eras portal')} <${from}>`,
+    `From: ${displayName('Four Eras mail')} <${from}>`,
     `To: <${to}>`,
-    `Reply-To: "${encodeHeader(fields.name)}" <${fields.email}>`,
-    `Subject: ${encodeHeader(`Portal message from ${fields.name}`)}`,
+    `Reply-To: ${displayName(fields.name)} <${fields.email}>`,
+    `Subject: ${encodeHeader(`[Four Eras] ${fields.subject || `Message from ${fields.name}`}`)}`,
     `Date: ${now.toUTCString()}`,
     `Message-ID: <${id}@${domain}>`,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=utf-8',
     'Content-Transfer-Encoding: 8bit',
     '',
-    `From ${fields.name} <${fields.email}>, through the contact portal:`,
+    `From ${fields.name} <${fields.email}>, through the site's mail window:`,
     '',
     fields.message,
     '',
@@ -139,7 +166,7 @@ const json = (status: number, data: Record<string, unknown>) =>
 /** Without JavaScript the form cannot pass Turnstile; say so plainly and offer the email. */
 const page = (status: number, title: string, text: string) =>
   new Response(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><body style="font:1.1rem/1.6 Georgia,serif;max-width:36rem;margin:4rem auto;padding:0 1rem;color:#2b1d14;background:#f4ead5"><h1>${title}</h1><p>${text}</p><p><a href="/#contact">Back to the site</a></p></body></html>`,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><body style="font:1.1rem/1.6 Verdana,system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;color:#c8ffd9;background:#05080a"><h1>${title}</h1><p>${text}</p><p><a style="color:#38e8ff" href="/#contact">Back to the site</a></p></body></html>`,
     {
       status,
       headers: {
@@ -170,7 +197,7 @@ export async function handleContact(
     return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
   }
   if (!env.TURNSTILE_SECRET || !env.CONTACT_TO || !env.CONTACT_FROM) {
-    return fail(503, { form: 'The portal is closed for now. Please use email instead.' });
+    return fail(503, { form: 'The mail window is closed for now. Please use email instead.' });
   }
   // Only this site's own pages may post here.
   const origin = request.headers.get('origin');
@@ -199,7 +226,7 @@ export async function handleContact(
 
   // Bots fill every field; people never see this one.
   if (input.website)
-    return wantsJson ? json(200, { ok: true }) : page(200, 'Message sealed', 'Thank you.');
+    return wantsJson ? json(200, { ok: true }) : page(200, 'Message sent', 'Thank you.');
 
   const { fields, errors } = validate(input);
   if (Object.keys(errors).length > 0) return fail(422, errors);
@@ -222,5 +249,5 @@ export async function handleContact(
   }
   return wantsJson
     ? json(200, { ok: true })
-    : page(200, 'Message sealed', 'Thank you. I read every message and will reply by email.');
+    : page(200, 'Message sent', 'Thank you. I read every message and will reply by email.');
 }

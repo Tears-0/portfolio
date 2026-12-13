@@ -14,7 +14,12 @@ const env = {
   CONTACT_TO: 'owner@example.com',
   CONTACT_FROM: 'portal@cccy.im',
 };
-const good = { name: 'Ada Lovelace', email: 'ada@example.org', message: 'Hello from 1843.' };
+const good = {
+  name: 'Ada Lovelace',
+  email: 'ada@example.org',
+  subject: '',
+  message: 'Hello from 1843.',
+};
 
 /** Test doubles for the Worker's outside world; any of them can be swapped for one test. */
 function deps(over: Partial<ContactDeps> = {}) {
@@ -50,7 +55,12 @@ describe('validating a message', () => {
       message: ' Hi \r\n there ',
     });
     expect(errors).toEqual({});
-    expect(fields).toEqual({ name: 'Ada', email: 'ada@example.org', message: 'Hi \n there' });
+    expect(fields).toEqual({
+      name: 'Ada',
+      email: 'ada@example.org',
+      subject: '',
+      message: 'Hi \n there',
+    });
   });
 
   it('explains every missing or malformed field in words', () => {
@@ -63,11 +73,13 @@ describe('validating a message', () => {
   it('refuses header injection through the name or the email', () => {
     expect(validate({ ...good, name: 'Ada\r\nBcc: victim@example.com' }).errors.name).toBeDefined();
     expect(validate({ ...good, email: 'ada@example.org\nBcc: x@y.z' }).errors.email).toBeDefined();
+    expect(validate({ ...good, subject: 'Hi\r\nBcc: x@y.z' }).errors.subject).toBeDefined();
   });
 
   it('caps the length of every field', () => {
     const long = (n: number) => 'x'.repeat(n + 1);
     expect(validate({ ...good, name: long(LIMITS.name) }).errors.name).toBeDefined();
+    expect(validate({ ...good, subject: long(LIMITS.subject) }).errors.subject).toBeDefined();
     expect(validate({ ...good, message: long(LIMITS.message) }).errors.message).toBeDefined();
   });
 
@@ -80,7 +92,7 @@ describe('the email that arrives', () => {
   it('replies to the visitor and keeps every header on one line', () => {
     const raw = buildEmail(good, 'portal@cccy.im', 'owner@example.com', new Date(0), 'id');
     expect(raw).toContain('Reply-To: "Ada Lovelace" <ada@example.org>');
-    expect(raw).toContain('Subject: Portal message from Ada Lovelace');
+    expect(raw).toContain('Subject: [Four Eras] Message from Ada Lovelace');
     expect(raw).toContain('Message-ID: <id@cccy.im>');
     const headers = raw.split('\r\n\r\n')[0]!.split('\r\n');
     for (const h of headers) expect(h).toMatch(/^[A-Za-z-]+: /);
@@ -90,6 +102,28 @@ describe('the email that arrives', () => {
   it('encodes names that are not plain ASCII', () => {
     expect(encodeHeader('張其陽')).toMatch(/^=\?utf-8\?B\?[A-Za-z0-9+/=]+\?=$/);
     expect(encodeHeader('Plain "quoted" name')).toBe('Plain quoted name');
+  });
+
+  it('uses the visitor’s subject when there is one', () => {
+    const raw = buildEmail({ ...good, subject: 'An internship' }, 'a@cccy.im', 'b@example.com');
+    expect(raw).toContain('Subject: [Four Eras] An internship\r\n');
+  });
+
+  it('keeps long headers in any language readable: short words, split between characters', () => {
+    const subject = '關於實習機會的問題😀'.repeat(11);
+    const words = encodeHeader(subject).split(' ');
+    expect(words.length).toBeGreaterThan(1);
+    for (const word of words) expect(word.length).toBeLessThanOrEqual(75);
+    const decode = (word: string) =>
+      new TextDecoder('utf-8', { fatal: true }).decode(
+        Uint8Array.from(atob(word.slice(10, -2)), (c) => c.charCodeAt(0)),
+      );
+    expect(words.map(decode).join('')).toBe(subject);
+  });
+
+  it('leaves an encoded name out of quotes, where mail apps would not decode it', () => {
+    const raw = buildEmail({ ...good, name: '張其陽' }, 'a@cccy.im', 'b@example.com');
+    expect(raw).toMatch(/^Reply-To: =\?utf-8\?B\?[A-Za-z0-9+/=]+\?= <ada@example\.org>\r$/m);
   });
 });
 
@@ -163,7 +197,7 @@ describe('the contact endpoint', () => {
   it('answers a browser without JavaScript with a readable page', async () => {
     const res = await handleContact(post(good, { accept: 'text/html' }), env, deps());
     expect(res.headers.get('content-type')).toMatch(/text\/html/);
-    expect(await res.text()).toContain('Message sealed');
+    expect(await res.text()).toContain('Message sent');
   });
 
   it('says so when delivery fails', async () => {
