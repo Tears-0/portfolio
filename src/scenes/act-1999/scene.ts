@@ -3,22 +3,24 @@ import { TOTAL_VH, type Beat } from '../registry';
 import { activeStep } from '../steps';
 import type { SceneContext, SceneModule } from '../types';
 import { createGrid, type GridController } from './grid';
+import { addCartridges } from './rack';
 
 /** Positions within Act IV, in vh from its start (scroll map and storyboard IV-1 to IV-7). */
 const RACK_FROM = 8; // IV-1: the rack slides in over the grid horizon…
 const RACK_TO = 30; // …in six chunky steps
+const RACK_AWAY = { xPercent: -120 }; // of its width: past the screen's edge
 const GRID_TRAVEL = 720; // px the grid flies toward the viewer over the whole act…
 const GRID_CELL = 72; // …shown as an offset within one cell, since the rows repeat (grid.ts)
-const CART_LEAD = 8; // vh before its window opens that a cartridge slides forward
+const CART_LEAD = 8; // vh before its window opens that a cartridge leaves its bay (rack.ts)
 const WINDOW_OPEN = 6; // vh a window takes to open (or close), in four steps
-const RACK_OUT = 296; // IV-5 (1046 vh): the rack powers down as the last window closes…
+const RACK_OUT = 296; // IV-5 (1046 vh): the rack slides back out as the last window closes…
 const RACK_OFF = 12; // …in four steps, gone before the mail window opens
 const LOADER_OPEN = 3; // vh the mail loader takes to open, and to close, as the last window shuts
 const LOADER_BLOCKS = 12; // the loading bar fills in this many blocks
-const MAIL_LEAD = 30; // vh before the mail window that its bot check starts loading (mail.ts)
 
-const CLOSED = 'inset(50% 0% 50% 0%)';
-const OPEN = 'inset(0% 0% 0% 0%)';
+// A window opens from a line across its middle: scaled, as one picture (a clip repaints it).
+const CLOSED = { scaleX: 0.96, scaleY: 0 };
+const OPEN = { scaleX: 1, scaleY: 1 };
 
 /** How far (px, 0 to one cell) the grid lines have slid toward the viewer at `progress` 0–1. */
 export const gridOffset = (progress: number): number =>
@@ -30,7 +32,7 @@ export const activeCartridge = (vh: number, beats: readonly Beat[]): number =>
 
 /**
  * Act IV · 1999. The grid horizon flies toward the viewer for the whole act, the cartridge
- * rack slides in, each cartridge slides forward as its window opens (in steps, like a 1999
+ * rack slides in, each cartridge goes into the deck as its window opens (in steps, like a 1999
  * window manager), then the console, and last the mail window where the descent ends. Every
  * state comes from the scroll position, both directions.
  */
@@ -51,11 +53,13 @@ function actFour(): SceneModule {
       const tl = sceneTimeline(ctx);
       addBeatFades(tl, ctx);
 
-      // IV-1: the rack arrives over the grid horizon.
+      // IV-1: the rack arrives over the grid horizon. It slides, and never fades or hides: each of
+      // its cartridges is a layer of its own, and integrated graphics stall to put them back.
+      const rack = q('[data-a2-rack]');
       tl.fromTo(
-        q('[data-a2-rack]'),
-        { x: -280, autoAlpha: 0 },
-        { x: 0, autoAlpha: 1, duration: RACK_TO - RACK_FROM, ease: 'steps(6)' },
+        rack,
+        { ...RACK_AWAY },
+        { xPercent: 0, duration: RACK_TO - RACK_FROM, ease: 'steps(6)' },
         RACK_FROM,
       );
 
@@ -69,22 +73,16 @@ function actFour(): SceneModule {
         const end = beat.to - scene.from;
         const openFor = Math.min(WINDOW_OPEN, rest - start);
         const closeFor = Math.min(WINDOW_OPEN, end - rest);
-        tl.fromTo(
-          win,
-          { clipPath: CLOSED, scale: 0.96 },
-          { clipPath: OPEN, scale: 1, duration: openFor, ease: 'steps(4)' },
-          start,
-        );
+        tl.fromTo(win, { ...CLOSED }, { ...OPEN, duration: openFor, ease: 'steps(4)' }, start);
         // The mail window ends the descent: it stays open.
         if (beat.to >= TOTAL_VH) continue;
-        tl.to(
-          win,
-          { clipPath: CLOSED, scale: 0.96, duration: closeFor, ease: 'steps(4)' },
-          end - closeFor,
-        );
+        tl.to(win, { ...CLOSED, duration: closeFor, ease: 'steps(4)' }, end - closeFor);
       }
 
-      tl.to(q('[data-a2-rack]'), { autoAlpha: 0, duration: RACK_OFF, ease: 'steps(4)' }, RACK_OUT);
+      // Each cartridge goes into the deck as its window opens, and back as it closes.
+      addCartridges(tl, layer, scene.beats, scene.from);
+
+      tl.to(rack, { ...RACK_AWAY, duration: RACK_OFF, ease: 'steps(4)' }, RACK_OUT);
 
       // IV-5: the last window has closed, so the deck loads the mail program: a small window
       // whose bar fills with the scroll, then shuts as the mail window opens over it.
@@ -95,30 +93,22 @@ function actFour(): SceneModule {
         const end = last.to - scene.from;
         tl.fromTo(
           loader,
-          { clipPath: CLOSED },
-          { clipPath: OPEN, duration: LOADER_OPEN, ease: 'steps(3)' },
+          { ...CLOSED },
+          { ...OPEN, duration: LOADER_OPEN, ease: 'steps(3)' },
           start,
         );
         tl.fromTo(
           q('[data-load-bar]'),
-          { clipPath: 'inset(0% 100% 0% 0%)' },
+          { xPercent: -100 },
           {
-            clipPath: OPEN,
+            xPercent: 0,
             duration: end - start - LOADER_OPEN * 2 - 2,
             ease: `steps(${LOADER_BLOCKS})`,
           },
           start + LOADER_OPEN,
         );
-        tl.to(
-          loader,
-          { clipPath: CLOSED, duration: LOADER_OPEN, ease: 'steps(3)' },
-          end - LOADER_OPEN,
-        );
+        tl.to(loader, { ...CLOSED, duration: LOADER_OPEN, ease: 'steps(3)' }, end - LOADER_OPEN);
       }
-
-      const mail = q('[data-mail]');
-      const contact = scene.beats.find((b) => b.id === 'contact');
-      const mailNear = (contact?.from ?? scene.to) - scene.from - MAIL_LEAD;
 
       // Every render, including a jump straight past a position, comes through here.
       tl.eventCallback('onUpdate', () => {
@@ -128,11 +118,9 @@ function actFour(): SceneModule {
         grid?.play(local > 0 && local < length);
         const active = String(activeCartridge(scene.from + local, scene.beats));
         if (layer.dataset.active !== active) layer.dataset.active = active;
-        // Near the mail window: its bot check loads now, so the form is ready when it opens.
-        if (mail && local >= mailNear && mail.dataset.near === undefined) {
-          mail.dataset.near = '';
-          mail.dispatchEvent(new Event('mail:near'));
-        }
+        // Off screen, its links are out of reach of the keyboard and of screen readers too.
+        const away = local <= RACK_FROM || local >= RACK_OUT + RACK_OFF;
+        if (rack && rack.inert !== away) rack.inert = away;
       });
       return tl;
     },
@@ -144,6 +132,7 @@ function actFour(): SceneModule {
     unmount({ layer }: SceneContext) {
       layer.classList.remove('is-live');
       delete layer.dataset.active;
+      layer.querySelector('[data-a2-rack]')?.removeAttribute('inert');
     },
   };
 }

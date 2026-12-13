@@ -5,7 +5,7 @@ import { MODEM_FAILED, MODEM_READY, playHandshake, type Handshake } from './mode
  * stays a normal form: real labels, errors written next to their fields and announced, focus
  * moved to the first problem, and a plain line in the status bar for everything that happens.
  * Sending plays a modem handshake beside that line (modem.ts). Cloudflare Turnstile loads only
- * once someone reaches the form; the message posts to the Worker at /api/contact
+ * once someone starts on the form; the message posts to the Worker at /api/contact
  * (worker/contact.ts).
  */
 
@@ -214,31 +214,20 @@ export function mountMail(root: HTMLElement): () => void {
     }
   };
 
-  // Turnstile loads once the visitor shows interest: reaching the form or focusing a field. In
-  // the descent every layer sits on screen at once, so the act's scene says when the window is
-  // near ('mail:near'); stacked, the form scrolling into view says it.
+  // Turnstile loads when the visitor starts on the form, not when they reach it: loading its
+  // frame stalled the end of the descent, and someone only passing through is not checked at all.
+  // (A submit waits for its token.)
   const warm = () => void ensureWidget();
   form.addEventListener('focusin', warm, { once: true });
-  root.addEventListener('mail:near', warm, { once: true });
-  const seen = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) {
-      warm();
-      seen.disconnect();
-    }
-  });
-  if (document.documentElement.dataset.mode !== 'descent') seen.observe(form);
-  else if (root.dataset.near !== undefined) warm();
   form.addEventListener('submit', onSubmit);
   again.addEventListener('click', onAgain);
   setState('idle');
 
   return () => {
-    seen.disconnect();
     handshake?.stop();
     form.removeEventListener('submit', onSubmit);
     again.removeEventListener('click', onAgain);
     form.removeEventListener('focusin', warm);
-    root.removeEventListener('mail:near', warm);
     tokenWaiters = [];
   };
 }

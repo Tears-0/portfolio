@@ -157,11 +157,21 @@
     outline: none;
   }
 
+  /* Narrower where the window is, so it ends short of the chart's upper left sector name. */
+  html[data-mode='descent'] .i-hint {
+    max-width: clamp(10rem, calc(50vw - 28vh - 4rem), 24rem);
+  }
+
   .i-hint {
     max-width: 24rem;
     margin-top: 0.4rem;
     color: var(--i-muted);
     font-size: 0.85rem;
+  }
+
+  /* As a list every card is already open, and there is nothing to move between. */
+  [data-beat='starmap']:not(:has(.is-charted)) .i-hint-keys {
+    display: none;
   }
 
   .i-hud {
@@ -223,6 +233,7 @@
   .i-chart:not(.is-charted) .i-star-button {
     display: block;
     width: 100%;
+    color: inherit;
     padding: 0.15rem 0;
     border: 0;
     background: none;
@@ -309,6 +320,9 @@
     translate: -50% -50%;
     transform: perspective(calc(var(--map-r, 360) * 3px)) rotateX(var(--tilt, 0rad))
       scale(var(--pull, 1));
+
+    /* Painted once and moved as a picture: without this every label repaints on every frame. */
+    will-change: transform, opacity;
   }
 
   .i-chart.is-charted .i-chart-svg {
@@ -516,7 +530,7 @@
 
   .i-chart.is-charted .i-star.is-open .i-card {
     opacity: 1;
-    visibility: visible;
+    visibility: inherit; /* gone with the act's layer when that is hidden */
     transform: none;
     transition-delay: 0s;
   }

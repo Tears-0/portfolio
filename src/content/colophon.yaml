@@ -5,14 +5,15 @@ main:
   built:
     - Every page is static, built ahead of time by Astro and TypeScript. The descent, the summary page, the one-page resume and its PDF all render from the same content records.
     - The descent is one long page driven by a single GSAP timeline that follows the scroll in both directions, from 2999 down to 1999. Each era loads its fonts one scene ahead, and rests entirely when you are two scenes away.
-    - The art is drawn in code, with SVG, CSS, small canvases and live three.js. The prologue's arms are toon-shaded like a cel animation, and the star they hold has its own glare shader.
+    - The art is drawn in code, with SVG, CSS, canvases and live three.js. The prologue's arms and the room are toon-shaded like a cel animation, and the star the arms hold has its own glare shader.
+    - The room's furniture and the 1999 cartridges were modelled for this site in Blender, by scripts that can build them again.
     - With reduced motion, or on a small screen, the same content comes as a still, stacked page.
     - The only server code is a small Cloudflare Worker behind the contact form. It checks Cloudflare Turnstile, forwards your message by email and stores nothing. The site sets no cookies.
   aiNote: Built with Claude Code, Anthropic's AI coding assistant, which wrote much of the code and drafted text from my specification and storyboard. I set the direction, made the decisions and reviewed the work.
   credits:
     - kind: font
       package: '@fontsource-variable/inter'
-      use: Acts I–III (2999, 2099, Now), the summary page
+      use: Acts I–III (2999, 2099, Now), the timeline gauge in Now, the summary page
     - kind: font
       package: '@fontsource/inter'
       use: The resume and its PDF
@@ -21,13 +22,13 @@ main:
       use: Acts I–III headings
     - kind: font
       package: '@fontsource-variable/jetbrains-mono'
-      use: Acts I–III, the timeline gauge
+      use: Acts I–III, the timeline gauge in 2999
     - kind: font
       package: '@fontsource/chakra-petch'
-      use: Act II (2099) HUD and window titles
+      use: Act II (2099) HUD and window titles, the timeline gauge in 2099
     - kind: font
       package: '@fontsource/vt323'
-      use: Act IV (1999) terminal
+      use: Act IV (1999) terminal, the timeline gauge in 1999
     - kind: font
       package: '@fontsource-variable/pixelify-sans'
       use: Act IV (1999) titles and labels
@@ -56,8 +57,9 @@ main:
       url: https://www.naturalearthdata.com/about/terms-of-use/
     - kind: code
       name: three.js
-      use: The 3D models (the prologue's arms and star so far), drawn live in the browser
+      use: The prologue's arms and star, and the room (Transition B to C), drawn live in the browser
       licence: MIT
+      notice: three
       url: https://github.com/mrdoob/three.js/blob/dev/LICENSE
     - kind: code
       name: Fontsource

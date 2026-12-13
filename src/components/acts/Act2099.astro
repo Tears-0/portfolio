@@ -2,7 +2,7 @@
 // Act II · 2099 · The Neon Atlas. A hologram Earth spinning inside a HUD, with windows pinned to
 // places, from now to next, and the 2028 path between Johor and the campus. The globe is drawn
 // behind the layer by the cosmos canvas (Cosmos.astro, scenes/cosmos); the windows are DOM,
-// tied to their places by leader lines the scene (scenes/act-2099) draws each frame. Where the
+// tied to their places by leader lines the scene (scenes/act-2099) draws over it. Where the
 // canvas cannot run, and in the stacked page, a still SVG globe (pages/art/neon-atlas.svg.ts)
 // stands in and every window is open.
 import '@fontsource/chakra-petch/latin-500.css';
@@ -119,13 +119,6 @@ const hasPath =
   </Beat>
 
   <Beat scene="act-2099" beat="windows">
-    <svg class="ii-leaders" aria-hidden="true" data-leaders>
-      {cards
-        .filter((c) => c.place)
-        .map((c) => (
-          <polyline data-leader={c.id} points="" />
-        ))}
-    </svg>
     <ul class="ii-windows" aria-label="What comes next" data-windows>
       {cards.map((card, i) => (
         <li class="ii-slot" data-side={slotOf(card.id).side} data-row={slotOf(card.id).row}>
@@ -135,6 +128,7 @@ const hasPath =
             tabindex="0"
             aria-labelledby={`window-${card.id}-title`}
             data-window={card.id}
+            data-rehearse={i === 0 ? '' : undefined}
             data-place={card.place ? card.id : undefined}
             data-lat={card.place?.lat}
             data-lon={card.place?.lon}
@@ -190,7 +184,7 @@ const hasPath =
       >
         <span class="ii-path-text">
           The path from {labelOf(path.from)} to {labelOf(path.to)}:
-        </span>
+        </span>{' '}
         <span class="ii-path-year">{path.label}</span>
       </p>
     )}

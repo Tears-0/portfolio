@@ -1,3 +1,4 @@
+import { frames } from './rehearse';
 import type * as Kit from './three-kit';
 
 /**
@@ -20,8 +21,13 @@ export interface Stage3D {
   /** The slot's size in CSS px: one world unit is one px for a pixelCamera. */
   size(): { width: number; height: number };
   render(scene: Kit.Scene, camera: Kit.Camera): void;
-  /** A neutral studio for metal and glass to reflect, built once and shared. */
-  environment(): Kit.Texture;
+  /**
+   * Readies a scene before it shows, so its first frame does not stall: compiles its shaders off
+   * the main thread, then draws its objects once, one per idle moment, into a single pixel (the
+   * driver only finishes a shader, and takes in the geometry, when something is drawn with it).
+   * Whoever holds the canvas keeps their picture on it meanwhile.
+   */
+  warm(scene: Kit.Scene, camera: Kit.Camera): Promise<void>;
   /** Calls `fn` after the window (and so the canvas) changes size; returns the undo. */
   onResize(fn: () => void): () => void;
 }
@@ -42,6 +48,13 @@ export const wants3D = (): boolean =>
   !matchMedia('(prefers-reduced-motion: reduce)').matches &&
   // The dev server's ?no3d plays the descent's lo-fi path (no WebGL), for checking it.
   !(import.meta.env.DEV && new URLSearchParams(location.search).has('no3d'));
+
+/** The next moment the page has nothing to do (or 300 ms from now, if it never rests). */
+const idle = () =>
+  new Promise<void>((done) => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 300 });
+    else setTimeout(done, 50);
+  });
 
 let pending: Promise<Stage3D | null> | undefined;
 
@@ -68,10 +81,18 @@ async function create(): Promise<Stage3D | null> {
 
   let holder: HTMLElement | null = null;
   let lost: (() => void) | undefined;
-  let env: Kit.Texture | undefined;
+  /** What the holder drew last, to put back after a rehearsal draws over it. */
+  let shown: [Kit.Scene, Kit.Camera] | undefined;
   const listeners = new Set<() => void>();
+  // Setting a canvas's size throws its buffers away, even when the size is the same.
+  let sized = '';
+  const resize = (width: number, height: number) => {
+    if (!width || !height || sized === `${width}×${height}`) return;
+    sized = `${width}×${height}`;
+    renderer.setSize(width, height, false);
+  };
   const fit = () => {
-    if (holder) renderer.setSize(holder.clientWidth, holder.clientHeight, false);
+    if (holder) resize(holder.clientWidth, holder.clientHeight);
   };
   window.addEventListener(
     'resize',
@@ -88,6 +109,7 @@ async function create(): Promise<Stage3D | null> {
       if (holder !== slot) {
         lost?.();
         holder = slot;
+        shown = undefined;
         lost = onLost;
         slot.append(canvas);
       }
@@ -97,21 +119,43 @@ async function create(): Promise<Stage3D | null> {
       if (holder !== slot) return;
       canvas.remove();
       holder = null;
+      shown = undefined;
       lost?.();
       lost = undefined;
     },
     holds: (slot) => holder === slot,
     size: () => ({ width: holder?.clientWidth ?? 0, height: holder?.clientHeight ?? 0 }),
     render(scene, camera) {
-      if (holder) renderer.render(scene, camera);
+      if (!holder) return;
+      shown = [scene, camera];
+      renderer.render(scene, camera);
     },
-    environment() {
-      if (!env) {
-        const pmrem = new kit.PMREMGenerator(renderer);
-        env = pmrem.fromScene(new kit.RoomEnvironment(), 0.04).texture;
-        pmrem.dispose();
+    async warm(scene, camera) {
+      // Nobody is drawing: take the size the next scene will need now, not on its first frame.
+      if (!holder) resize(document.documentElement.clientWidth, window.innerHeight);
+      await renderer.compileAsync(scene, camera);
+      const drawn: Kit.Object3D[] = [];
+      scene.traverse((o) => {
+        if ('isMesh' in o || 'isPoints' in o) drawn.push(o);
+      });
+      for (const object of drawn) {
+        await idle();
+        const before = drawn.map((o) => [o, o.visible, o.frustumCulled] as const);
+        for (const o of drawn) o.visible = o === object;
+        object.frustumCulled = false;
+        renderer.setScissorTest(true);
+        renderer.setScissor(0, 0, 1, 1);
+        renderer.render(scene, camera);
+        renderer.setScissorTest(false);
+        if (shown) renderer.render(...shown);
+        // Sent off at once, and a few frames left to finish in, so the stalls cannot add up.
+        renderer.getContext().flush();
+        for (const [o, visible, culled] of before) {
+          o.visible = visible;
+          o.frustumCulled = culled;
+        }
+        await frames(4);
       }
-      return env;
     },
     onResize(fn) {
       listeners.add(fn);

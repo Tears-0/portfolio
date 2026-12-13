@@ -15,6 +15,10 @@ export interface FontCredit {
 
 const require = createRequire(import.meta.url);
 
+/** The notice and licence an installed package ships with, in full (the build runs at the root). */
+export const licenceText = (pkg: string): string =>
+  readFileSync(join('node_modules', pkg, 'LICENSE'), 'utf8').trim();
+
 export function fontCredit(pkg: string): FontCredit {
   const root = dirname(require.resolve(`${pkg}/package.json`));
   const meta = JSON.parse(readFileSync(join(root, 'metadata.json'), 'utf8')) as {

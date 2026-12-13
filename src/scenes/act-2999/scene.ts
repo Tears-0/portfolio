@@ -29,7 +29,10 @@ function actOne(): SceneModule {
     if (Math.abs(next.pull - last.pull) > 1e-4)
       chart.style.setProperty('--pull', next.pull.toFixed(4));
     if (Math.abs(next.labels - last.labels) > 1e-3) {
-      chart.style.setProperty('--labels', next.labels.toFixed(3));
+      // Over the canvas the map is only its labels, so the whole of it fades as one picture;
+      // without the canvas its stars and routes are here too, and only the labels fade.
+      if (cosmosDriver.running) chart.style.opacity = next.labels.toFixed(3);
+      else chart.style.setProperty('--labels', next.labels.toFixed(3));
       chart.classList.toggle('is-flat', next.labels > 0.98);
     }
     last = next;

@@ -135,7 +135,7 @@ const bootLines = [
   <GridHorizon />
   <div class="a2-crt" aria-hidden="true"></div>
 
-  <nav class="a2-rack" aria-label="Cartridges" data-a2-rack>
+  <nav class="a2-rack" aria-label="Cartridges" data-a2-rack data-rehearse>
     <p class="a2-rack-label" aria-hidden="true">
       RACK
     </p>
@@ -154,6 +154,12 @@ const bootLines = [
         </li>
       ))}
     </ol>
+    <div class="a2-deck" aria-hidden="true">
+      <span class="a2-deck-back"></span>
+      <span class="a2-deck-front">
+        <span class="a2-deck-lamp" data-deck-lamp></span>
+      </span>
+    </div>
   </nav>
 
   {shown.map((s) => {
@@ -163,6 +169,7 @@ const bootLines = [
       <Beat scene="act-1999" beat={`project-${s.n}`}>
         <article
           class="a2-window"
+          data-rehearse={s.n === 1 ? '' : undefined}
           id={`project-${s.project.id}`}
           aria-labelledby={`title-${s.project.id}`}
           tabindex="-1"
@@ -206,6 +213,7 @@ const bootLines = [
             id={`panel-info-${s.project.id}`}
             role={s.architecture && 'tabpanel'}
             aria-labelledby={s.architecture && `tab-info-${s.project.id}`}
+            tabindex={s.architecture && 0}
           >
             <h3 id={`title-${s.project.id}`}>{data.title}</h3>
             <p class="a2-summary">{data.summary}</p>
@@ -275,6 +283,7 @@ const bootLines = [
               id={`panel-arch-${s.project.id}`}
               role="tabpanel"
               aria-labelledby={`tab-arch-${s.project.id}`}
+              tabindex="0"
             >
               <Flowchart architecture={s.architecture} />
             </div>
@@ -359,6 +368,7 @@ const bootLines = [
   <Beat scene="act-1999" beat="contact" id="contact">
     <section
       class="a2-window a2-mail"
+      data-rehearse
       aria-labelledby="contact-title"
       tabindex="-1"
       data-rest={contactRest}

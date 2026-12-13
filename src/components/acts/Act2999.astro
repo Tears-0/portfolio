@@ -42,7 +42,10 @@ const workLabel = (id: string) => {
   return job ? `${job.role}, ${job.organisation}` : id;
 };
 
-/** Words for the greeting to resolve one by one (each gets its delay from the script). */
+/**
+ * Words for the greeting to resolve one by one (each gets its delay from the script). Screen
+ * readers get the whole sentence instead: some stop at every word that has its own element.
+ */
 const words = (text: string) => text.split(/\s+/).filter(Boolean);
 const f = (n: number) => n.toFixed(4);
 /** The side a star's tag and card open toward, away from the map's edge. */
@@ -62,25 +65,34 @@ const LABEL_R = 1.1;
   <Beat scene="act-2999" beat="greeting" id="greeting">
     <div class="i-greeting" data-greeting>
       <p class="i-hello">
-        {words(profile.greeting).map((w) => (
-          <>
-            <span class="i-word">{w}</span>{' '}
-          </>
-        ))}
+        <span class="visually-hidden">{profile.greeting}</span>
+        <span aria-hidden="true">
+          {words(profile.greeting).map((w) => (
+            <>
+              <span class="i-word">{w}</span>{' '}
+            </>
+          ))}
+        </span>
       </p>
       <h1 class="i-name" id="top-title" tabindex="-1">
-        {words(profile.displayName).map((w) => (
-          <>
-            <span class="i-word">{w}</span>{' '}
-          </>
-        ))}
+        <span class="visually-hidden">{profile.displayName}</span>
+        <span aria-hidden="true">
+          {words(profile.displayName).map((w) => (
+            <>
+              <span class="i-word">{w}</span>{' '}
+            </>
+          ))}
+        </span>
       </h1>
       <p class="i-headline">
-        {words(profile.headline).map((w) => (
-          <>
-            <span class="i-word">{w}</span>{' '}
-          </>
-        ))}
+        <span class="visually-hidden">{profile.headline}</span>
+        <span aria-hidden="true">
+          {words(profile.headline).map((w) => (
+            <>
+              <span class="i-word">{w}</span>{' '}
+            </>
+          ))}
+        </span>
       </p>
     </div>
   </Beat>
@@ -91,8 +103,10 @@ const LABEL_R = 1.1;
         2999 · The Stellar Frontier
       </h2>
       <p class="i-hint">
-        One star for each tool I use, grouped in sectors. Landmarks open a card. Tab moves between
-        sectors, arrow keys between stars.
+        One star for each tool I use, grouped in sectors.{' '}
+        <span class="i-hint-keys">
+          Landmarks open a card. Tab moves between sectors, arrow keys between stars.
+        </span>
       </p>
     </header>
 
@@ -201,8 +215,8 @@ const LABEL_R = 1.1;
     </div>
 
     <p class="i-hud">
-      <span class="i-hud-n">{stars.length}</span> systems charted ·
-      <span class="i-hud-n">{sectors.length}</span> sectors ·
+      <span class="i-hud-n">{stars.length}</span> systems charted ·{' '}
+      <span class="i-hud-n">{sectors.length}</span> sectors ·{' '}
       <span class="i-hud-n">{landmarks}</span> landmarks
     </p>
   </Beat>

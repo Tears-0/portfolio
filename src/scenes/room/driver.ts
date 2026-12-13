@@ -10,8 +10,10 @@ import { SHOWN, ease, shotAt, type Shot } from './camera';
  * is; this draws the room for that vh from the shared WebGL canvas, while one of them is near
  * and the tab is visible, at most 30 times a second while only the curtain and the dust move.
  *
- * three.js and the room load once the page is idle after the first of them comes near (in Act
- * II, well before the room shows). Where 3D cannot run, nothing here draws: Transition B's 2D
+ * The room loads once the page is idle: on the prologue, after the hands (preload), or when the
+ * first of its scenes comes near if the visitor was faster. Its first draw holds the graphics
+ * card for a quarter of a second while the driver builds its shaders, and on the prologue that
+ * interrupts no scrolling. Where 3D cannot run, nothing here draws: Transition B's 2D
  * stand-in, the still drawing of the room and the CSS power-on stand in (`failed`).
  */
 
@@ -62,7 +64,9 @@ async function load() {
     stage = await loadStage3D();
     if (!stage) return settle('failed');
     const { createRoom3D } = await import('./build');
-    room = createRoom3D(stage);
+    const made = await createRoom3D(stage);
+    await made.warm();
+    room = made;
     const held = stage;
     held.onResize(() => {
       if (slot && held.holds(slot)) room?.layout();
@@ -72,6 +76,13 @@ async function load() {
   } catch {
     settle('failed');
   }
+}
+
+/** Loads the room at the page's next idle moment, unless it has loaded or cannot. */
+function preload() {
+  if (state !== 'idle') return;
+  if ('requestIdleCallback' in window) requestIdleCallback(() => void load(), { timeout: 3000 });
+  else setTimeout(() => void load(), 600);
 }
 
 function frame() {
@@ -113,12 +124,9 @@ export const roomDriver = {
   wake(owner: string) {
     if (!awake.size) gsap.ticker.add(frame);
     awake.add(owner);
-    if (state === 'idle') {
-      if ('requestIdleCallback' in window)
-        requestIdleCallback(() => void load(), { timeout: 3000 });
-      else setTimeout(() => void load(), 600);
-    }
+    preload();
   },
+  preload,
   sleep(owner: string) {
     awake.delete(owner);
     if (awake.size) return;

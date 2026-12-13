@@ -25,10 +25,20 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).href;
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark light" />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="ccy · Four Eras" />
+    <meta property="og:image" content={new URL('/card.jpg', SITE_URL).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Four eras side by side: a star in 2999, a hologram Earth in 2099, a desk by a window now, and a rack of cartridges in 1999"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     {noindex && <meta name="robots" content="noindex" />}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>

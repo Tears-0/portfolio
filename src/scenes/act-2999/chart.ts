@@ -42,6 +42,7 @@ export function mountChart(root: HTMLElement): () => void {
     el.style.setProperty('--u', el.dataset.u ?? '0');
     el.style.setProperty('--v', el.dataset.v ?? '0');
   }
+  const stars = [...root.querySelectorAll<HTMLButtonElement>('[data-star]')];
   const landmarkButtons = [...root.querySelectorAll<HTMLButtonElement>('.landmark [data-star]')];
   const wide = matchMedia(`(min-width: ${MAP_MIN_WIDTH}px)`);
   /** The map in the descent and on wide screens; the list (every card shown) otherwise. */
@@ -49,9 +50,21 @@ export function mountChart(root: HTMLElement): () => void {
     const charted = document.documentElement.dataset.mode === 'descent' || wide.matches;
     if (!charted) hide();
     root.classList.toggle('is-charted', charted);
+    // In the list a star opens nothing: it is plain text, not 27 buttons to step through.
+    for (const b of stars) {
+      b.disabled = !charted;
+      if (charted) b.removeAttribute('role');
+      else b.setAttribute('role', 'none');
+    }
     for (const b of landmarkButtons) {
-      if (charted) b.setAttribute('aria-expanded', String(b.closest('.is-open') !== null));
-      else b.removeAttribute('aria-expanded');
+      if (charted) {
+        b.setAttribute('aria-expanded', String(b.closest('.is-open') !== null));
+        b.setAttribute('aria-controls', `card-${b.dataset.star}`);
+      } else {
+        // Either of these would make it a button again for screen readers, whatever its role.
+        b.removeAttribute('aria-expanded');
+        b.removeAttribute('aria-controls');
+      }
     }
   };
 

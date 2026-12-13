@@ -85,6 +85,13 @@
     z-index: 2;
   }
 
+  /* No room beside the caption: the caption says the same. */
+  @media (width < 80rem) {
+    html[data-mode='descent'] .iii-corner {
+      display: none;
+    }
+  }
+
   .iii-lead {
     margin: 0;
   }
@@ -96,6 +103,8 @@
   }
 
   html[data-mode='descent'] .iii-lead {
+    width: fit-content;
+    margin-inline: auto;
     padding: 0.4rem 0.9rem;
     border-radius: 0.4rem;
     background: rgb(255 255 255 / 92%);
@@ -207,6 +216,7 @@
 
   html:not([data-mode='descent']) .iii-still {
     display: block;
+    margin-top: 0.75rem;
     width: 100%;
     max-width: 64rem;
     height: auto;
@@ -232,11 +242,13 @@
     top: 0;
     left: 0;
     visibility: hidden;
-    translate: var(--x, -100px) var(--y, -100px);
+    transform: translate(var(--x, -100px), var(--y, -100px));
+    will-change: transform;
   }
 
+  /* "inherit": hidden again with the act's own layer. */
   html[data-mode='descent'] .iii-object.is-shown {
-    visibility: visible;
+    visibility: inherit;
   }
 
   html[data-mode='descent'] .iii-marker {
@@ -269,14 +281,22 @@
     box-shadow:
       0 0 0 2px rgb(59 48 38 / 55%),
       0 0 0.8rem 0.2rem rgb(255 200 87 / 45%);
+  }
+
+  /* The glow breathes by fading a second, wider one in and out: no repainting. */
+  .iii-ring::after {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    box-shadow: 0 0 1.2rem 0.45rem rgb(255 200 87 / 55%);
+    opacity: 0;
     animation: iii-breathe 8s ease-in-out infinite;
+    content: '';
   }
 
   @keyframes iii-breathe {
     50% {
-      box-shadow:
-        0 0 0 2px rgb(59 48 38 / 55%),
-        0 0 1.2rem 0.45rem rgb(255 200 87 / 55%);
+      opacity: 0.6;
     }
   }
 
@@ -328,7 +348,7 @@
   }
 
   html[data-mode='descent'] .iii-object.is-open .iii-card {
-    visibility: visible;
+    visibility: inherit;
     opacity: 1;
     transition: opacity 200ms var(--iii-ease);
     translate: 0 0;

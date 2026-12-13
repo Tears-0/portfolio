@@ -1,20 +1,20 @@
-/* The timeline gauge's skins and their morph (spec v3, "The timeline gauge"): a laser reticle
-   for 2999, 2099 and Now, in each era's accent, and a pixel scrollbar for 1999. The engine sets
-   data-skin (the skin being shown), data-next (the skin being morphed into, during the boot),
-   data-look (type and colours, which switch halfway), data-era, --morph (0–1) and --progress
-   (0–1 down the whole descent). Every skin keeps the same links in the same places, with a
-   visible focus ring in its own colour. */
+/* The timeline gauge's four skins (spec v3, "The timeline gauge"): a star chart's hairline for
+   2999, a segmented neon bar for 2099, a plain line on a white card for Now and a pixel scrollbar
+   for 1999. engine/gauge.ts fades and moves their parts as each transition goes, and sets data-skin
+   (type, colours and controls, which change over at one point in it) and data-era. Every skin
+   keeps the same links in the same places, with a visible focus ring in its own colour.
+
+   The gauge is on screen in every frame of the descent, so nothing in it repaints as it moves:
+   markers are their own layers, moved by transforms, and the track is a size container so that
+   they can be placed in shares of its height (cqh). */
 @layer reset, tokens, base, layout, components, prototype, scenes;
 
 @layer components {
   .gauge {
-    --progress: 0;
-    --morph: 0;
-    --g-text: #eceff5;
+    --g-text: #eaf6fb;
     --g-muted: #9aa3b5;
-    --g-accent: var(--accent, #9fe7f5);
-    --g-focus: var(--accent, #9fe7f5);
-    --g-font: var(--mono);
+    --g-accent: #9fe7f5;
+    --g-focus: #9fe7f5;
 
     position: fixed;
     inset: 0 0 0 auto;
@@ -24,21 +24,33 @@
     gap: 0.6rem;
     width: var(--gauge-width);
     padding: 1.5rem 0.9rem 1.2rem;
-    font-family: var(--g-font);
+    font-family: 'JetBrains Mono Variable', var(--mono);
     font-size: 0.75rem;
     color: var(--g-text);
     text-align: right;
   }
 
-  /* A faint shade at the screen's edge keeps the gauge legible over any era, even the white of
-     the noon transition. */
-  .gauge::before {
+  /* A faint shade at the screen's edge keeps the gauge legible over the dark eras' art; in Now,
+     whose room is light, a white card takes its place, like the act's other labels. */
+  .gauge-shade,
+  .gauge-card {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(to left, rgb(5 6 10 / 50%), rgb(5 6 10 / 0%));
     pointer-events: none;
-    content: '';
+    will-change: opacity;
+  }
+
+  .gauge-shade {
+    background: linear-gradient(to left, rgb(5 6 10 / 50%), rgb(5 6 10 / 0%));
+  }
+
+  .gauge-card {
+    inset: 0.6rem 0.4rem;
+    border-radius: 0.6rem;
+    background: rgb(255 255 255 / 92%);
+    opacity: 0;
+    visibility: hidden;
   }
 
   .gauge :focus-visible {
@@ -46,27 +58,94 @@
     outline-offset: 2px;
   }
 
-  /* Fixed rows, so the 1999 arrows can come and go without moving anything else. */
+  /* Fixed rows, and arrows that take no room of their own (a negative margin as tall as they
+     are), so the arrows can come and go without moving anything else. */
   .gauge-step[data-gauge-step='prev'] {
     grid-row: 2;
   }
 
   .gauge-step[data-gauge-step='next'] {
     grid-row: 4;
+    margin: -1.5rem 0 0;
   }
 
   .gauge-year {
     grid-row: 1;
+    position: relative;
+    justify-self: end;
     margin: 0;
     font-size: 0.85rem;
     font-weight: 700;
+    line-height: 1.5;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    will-change: transform;
+  }
+
+  /* The year's digits: one reel each, slid to its digit (a tenth of its height at a time). */
+  .reel {
+    display: inline-block;
+    width: 1ch;
+    height: 1lh;
+    overflow: hidden;
+    text-align: center;
+    vertical-align: top;
+  }
+
+  .reel > span {
+    display: block;
+    white-space: pre;
+    will-change: transform;
+  }
+
+  .reel[data-reel='1'] > span {
+    transform: translateY(-10%);
+  }
+
+  .reel[data-reel='2'] > span {
+    transform: translateY(-20%);
+  }
+
+  .reel[data-reel='3'] > span {
+    transform: translateY(-30%);
+  }
+
+  .reel[data-reel='4'] > span {
+    transform: translateY(-40%);
+  }
+
+  .reel[data-reel='5'] > span {
+    transform: translateY(-50%);
+  }
+
+  .reel[data-reel='6'] > span {
+    transform: translateY(-60%);
+  }
+
+  .reel[data-reel='7'] > span {
+    transform: translateY(-70%);
+  }
+
+  .reel[data-reel='8'] > span {
+    transform: translateY(-80%);
+  }
+
+  .reel[data-reel='9'] > span {
+    transform: translateY(-90%);
+  }
+
+  .gauge-year[data-form='year'] :is(.reel-point, .reel-point ~ .reel),
+  .gauge-year[data-form='date'] :is(.reel, .reel-point),
+  .gauge-year:not([data-form='date']) .gauge-date {
+    display: none;
   }
 
   .gauge-track {
     grid-row: 3;
     position: relative;
     margin-block: 0.5rem;
+    container-type: size;
+    pointer-events: none; /* on narrow screens the room's markers pass behind the track */
   }
 
   .gauge-stops {
@@ -83,6 +162,7 @@
   }
 
   .gauge-stops a {
+    pointer-events: auto;
     padding: 0.2rem 0.35rem;
     color: var(--g-muted);
     text-decoration: none;
@@ -102,12 +182,35 @@
     border: 1px solid var(--g-muted);
   }
 
-  /* The 1999 skin's arrow buttons step between rest points; other skins have none. */
+  /* Arrow buttons step between rest points. The 1999 skin draws them, as a scrollbar's; in the
+     other eras they are there for keyboards and screen readers, and show while focused. */
   .gauge-step {
-    display: none;
+    display: block;
+    justify-self: end;
+    z-index: 1;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-bottom: -1.5rem;
+    padding: 0;
+    font: 0.6rem/1 var(--mono);
+    color: var(--g-text);
+    cursor: pointer;
+    background: #0b1020;
+    border: 1px solid var(--g-muted);
+    opacity: 0;
+    pointer-events: none;
   }
 
-  /* ── The drawn skins: one layer each, blended by the morph ─────────────── */
+  .gauge[data-skin='now'] .gauge-step {
+    background: #fff;
+  }
+
+  .gauge .gauge-step:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ── The drawn skins: one strip each down the track, its middle 0.85rem from the edge ── */
 
   .gs {
     position: absolute;
@@ -115,62 +218,147 @@
     right: 0.1rem;
     bottom: 0;
     width: 1.5rem;
-    opacity: 0;
     pointer-events: none;
   }
 
-  .gauge[data-skin='2099'] .gs-2099,
-  .gauge[data-skin='1999'] .gs-1999 {
-    opacity: calc(1 - var(--morph));
+  .gs:not(.gs-2999, .gs-settle) {
+    opacity: 0;
+    visibility: hidden;
   }
 
-  /* The pixel scrollbar comes in as the boot screen comes up, assembling from the top. */
-  .gauge[data-next='1999'] .gs-1999 {
-    opacity: var(--morph);
-    clip-path: inset(0 0 calc((1 - var(--morph)) * 100%) 0);
-  }
-
-  /* The reticle: a hairline, and a point of light in the era's accent sliding down it. */
-  .gs-hairline {
+  .gs > * {
     position: absolute;
+  }
+
+  [data-gauge-marker],
+  [data-gauge-thumb] {
+    will-change: transform;
+  }
+
+  /* 2999: a star chart's scale: a hairline, fine ticks with every fourth group's longer, and a
+     small four-pointed star. A group goes out at a time. */
+  .gs-hairline,
+  .gs-plain {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    margin-left: -0.5px;
+    background: rgb(159 231 245 / 55%);
+  }
+
+  .gs-ticks,
+  .gs-segments {
     inset: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
   }
 
-  .gs-seg {
+  .gs-ticks i {
     flex: 1;
-    width: 1px;
-    background: #9aa3b5;
+    width: 50%;
+    background:
+      linear-gradient(rgb(159 231 245 / 75%) 0 0) right 0 top 0 / 7px 1px no-repeat,
+      linear-gradient(rgb(159 231 245 / 40%) 0 0) right 0 top 33.3% / 4px 1px no-repeat,
+      linear-gradient(rgb(159 231 245 / 40%) 0 0) right 0 top 66.6% / 4px 1px no-repeat;
   }
 
-  .gs-light {
-    position: absolute;
-    top: calc(var(--progress) * 100%);
-    left: 50%;
-    width: 9px;
-    height: 9px;
-    margin: -4.5px 0 0 -4.5px;
+  .gs-ticks i:nth-child(4n + 1) {
+    background-size:
+      11px 1px,
+      4px 1px,
+      4px 1px;
+  }
+
+  .gs-ticks i.is-out {
+    visibility: hidden;
+  }
+
+  .gs-star {
+    top: -11.5px;
+    left: calc(50% - 11.5px);
+    width: 23px;
+    height: 23px;
+    background:
+      radial-gradient(circle, #fff 0 1.6px, rgb(234 246 251 / 70%) 2.4px, transparent 4px),
+      radial-gradient(circle, rgb(159 231 245 / 45%), transparent 60%),
+      linear-gradient(to right, transparent, #eaf6fb 50%, transparent) center / 100% 1px no-repeat,
+      linear-gradient(to bottom, transparent, #eaf6fb 50%, transparent) center / 1px 100% no-repeat;
+  }
+
+  /* 2099: neon segments, dark until the light reaches them; the last one lit burns hotter. */
+  .gs-segments i {
+    flex: 1;
+    width: 10px;
+    margin: 1.5px auto;
+    background: rgb(255 61 240 / 16%);
+    visibility: hidden;
+  }
+
+  .gs-segments i.is-up {
+    visibility: inherit;
+  }
+
+  .gs-segments i.is-on {
+    background: #ff3df0;
+    box-shadow: 0 0 7px rgb(255 61 240 / 60%);
+  }
+
+  .gs-segments i.is-head {
+    background: #ffd2fb;
+    box-shadow: 0 0 10px rgb(255 61 240 / 90%);
+  }
+
+  /* The same segments in white, faded in over them (28 of them: engine/gauge.ts, SEGMENTS). */
+  .gs-white {
+    --seg: calc(100cqh / 28);
+
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 5px);
+    width: 10px;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 1.5px,
+      #fff 1.5px calc(var(--seg) - 1.5px),
+      transparent calc(var(--seg) - 1.5px) var(--seg)
+    );
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity;
+  }
+
+  /* Now: one line and a dot. The bulge is the line swelling to the scrollbar's width. */
+  .gs-plain {
+    background: rgb(59 48 38 / 55%);
+  }
+
+  .gs-dot {
+    top: -5.5px;
+    left: calc(50% - 5.5px);
+    width: 11px;
+    height: 11px;
+    background: #ffc857;
+    border: 2px solid #3b3026;
     border-radius: 50%;
-    background: var(--g-accent);
-    box-shadow: 0 0 0.75rem var(--g-accent);
-    transition:
-      background 300ms,
-      box-shadow 300ms;
   }
 
-  /* …which fractures into pixels as the boot brings up the grid. */
-  .gauge[data-skin='2099'][data-next] .gs-seg {
-    width: calc(1px + var(--morph) * 5px);
-    margin-block: calc(var(--morph) * 3px);
-    background: color-mix(in srgb, #39ff7a calc(var(--morph) * 100%), #9aa3b5);
-    translate: calc(var(--fx) * var(--morph)) calc(var(--fy) * var(--morph));
+  .gs-bulge {
+    inset: 0 0.2rem;
+    background: #1fa855;
+    border-radius: 50% / 10%;
+    opacity: 0;
+    visibility: hidden;
+    will-change: transform, opacity;
   }
 
   /* 1999: a chunky pixel scrollbar: a dithered trough and a bevelled thumb. */
+  .gs-1999 {
+    top: 0.5rem;
+    bottom: 0.5rem;
+  }
+
   .gs-trough {
-    position: absolute;
     inset: 0 0.2rem;
     background: repeating-conic-gradient(#1fa855 0 25%, #05080a 0 50%) 0 0 / 4px 4px;
     border: 2px solid;
@@ -179,8 +367,7 @@
   }
 
   .gs-thumb {
-    position: absolute;
-    top: calc(var(--progress) * (100% - 2.6rem));
+    top: 0;
     right: 0.2rem;
     left: 0.2rem;
     height: 2.6rem;
@@ -192,44 +379,163 @@
     border-color: #c8ffd9 #0f5e30 #0f5e30 #c8ffd9;
   }
 
-  /* ── Each era's type, colours and controls (switching halfway through a morph) ── */
+  /* The settle: one soft ring round the marker, the first time a rest point is reached. The pixel
+     scrollbar has none: a thumb clicks into place. */
+  .gs-ping-at {
+    top: 0;
+    left: 50%;
+  }
 
-  .gauge[data-look='1999'] {
+  .gs-ping {
+    position: absolute;
+    top: -13px;
+    left: -13px;
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid var(--g-accent);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .gs-ping.is-settling {
+    animation: gauge-settle 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .gauge[data-skin='1999'] .gs-ping {
+    display: none;
+  }
+
+  @keyframes gauge-settle {
+    from {
+      opacity: 0.9;
+      scale: 0.4;
+    }
+
+    to {
+      opacity: 0;
+      scale: 1.5;
+    }
+  }
+
+  /* ── Each era's type, colours and controls ── */
+
+  .gauge[data-skin='2099'] {
+    --g-text: #f4ecff;
+    --g-muted: #a99bc4;
+    --g-accent: #ff6bf3;
+    --g-focus: #3df2ff;
+
+    font-family: 'Chakra Petch', var(--mono);
+    font-size: 0.8rem;
+  }
+
+  /* The readout glitches: its colours are split, and two of its digits slip aside twice in a
+     quarter of a second, once every 9.5 s (the hologram's own rhythm, far under three a second). */
+  .gauge[data-skin='2099'] .gauge-year {
+    text-shadow:
+      -1px 0 rgb(61 242 255 / 65%),
+      1px 0 rgb(255 61 240 / 65%);
+  }
+
+  .gauge[data-skin='2099'] .reel:nth-child(2),
+  .gauge[data-skin='2099'] .reel:nth-child(4) {
+    animation: gauge-glitch 9.5s steps(1) infinite;
+  }
+
+  .gauge[data-skin='2099'] .reel:nth-child(4) {
+    animation-name: gauge-glitch-back;
+  }
+
+  @keyframes gauge-glitch {
+    0%,
+    98.2%,
+    99.6%,
+    100% {
+      transform: none;
+    }
+
+    97% {
+      transform: translate(-3px, 1px);
+    }
+
+    98.9% {
+      transform: translate(2px, -1px);
+    }
+  }
+
+  @keyframes gauge-glitch-back {
+    0%,
+    98.2%,
+    99.6%,
+    100% {
+      transform: none;
+    }
+
+    97% {
+      transform: translate(3px, -1px);
+    }
+
+    98.9% {
+      transform: translate(-2px, 1px);
+    }
+  }
+
+  .gauge[data-skin='now'] {
+    --g-text: #1a1a1a;
+    --g-muted: #5a5048;
+    --g-accent: #8a5a00;
+    --g-focus: #3b3026;
+
+    font-family: 'Inter Variable', var(--font);
+  }
+
+  .gauge[data-skin='now'] .gauge-year {
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.64;
+  }
+
+  .gauge[data-skin='now'] .gauge-stops a[aria-current] {
+    font-weight: 700;
+  }
+
+  .gauge[data-skin='now'] .gauge-resume {
+    font-weight: 600;
+    border-radius: 0.35rem;
+  }
+
+  .gauge[data-skin='1999'] {
     --g-text: #c8ffd9;
     --g-muted: #1fa855;
     --g-accent: #39ff7a;
     --g-focus: #ffb000;
-    --g-font: 'VT323', ui-monospace, monospace;
 
+    font-family: 'VT323', ui-monospace, monospace;
     font-size: 1.05rem;
   }
 
-  .gauge[data-look='1999'] .gauge-year {
+  .gauge[data-skin='1999'] .gauge-year {
     font-size: 1.35rem;
     font-weight: 400;
+    line-height: 1;
     color: #39ff7a;
     text-shadow: 0 0 6px rgb(57 255 122 / 50%);
   }
 
-  .gauge[data-look='1999'] .gauge-step {
-    display: block;
-    justify-self: end;
-    width: 1.5rem;
-    height: 1.4rem;
-    padding: 0;
-    font: 0.6rem/1 var(--mono);
+  .gauge[data-skin='1999'] .gauge-step {
     color: #05080a;
-    cursor: pointer;
     background: #b9e6c6;
     border: 2px solid;
     border-color: #eafff0 #4c7a5b #4c7a5b #eafff0;
+    opacity: 1;
+    pointer-events: auto;
   }
 
-  .gauge[data-look='1999'] .gauge-step:active {
+  .gauge[data-skin='1999'] .gauge-step:active {
     border-color: #4c7a5b #eafff0 #eafff0 #4c7a5b;
   }
 
-  .gauge[data-look='1999'] .gauge-resume {
+  .gauge[data-skin='1999'] .gauge-resume {
     background: #10201a;
     border: 2px solid;
     border-color: #2c5c3d #010302 #010302 #2c5c3d;
@@ -241,8 +547,12 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .gauge[data-skin='2099'][data-next] .gs-seg {
-      translate: none;
+    .gauge .gs-ping {
+      display: none;
+    }
+
+    .gauge[data-skin='2099'] .reel {
+      animation: none;
     }
   }
 }

@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 # The descent is a work in progress until launch.
 Disallow: /descent
+
+Sitemap: https://cccy.im/sitemap.xml

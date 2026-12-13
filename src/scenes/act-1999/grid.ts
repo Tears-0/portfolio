@@ -1,3 +1,5 @@
+import { hairline } from '../../engine/hairline';
+
 /**
  * The 1999 grid horizon, drawn on a 2D canvas: a level floor 120 px below the eye, which sits
  * on the horizon line at the top of the canvas, seen through a 600 px perspective. Rows bunch
@@ -43,6 +45,14 @@ const PACKETS = [
   { period: 3.7, phase: 0.14 },
 ] as const;
 
+/** The packet's glow: px wider than the packet, and how strong. */
+const PACKET_GLOW = [
+  [18, 0.08],
+  [12, 0.14],
+  [7, 0.24],
+  [3, 0.4],
+] as const;
+
 /** A packet's depth on its highway at `t` seconds: from the far end to the near end, repeating. */
 export function packetDepth(index: number, t: number): number {
   const { period, phase } = PACKETS[index % PACKETS.length]!;
@@ -73,11 +83,12 @@ export function createGrid(canvas: HTMLCanvasElement): GridController {
   const view: GridView = { offset: 0, colour: 1 };
   let width = 0;
   let height = 0;
+  let dpr = 1;
   let frame = 0;
   let playing = false;
 
   const fit = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (w === width && h === height && canvas.width) return;
@@ -116,12 +127,19 @@ export function createGrid(canvas: HTMLCanvasElement): GridController {
     toward.addColorStop(1, line);
     ctx.globalAlpha = 1;
     ctx.strokeStyle = toward;
+    // Two px wide, as hairlines side by side (hairline.ts): one outline this size would be sent
+    // to the graphics card as a picture every frame.
+    ctx.lineWidth = hairline(1 / dpr);
+    const across = Math.round(2 * dpr);
     ctx.beginPath();
     for (let m = -50; m <= 50; m++) {
       const [x1, y1] = project(m * GRID.cell, -GRID.back);
       const [x2, y2] = project(m * GRID.cell, GRID.front);
-      ctx.moveTo(cx + x1, y1);
-      ctx.lineTo(cx + x2, y2);
+      for (let k = 0; k < across; k++) {
+        const dx = (k - (across - 1) / 2) / dpr;
+        ctx.moveTo(cx + x1 + dx, y1);
+        ctx.lineTo(cx + x2 + dx, y2);
+      }
     }
     ctx.stroke();
 
@@ -145,16 +163,23 @@ export function createGrid(canvas: HTMLCanvasElement): GridController {
       const [px1, py1] = project(hw.column * GRID.cell, s);
       const [px2, py2] = project(hw.column * GRID.cell, Math.min(GRID.front - 4, s + 120));
       if (py1 > height) return;
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = Math.max(1.5, 6 * (GRID.eye / (GRID.eye - s)) * 0.35);
-      ctx.shadowColor = hw.colour;
-      ctx.shadowBlur = 10;
+      // The packet and its glow: wider, fainter lines under it rather than a blurred shadow.
+      const core = Math.max(1.5, 6 * (GRID.eye / (GRID.eye - s)) * 0.35);
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(cx + px1, py1);
-      ctx.lineTo(cx + px2, Math.min(py2, height));
+      ctx.lineTo(cx + px2, py2); // past the bottom edge, so it stays on its highway
+      for (const [wider, alpha] of PACKET_GLOW) {
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = hw.colour;
+        ctx.lineWidth = core + wider;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = core;
+      ctx.lineCap = 'butt';
       ctx.stroke();
-      ctx.shadowBlur = 0;
       ctx.lineWidth = 4;
     });
     ctx.globalAlpha = 1;

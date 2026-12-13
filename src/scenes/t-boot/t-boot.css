@@ -45,12 +45,34 @@
   .tc-picture {
     position: absolute;
     inset: 0;
+    overflow: hidden;
     background: #05080a;
-    clip-path: inset(50% 0 50% 0);
   }
 
-  .tc-picture .grid-horizon {
-    clip-path: inset(0 0 100% 0);
+  /* The picture opens between two black shutters, and the grid draws in as a blind slides off it:
+     pictures that only move, where an animated clip would repaint the screen every frame. */
+  .tc-shutter {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: calc(50% + 1px);
+    background: #000;
+    will-change: transform;
+  }
+
+  .tc-shutter[data-tc-shutter='top'] {
+    top: 0;
+  }
+
+  .tc-shutter[data-tc-shutter='bottom'] {
+    bottom: 0;
+  }
+
+  .tc-blind {
+    position: absolute;
+    inset: calc(52% - 7rem) 0 0;
+    background: linear-gradient(to bottom, transparent, #05080a 7rem);
+    will-change: transform;
   }
 
   .tc-boot {
@@ -63,9 +85,44 @@
     font-family: 'VT323', ui-monospace, monospace;
     font-size: clamp(1.2rem, 2.2vw, 1.7rem);
     line-height: 1.35;
-    white-space: pre-wrap;
+    white-space: pre;
     text-shadow: 0 0 0.5rem rgb(57 255 122 / 45%);
     translate: -50% 0;
+    will-change: opacity;
+  }
+
+  .tc-boot p {
+    position: relative;
+    margin: 0;
+  }
+
+  /* The text is painted once; a cover in the screen's black, with the caret at its edge, slides
+     off each line a character at a time (its font is monospaced). */
+  .tc-cover {
+    position: absolute;
+    inset: 0 -1rem 0 0;
+    background: #05080a;
+    will-change: transform;
+  }
+
+  .tc-cover.is-typing::before {
+    position: absolute;
+    inset: 0.15em auto 0.15em 0;
+    width: 0.5ch;
+    background: #39ff7a;
+    content: '';
+  }
+
+  /* Where nothing is typed yet, the cover also hides the glow left of the first letter. */
+  .tc-cover:not(.is-typing)::after {
+    position: absolute;
+    inset: 0 100% 0 -1rem;
+    background: inherit;
+    content: '';
+  }
+
+  .tc-cover.is-off {
+    visibility: hidden;
   }
 
   .tc-scanline {
@@ -80,6 +137,7 @@
       transparent
     );
     visibility: hidden;
+    will-change: transform;
   }
 
   /* The power-on: a dot, then a bright line across the screen. */
@@ -96,6 +154,7 @@
       0 0 60px 20px rgb(57 255 122 / 35%);
     opacity: 0;
     transform: scaleX(0);
+    will-change: transform;
   }
 
   .tc-dot {
@@ -111,6 +170,7 @@
       0 0 3rem 1rem rgb(57 255 122 / 40%);
     opacity: 0;
     translate: -50% -50%;
+    will-change: transform;
   }
 
   /* The CRT, as Act IV draws it: it arrives bulging (scaled up, corners off screen) and settles. */
@@ -126,5 +186,6 @@
        a layer far bigger than the screen. */
     box-shadow: 0 0 0 8vmin #000;
     opacity: 0;
+    will-change: transform;
   }
 }
