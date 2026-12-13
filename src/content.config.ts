@@ -232,6 +232,8 @@ const credit = z.discriminatedUnion('kind', [
     use: z.string(),
     licence: z.string(),
     url: z.url(),
+    // The installed package whose licence must travel with each copy: in full in /licences.txt.
+    notice: z.string().optional(),
   }),
 ]);
 

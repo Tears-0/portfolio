@@ -184,12 +184,11 @@ describe('the built site', () => {
     const windows = [...html.matchAll(/<article class="ii-window"[^>]*>/g)].map((m) => m[0]);
     expect(windows.length).toBeGreaterThanOrEqual(4);
     for (const w of windows) expect(w).toMatch(/tabindex="0"/);
-    // Each placed window carries its anchor, and has a leader line to draw.
+    // Each placed window carries its anchor (its leader line is drawn in the cosmos canvas).
     const placed = [
       ...html.matchAll(/data-place="([a-z]+)" data-lat="(-?[\d.]+)" data-lon="(-?[\d.]+)"/g),
     ];
     expect(placed.map((m) => m[1])).toEqual(expect.arrayContaining(['now', 'next', 'focus']));
-    for (const [, id] of placed) expect(html).toContain(`data-leader="${id}"`);
     expect(html).toMatch(/data-path-from="now" data-path-to="next" data-path-label="2028"/);
     // The still globe is a real file with the coast, the graticule and the anchors.
     expect(html).toContain('src="/art/neon-atlas.svg"');
@@ -201,6 +200,24 @@ describe('the built site', () => {
     // The data behind it is credited.
     expect(read('colophon.html')).toMatch(/Natural Earth/);
     expect(read('colophon.html')).toMatch(/Chakra Petch/);
+  });
+
+  it('serves the full licence of every font and of three.js, which the build strips', () => {
+    expect(read('colophon.html')).toContain('href="/licences.txt"');
+    const text = read('licences.txt');
+    expect(text).toMatch(/three\.js authors/i);
+    expect(text).toContain('Permission is hereby granted, free of charge');
+    const families = [
+      'Inter',
+      'Space Grotesk',
+      'JetBrains Mono',
+      'Chakra Petch',
+      'VT323',
+      'Pixelify Sans',
+      'Noto Sans',
+    ];
+    for (const family of families) expect(text, family).toContain(`\n${family}\n`);
+    expect(text.match(/SIL OPEN FONT LICENSE Version 1\.1/g)?.length).toBe(families.length);
   });
 
   it('puts Act III’s objects on the room, each ring opening its own card, with a still room', () => {

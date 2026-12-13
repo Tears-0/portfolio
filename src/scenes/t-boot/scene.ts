@@ -89,12 +89,16 @@ function boot(): SceneModule {
         line.at + line.duration * 0.4,
       );
       const open = span(BOOT.open);
-      tl.fromTo(
-        q('[data-tc-picture]'),
-        { clipPath: 'inset(50% 0% 50% 0%)' },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: open.duration, ease: 'power2.out' },
-        open.at,
-      );
+      for (const [side, away] of [
+        ['top', -100],
+        ['bottom', 100],
+      ] as const)
+        tl.fromTo(
+          q(`[data-tc-shutter="${side}"]`),
+          { yPercent: 0 },
+          { yPercent: away, duration: open.duration, ease: 'power2.out' },
+          open.at,
+        );
       tl.to(
         q('[data-tc-line]'),
         { opacity: 0, duration: open.duration * 0.7, ease: 'none' },
@@ -110,24 +114,34 @@ function boot(): SceneModule {
       tl.set(q('[data-tc-scanline]'), { autoAlpha: 0 }, roll.at + roll.duration);
       const gridIn = span(BOOT.grid);
       tl.fromTo(
-        q('.grid-horizon'),
-        { clipPath: 'inset(0% 0% 100% 0%)' },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: gridIn.duration, ease: 'none' },
+        q('[data-tc-blind]'),
+        { yPercent: 0 },
+        { yPercent: 100, duration: gridIn.duration, ease: 'none' },
         gridIn.at,
       );
       const clear = span(BOOT.clear);
       tl.to(q('[data-tc-boot]'), { opacity: 0, duration: clear.duration, ease: 'none' }, clear.at);
 
-      const text = q('[data-tc-boot]');
-      const full = text?.dataset.text ?? '';
+      const rows = [...layer.querySelectorAll<HTMLElement>('[data-tc-row]')].map((row) => ({
+        length: Number(row.dataset.tcRow),
+        cover: row.querySelector<HTMLElement>('.tc-cover')!,
+      }));
+      const typed = rows.reduce((sum, row) => sum + row.length, 0);
       let shown = -1;
       tl.eventCallback('onUpdate', () => {
         const local = tl.time();
         roomDriver.report(scene.from + local, local > 0 && local < length);
-        const n = typedAt(local, full.length);
-        if (text && n !== shown) {
+        const n = typedAt(local, typed);
+        if (n !== shown) {
           shown = n;
-          text.textContent = full.slice(0, n) + (n > 0 && n < full.length ? '▌' : '');
+          let before = 0;
+          for (const { length, cover } of rows) {
+            const here = Math.min(length, Math.max(0, n - before));
+            cover.style.transform = `translateX(${here}ch)`;
+            cover.classList.toggle('is-typing', n > before && n < before + length);
+            cover.classList.toggle('is-off', here === length);
+            before += length;
+          }
         }
         if (local >= BOOT.grid[0]) grid?.render({ offset: 0 });
       });

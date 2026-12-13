@@ -3,6 +3,7 @@ import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ANCHORS, SCENES, sceneAt, travelPlan } from '../scenes/registry';
 import { createGauge, type Gauge } from './gauge';
+import { rehearsePaint } from './rehearse';
 import { activates, allowsPaging, isTyping } from './keys';
 import { createMarkers, type Markers } from './markers';
 import { createMaster } from './master';
@@ -20,6 +21,9 @@ import { initStacked } from './stacked';
 import { SELF_SCROLL_S, initTimeMachine, type EraData } from './time-machine';
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+/** Past this the visitor is on the way down, and nothing is rehearsed any more. */
+const REHEARSE_UNTIL_VH = 60;
 
 interface Shared {
   eras: EraData[];
@@ -211,6 +215,9 @@ function startDescent({ eras, gauge, markers, reduced }: Shared) {
     end: 'bottom bottom',
     onUpdate: onScroll,
   });
+
+  // Once the first scene has settled in: paint the later ones' heaviest pieces, out of sight.
+  setTimeout(() => void rehearsePaint(stage, () => vhNow() > REHEARSE_UNTIL_VH), 1500);
 
   /**
    * The travel's last leg: the page scrolls itself from the cut to the era's first rest point.

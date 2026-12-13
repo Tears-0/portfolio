@@ -1,45 +1,77 @@
 ---
 // The timeline gauge (spec v3, "The timeline gauge"): fixed to the right edge in every era, it
 // shows progress through time, jumps between acts and always offers the resume. One real <nav>
-// with four labelled links; two decorative skins (the laser reticle for 2999, 2099 and Now, the
-// pixel scrollbar for 1999) that the engine switches and morphs (engine/gauge.ts).
+// with four labelled links; its four decorative skins (a star chart's hairline, a neon bar, a
+// plain line and a pixel scrollbar) are drawn here once and morphed by engine/gauge.ts.
 import '../styles/gauge.css';
+import { SEGMENTS } from '../engine/gauge';
 import { TOTAL_VH, eraStart, formatYear, type EraId } from '../scenes/registry';
 
 interface Props {
   eras: readonly { id: EraId; year: number; title: string; anchor: string }[];
 }
 const { eras } = Astro.props;
-const SEGMENTS = 28;
+/** A reel of the readout: every digit, one under another; the gauge slides it to the one to show. */
+const DIGITS = '0\n1\n2\n3\n4\n5\n6\n7\n8\n9';
+const segments = Array.from({ length: SEGMENTS });
 ---
 
 <nav
   class="gauge"
   aria-label="Timeline"
   data-gauge
-  data-skin="2099"
-  data-look="2099"
+  data-skin="2999"
   data-era="2999"
   data-inert-while-travelling
 >
-  <p class="gauge-year" aria-hidden="true" data-gauge-year>
-    {formatYear(0)}
+  <div class="gauge-shade" aria-hidden="true" data-gauge-shade></div>
+  <div class="gauge-card" aria-hidden="true" data-gauge-card></div>
+  <p class="gauge-year" aria-hidden="true" data-gauge-year data-form="hundredths">
+    {[...formatYear(0)].map((c) =>
+      c === '.' ? (
+        <span class="reel-point">.</span>
+      ) : (
+        <span class="reel" data-reel={c}>
+          <span>{DIGITS}</span>
+        </span>
+      ),
+    )}
+    <span class="gauge-date" data-gauge-date />
   </p>
   <button class="gauge-step" type="button" data-gauge-step="prev" aria-label="Previous stop">
     <span aria-hidden="true">▲</span>
   </button>
   <div class="gauge-track" data-gauge-track>
-    <div class="gs gs-2099" aria-hidden="true">
-      <span class="gs-hairline">
-        {Array.from({ length: SEGMENTS }, () => (
-          <span class="gs-seg" data-gauge-seg />
+    <div class="gs gs-2999" aria-hidden="true" data-gauge-chart>
+      <span class="gs-hairline"></span>
+      <span class="gs-ticks">
+        {segments.map(() => (
+          <i data-gauge-tick />
         ))}
       </span>
-      <span class="gs-light"></span>
+      <span class="gs-star" data-gauge-marker></span>
     </div>
-    <div class="gs gs-1999" aria-hidden="true">
+    <div class="gs gs-2099" aria-hidden="true" data-gauge-bar>
+      <span class="gs-segments">
+        {segments.map(() => (
+          <i data-gauge-seg />
+        ))}
+      </span>
+      <span class="gs-white" data-gauge-white></span>
+    </div>
+    <div class="gs gs-now" aria-hidden="true" data-gauge-line>
+      <span class="gs-plain"></span>
+      <span class="gs-bulge" data-gauge-bulge></span>
+      <span class="gs-dot" data-gauge-marker></span>
+    </div>
+    <div class="gs gs-1999" aria-hidden="true" data-gauge-pixel>
       <span class="gs-trough"></span>
-      <span class="gs-thumb"></span>
+      <span class="gs-thumb" data-gauge-thumb></span>
+    </div>
+    <div class="gs gs-settle" aria-hidden="true">
+      <span class="gs-ping-at" data-gauge-marker>
+        <span class="gs-ping" data-gauge-ping></span>
+      </span>
     </div>
     <ol class="gauge-stops">
       {eras.map((era) => (

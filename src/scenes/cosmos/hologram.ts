@@ -1,3 +1,4 @@
+import { strokeLight } from '../../engine/hairline';
 import type { Geography, Lines } from './atlas';
 import { toUnit } from './atlas';
 import { leap, type GlobeFrame, type V3 } from './globe';
@@ -66,11 +67,21 @@ const rgba = (c: V3, a: number, white = 0) =>
 export function createHologram(ctx: CanvasRenderingContext2D) {
   /**
    * The lines' near and far halves as two paths. Each segment goes to the side its middle is
-   * on; at 1:110m the segments are short enough that the limb still looks clean.
+   * on; at 1:110m the segments are short enough that the limb still looks clean. Segments off
+   * the screen are left out: in Transition B's push nearly all of them are, and the graphics
+   * card would otherwise take in outlines many screens wide, every frame.
    */
-  function trace(lines: Lines, m: number[], f: GlobeFrame): { near: Path2D; far: Path2D } {
+  function trace(
+    lines: Lines,
+    m: number[],
+    f: GlobeFrame,
+    view: { width: number; height: number },
+  ): { near: Path2D; far: Path2D } {
     const near = new Path2D();
     const far = new Path2D();
+    const margin = 16;
+    const right = view.width + margin;
+    const bottom = view.height + margin;
     const { points, starts } = lines;
     const r = f.radius;
     for (let l = 0; l + 1 < starts.length; l++) {
@@ -85,7 +96,13 @@ export function createHologram(ctx: CanvasRenderingContext2D) {
         const sx = f.cx + (m[0]! * x + m[1]! * y + m[2]! * z) * r;
         const sy = f.cy - (m[3]! * x + m[4]! * y + m[5]! * z) * r;
         const sz = m[6]! * x + m[7]! * y + m[8]! * z;
-        if (i > starts[l]!) {
+        const off =
+          (px < -margin && sx < -margin) ||
+          (px > right && sx > right) ||
+          (py < -margin && sy < -margin) ||
+          (py > bottom && sy > bottom);
+        if (off) side = 0;
+        else if (i > starts[l]!) {
           const now = pz + sz > 0 ? 1 : -1;
           const path = now > 0 ? near : far;
           if (side !== now) path.moveTo(px, py);
@@ -100,11 +117,8 @@ export function createHologram(ctx: CanvasRenderingContext2D) {
     return { near, far };
   }
 
-  function stroke(path: Path2D, colour: string, width: number) {
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = width;
-    ctx.stroke(path);
-  }
+  const stroke = (path: Path2D, colour: V3, alpha: number, width: number, white = 0) =>
+    strokeLight(ctx, path, width, alpha, (a) => rgba(colour, a, white));
 
   function disc(f: GlobeFrame, alpha: number, white: number) {
     const { cx, cy, radius: r } = f;
@@ -131,46 +145,56 @@ export function createHologram(ctx: CanvasRenderingContext2D) {
 
   function rim(f: GlobeFrame, alpha: number, white: number) {
     const { cx, cy, radius: r } = f;
+    // A ring as a wide stroke, not as the space between two circles: the card draws a stroked
+    // circle directly, and any other outline as a picture it must be sent first.
     const g = ctx.createRadialGradient(cx, cy, r * 0.94, cx, cy, r * 1.09);
     g.addColorStop(0, rgba(MAGENTA, 0, white));
     g.addColorStop(0.45, rgba(MAGENTA, 0.32 * alpha, white));
     g.addColorStop(1, rgba(MAGENTA, 0, white));
-    ctx.fillStyle = g;
+    ctx.strokeStyle = g;
+    ctx.lineWidth = r * 0.15;
     ctx.beginPath();
-    ctx.arc(cx, cy, r * 1.09, 0, Math.PI * 2);
-    ctx.arc(cx, cy, r * 0.94, 0, Math.PI * 2, true);
-    ctx.fill();
+    ctx.arc(cx, cy, r * 1.015, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
-  function scanlines(f: GlobeFrame, seconds: number, alpha: number, height: number) {
+  /** Rows across the disc, each as long as the disc is wide there, so nothing needs clipping. */
+  function scanlines(
+    f: GlobeFrame,
+    seconds: number,
+    alpha: number,
+    view: { width: number; height: number },
+  ) {
     const { cx, cy, radius: r } = f;
     const top = Math.max(0, cy - r);
-    const bottom = Math.min(height, cy + r);
-    if (bottom <= top) return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.clip();
+    const bottom = Math.min(view.height, cy + r);
+    if (bottom <= top || alpha <= 0.01) return;
+    const row = (y: number, h: number) => {
+      const half = Math.sqrt(Math.max(0, r * r - (y + h / 2 - cy) ** 2));
+      const left = Math.max(-1, cx - half);
+      const right = Math.min(view.width + 1, cx + half);
+      if (right > left) ctx.fillRect(left, y, right - left, h);
+    };
     ctx.fillStyle = rgba(CYAN, 0.045 * alpha);
-    const left = Math.max(cx - r, -1);
-    const span = Math.min(r * 2, ctx.canvas.width);
-    for (let y = top - (top % 3); y < bottom; y += 3) ctx.fillRect(left, y, span, 1);
+    for (let y = top - (top % 3); y < bottom; y += 3) row(y, 1);
     // One brighter band drifting down every 7 s.
     const band = cy - r + (((seconds / 7) % 1) * 2.4 - 0.2) * r * 2;
-    const g = ctx.createLinearGradient(0, band - r * 0.08, 0, band + r * 0.08);
+    const reach = r * 0.08;
+    const g = ctx.createLinearGradient(0, band - reach, 0, band + reach);
     g.addColorStop(0, rgba(CYAN, 0));
     g.addColorStop(0.5, rgba(CYAN, 0.08 * alpha));
     g.addColorStop(1, rgba(CYAN, 0));
     ctx.fillStyle = g;
-    ctx.fillRect(left, band - r * 0.08, span, r * 0.16);
-    ctx.restore();
+    const end = Math.min(bottom, band + reach);
+    for (let y = Math.round(Math.max(top, band - reach)); y < end; y += 2) row(y, 2);
   }
 
   function lights(geo: Geography, m: number[], f: GlobeFrame, strength: number) {
     if (strength <= 0.01) return;
     const { points, size } = geo.lights;
-    // Three brightness steps, so the lights cost three fills, not hundreds.
-    const steps = [new Path2D(), new Path2D(), new Path2D()];
+    // Three brightness steps, each a run of plain rectangles: the card draws those in one go,
+    // where a path of hundreds would have to be drawn in memory and sent to it.
+    const steps: number[][] = [[], [], []];
     const s = Math.max(1, f.radius / 170);
     for (let i = 0; i < size.length; i++) {
       const x = points[i * 3]!;
@@ -184,11 +208,12 @@ export function createHologram(ctx: CanvasRenderingContext2D) {
       if (night < 0) continue;
       const step = night > 0.3 ? 2 : night > 0.12 ? 1 : 0;
       const d = size[i]! * s;
-      steps[step]!.rect(f.cx + vx * f.radius - d / 2, f.cy - vy * f.radius - d / 2, d, d);
+      steps[step]!.push(f.cx + vx * f.radius - d / 2, f.cy - vy * f.radius - d / 2, d);
     }
-    steps.forEach((path, k) => {
+    steps.forEach((at, k) => {
       ctx.fillStyle = `rgba(${LIGHTS},${(strength * (0.45 + 0.27 * k)).toFixed(3)})`;
-      ctx.fill(path);
+      for (let i = 0; i < at.length; i += 3)
+        ctx.fillRect(at[i]!, at[i + 1]!, at[i + 2]!, at[i + 2]!);
     });
   }
 
@@ -232,10 +257,8 @@ export function createHologram(ctx: CanvasRenderingContext2D) {
     const shown = Math.max(2, Math.round(view.path * (points.length - 1)) + 1);
     const line = new Path2D();
     points.slice(0, shown).forEach(([x, y], i) => (i ? line.lineTo(x, y) : line.moveTo(x, y)));
-    ctx.lineCap = 'round';
-    stroke(line, rgba(MAGENTA, 0.3 * a), 6);
-    stroke(line, rgba(CYAN, 0.95 * a, 0.35), 1.6);
-    ctx.lineCap = 'butt';
+    stroke(line, MAGENTA, 0.3 * a, 6);
+    stroke(line, CYAN, 0.95 * a, 1.6, 0.35);
     if (view.path >= 0.999) {
       // A spark leaping along it, Johor to the campus, every 2.4 s.
       const t = (seconds / 2.4) % 1;
@@ -248,8 +271,14 @@ export function createHologram(ctx: CanvasRenderingContext2D) {
   }
 
   return {
-    /** The hologram at `view`, its places marked when `set` is given. `height` is the screen's. */
-    draw(view: GlobeView, geo: Geography, seconds: number, height: number, set?: Places) {
+    /** The hologram at `view`, its places marked when `set` is given, on a screen this size. */
+    draw(
+      view: GlobeView,
+      geo: Geography,
+      seconds: number,
+      screen: { width: number; height: number },
+      set?: Places,
+    ) {
       const f = view.frame;
       const m = matrix(view.spin, view.tilt);
       const e = view.exposure;
@@ -258,17 +287,17 @@ export function createHologram(ctx: CanvasRenderingContext2D) {
       ctx.globalCompositeOperation = 'lighter';
       // The body darkens as the lines brighten, so the push reads as light, not fog.
       disc(f, (1 - e) ** 2, 0);
-      const grid = trace(geo.graticule, m, f);
-      const coast = trace(geo.coast, m, f);
+      const grid = trace(geo.graticule, m, f, screen);
+      const coast = trace(geo.coast, m, f, screen);
       if (farAlpha > 0) {
-        stroke(grid.far, rgba(CYAN, 0.06 * farAlpha), 1);
-        stroke(coast.far, rgba(MAGENTA, 0.12 * farAlpha), 1);
+        stroke(grid.far, CYAN, 0.06 * farAlpha, 1);
+        stroke(coast.far, MAGENTA, 0.12 * farAlpha, 1);
       }
       const w = 1 + e * 2.5;
-      stroke(grid.near, rgba(CYAN, 0.1 + 0.3 * e, e), 3 * w);
-      stroke(grid.near, rgba(CYAN, 0.36 + 0.6 * e, e), w);
-      stroke(coast.near, rgba(MAGENTA, 0.16 + 0.3 * e, e), 4 * w);
-      stroke(coast.near, rgba(MAGENTA, 0.85, e), 1.2 * w);
+      stroke(grid.near, CYAN, 0.1 + 0.3 * e, 3 * w, e);
+      stroke(grid.near, CYAN, 0.36 + 0.6 * e, w, e);
+      stroke(coast.near, MAGENTA, 0.16 + 0.3 * e, 4 * w, e);
+      stroke(coast.near, MAGENTA, 0.85, 1.2 * w, e);
       if (view.glitch) {
         // The slip: one band of the coast, offset and in the other colour, for a moment.
         const top = f.cy - f.radius + view.glitch.band * f.radius * 2;
@@ -277,12 +306,12 @@ export function createHologram(ctx: CanvasRenderingContext2D) {
         ctx.rect(f.cx - f.radius * 1.2, top, f.radius * 2.4, Math.max(10, f.radius * 0.07));
         ctx.clip();
         ctx.translate(view.glitch.shift, 0);
-        stroke(coast.near, rgba(CYAN, 0.7), 1.2);
-        stroke(grid.near, rgba(CYAN, 0.35), 1);
+        stroke(coast.near, CYAN, 0.7, 1.2);
+        stroke(grid.near, CYAN, 0.35, 1);
         ctx.restore();
       }
       lights(geo, m, f, view.lights);
-      scanlines(f, seconds, 1 - e, height);
+      scanlines(f, seconds, 1 - e, screen);
       rim(f, 1 + e, e);
       if (set) {
         anchors(set, m, f, view, seconds);

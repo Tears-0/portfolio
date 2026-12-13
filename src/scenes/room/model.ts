@@ -793,7 +793,7 @@ export function hex([r, g, b]: readonly number[]): string {
 /**
  * The toon light: one direction (from up, right and in front, so the faces seen from the room
  * are lit), two flat tones per surface. A face is lit when it turns toward the light, and its
- * shadow tone is the lit one times SHADE (in linear light). The 3D lights match this.
+ * shadow tone is the lit one times SHADE (in linear light). Both the still and the 3D room use it.
  */
 export const LIGHT: V3 = unit([0.45, 0.8, 0.4]);
 export const SHADE = 0.76;

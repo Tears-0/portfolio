@@ -46,6 +46,8 @@ const INK = 0x040507;
 /** Visible within this distance of the spark (metres), gone into the dark beyond the second. */
 const FADE_NEAR = 0.04;
 const FADE_FAR = 0.15;
+/** How far the view reaches past the art box, as shares of its width and height. */
+const REACH = { side: 0.4, above: 0.45, below: 0.25 };
 
 export async function createHands3D(
   stage: Stage3D,
@@ -140,15 +142,31 @@ export async function createHands3D(
     layout() {
       const { width, height } = stage.size();
       if (!width || !height) return;
-      camera.aspect = width / height;
-      camera.position.set(0, 0, cameraDistance(height, FOV));
-      camera.updateProjectionMatrix();
-      const frame = slot.getBoundingClientRect();
+      const stageBox = slot.getBoundingClientRect();
+      const box = art.getBoundingClientRect();
       const spot = light.getBoundingClientRect();
-      const scale = art.getBoundingClientRect().width * SCALE;
+      const scale = box.width * SCALE;
+      // The view is framed round the art box, reaching past it so the arms can run back into the
+      // dark; the canvas is the whole stage, a wider window onto that same view.
+      const frame = {
+        left: box.left - box.width * REACH.side,
+        top: box.top - box.height * REACH.above,
+        width: box.width * (1 + 2 * REACH.side),
+        height: box.height * (1 + REACH.above + REACH.below),
+      };
+      camera.aspect = frame.width / frame.height;
+      camera.position.set(0, 0, cameraDistance(frame.height, FOV));
+      camera.setViewOffset(
+        frame.width,
+        frame.height,
+        stageBox.left - frame.left,
+        stageBox.top - frame.top,
+        width,
+        height,
+      );
       rig.position.set(
-        spot.left + spot.width / 2 - frame.left - width / 2,
-        height / 2 - (spot.top + spot.height / 2 - frame.top),
+        spot.left + spot.width / 2 - frame.left - frame.width / 2,
+        frame.height / 2 - (spot.top + spot.height / 2 - frame.top),
         0,
       );
       rig.scale.setScalar(scale);

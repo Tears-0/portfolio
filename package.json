@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ccy's portfolio: one long scroll that descends from 2099 to 1350 through four retro-futures.",
+  "description": "ccy's portfolio: one long scroll that descends from 2999 to 1999, from a galaxy to one machine.",
   "engines": {
     "node": ">=22.23.4"
   },
@@ -21,6 +21,7 @@
     "pdf:private": "node scripts/build-pdf.ts --private",
     "pdf:check": "node scripts/check-pdf.ts",
     "atlas": "node scripts/build-atlas.ts",
+    "trace": "node scripts/trace-descent.ts",
     "verify": "npm run check && npm run lint && npm run format:check && npm test && npm run build && npm run test:build && npm run pdf && npm run pdf:check"
   },
   "dependencies": {
