@@ -230,6 +230,28 @@ test.describe('which version a window gets', () => {
   });
 });
 
+test('on a phone or a narrow window the timeline leaves the words alone', async ({ page }) => {
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 800, height: 900 },
+  ]) {
+    await page.setViewportSize(size);
+    await openDescent(page);
+    for (const era of ['2999', '2099', 'now', '1999']) {
+      await page.locator(`[data-scene="act-${era}"]`).evaluate((el) => el.scrollIntoView());
+      await expect(page.locator('[data-gauge]')).toHaveAttribute('data-skin', era);
+      await expect(page.locator('[data-gauge-track]')).toBeHidden();
+      await expect(page.locator('[data-gauge-card]')).toBeHidden();
+      // The way out stays on screen, no bigger than a button, and nothing shows through it.
+      const resume = page.locator('[data-gauge]').getByRole('link', { name: 'Resume' });
+      await expect(resume).toBeInViewport({ ratio: 1 });
+      const gauge = (await page.locator('[data-gauge]').boundingBox())!;
+      expect(gauge.width * gauge.height).toBeLessThan(110 * 60);
+      await expect(resume).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    }
+  }
+});
+
 test('nothing on a short or narrow screen covers the text of something else', async ({ page }) => {
   for (const size of [
     { width: 1024, height: 768 },
