@@ -256,12 +256,8 @@
     will-change: opacity; /* one layer for as long as it shows, painted once */
   }
 
+  /* No room for the gauge's gutter: gauge.css leaves only its way to the resume. */
   @media (width < 900px) {
-    .gauge,
-    .markers {
-      display: none;
-    }
-
     .layer {
       padding-right: clamp(1.25rem, 5vw, 4rem);
     }
@@ -467,6 +463,12 @@
     font-family: var(--mono);
     font-size: 0.65rem;
     pointer-events: none;
+  }
+
+  @media (width < 900px) {
+    .markers {
+      display: none;
+    }
   }
 
   .markers[hidden] {

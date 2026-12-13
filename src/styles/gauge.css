@@ -546,6 +546,37 @@
     display: none;
   }
 
+  /* Narrow screens give the words the gauge's gutter (global.css), so the timeline would lie on
+     top of them. Only the way to the resume stays, in its corner, on a ground of its own. */
+  @media (width < 900px) {
+    .gauge {
+      --g-ground: #05060a;
+
+      inset: auto 0 0 auto;
+      display: block;
+      width: auto;
+      padding: 0 0.9rem 1.2rem;
+    }
+
+    .gauge[data-skin='now'] {
+      --g-ground: #fff;
+    }
+
+    .gauge > :not(.gauge-resume) {
+      display: none;
+    }
+
+    .gauge-resume {
+      display: block;
+      background: var(--g-ground);
+    }
+
+    /* The ring keeps that ground behind it, whatever scrolls underneath. */
+    .gauge-resume:focus-visible {
+      box-shadow: 0 0 0 5px var(--g-ground);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .gauge .gs-ping {
       display: none;

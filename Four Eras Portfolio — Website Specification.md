@@ -397,6 +397,7 @@ Fixed to the right edge in every era; it shows progress through time, lets visit
 | 1999 | A chunky pixel scrollbar with arrow buttons (as built) | A bevelled thumb; the year counts down in a bitmap font | — (the end) |
 
 It is a single component with four skins; its morph is part of each transition's timeline. It is a real `<nav>` with four labelled links plus the resume link, keyboard-operable, with visible focus in every skin. Built in R8. Since M7 the two step arrows exist in every era: drawn in 1999, and shown elsewhere when the keyboard reaches them, so a screen reader can reach every rest point and hears which one it has come to.
+- **Narrow screens (under 900 px, so always the stacked page):** the words take the gauge's gutter, so the timeline goes and only its Resume item stays, in the corner on a solid ground (fixed 13 Dec 2026: until then the timeline lay over the words).
 
 ### Data and parity
 
